@@ -1,0 +1,301 @@
+[
+    {
+        "slug": "instalasi-swro",
+        "title": {
+            "id": "Instalasi SWRO",
+            "en": "SWRO Installation"
+        },
+        "category": {
+            "id": "MESIN",
+            "en": "MACHINE"
+        },
+        "summary": {
+            "id": "Instalasi Sea Water Reverse Osmosis (SWRO) Menghilangkan Pengotor Kimia Terlarut Dari Air Payau & Air Laut. Osmosis Terbalik Adalah Proses Pelarut Konsentrasi Padatan Terlarut Tinggi Melalui Membran Dengan Konsentrasi Padatan Terlarut Rendah & Memberikan Tekanan Yang Melebihi Tekanan. Membran Yang Digunakan Untuk Osmosis Terbalik Memiliki Lapisan Penghalang Polimer Padat Tempat Pemisahan Berlangsung.",
+            "en": "Sea Water Reverse Osmosis (SWRO) Installation Removes Dissolved Chemical Impurities From Brackish Water & Seawater. Reverse Osmosis Is A Process Of High Dissolved Solids Concentration Solvent Through A Membrane With Low Dissolved Solids Concentration & Applying Pressure That Exceeds Pressure. The Membrane Used For Reverse Osmosis Has A Dense Polymer Barrier Layer Where Separation Takes Place."
+        },
+        "blocks": [
+            {
+                "type": "rich_text",
+                "body": {
+                    "id": "Instalasi RO Octa Dirancang Untuk Berbagai Aplikasi Industri & Komersial Yang Membutuhkan Peralatan Berkualitas Tinggi Dengan Pengiriman Cepat & Harga Kompetitif. Unit-unit Yang Telah Direkayasa, Dirakit, Dan diuji, Meminimalkan Waktu Pemasangan & Pengoperasian. Dengan System Terakditasi & Kontrol Yang Mudah Diatur, Sistem Kontrolnya Merupakan Sistem Berbasis Mikroprosesor Canggih Yang Sangat Mudah Digunakan.",
+                    "en": "Octa RO Installation Is Designed For Various Industrial & Commercial Applications That Require High-Quality Equipment With Fast Delivery & Competitive Prices. Engineered, Assembled, And Tested Units Minimize Installation & Operation Time. With Accredited System & Easy-To-Set Control, The Control System Is An Advanced Microprocessor-Based System That Is Very Easy To Use."
+                }
+            },
+            {
+                "type": "rich_text",
+                "body": {
+                    "id": "Instalasi RO Octa Tersedia Dalam Kapasitas Sesuai Permintaan, mulai dari 0,01 Micron /jam hingga 100 M3/jam. Menggunakan Membran Semi 4 inci & 8 inci Berkualitas Tinggi & Peralatan Untuk Berbagai Aplikasi.",
+                    "en": "Octa RO Installation Is Available In Capacity As Requested, From 0.01 Micron/hour To 100 M3/hour. Using High-Quality 4-inch & 8-inch Semi Membranes & Equipment For Various Applications."
+                }
+            },
+            {
+                "type": "rich_text",
+                "heading": {
+                    "id": "Prinsip Kerja",
+                    "en": "Working Principle"
+                },
+                "body": {
+                    "id": "Osmosis Terbalik Adalah Proses Pemurnian Air Di Mana Air Yang Telah Diolah & Disaring Dihubungkan Ke Pompa Bertekanan Tinggi, Tekanan Dihasilkan & Dialirkan Ke Membran RO. Membran Osmosis Terbalik Bekerja Dengan Metode Filtrasi Aliran Silang, Garam-garam Dibuang Sebagian & Menghasilkan Air Murni. Air murni Disebut Sebagai Produk & Air Limbah Disebut Sebagai Konsentrat Atau Buangan. Persentase Air Yang Dihasilkan Sebagai Produk Disebut Pemulihan. Rasio Pemulihan & Parameter Keluaran Bergantung Pada Kualitas Air Umpan, Jenis Membran, Suhu, Dan Pertimbangan Desain Unit RO Secara Keseluruhan.",
+                    "en": "Reverse Osmosis Is A Water Purification Process Where Treated & Filtered Water Is Connected To A High-Pressure Pump, Pressure Is Generated & Flowed To The RO Membrane. Reverse Osmosis Membrane Works With Cross-Flow Filtration Method, Salts Are Partially Removed & Produce Pure Water. Pure Water Is Called Product & Wastewater Is Called Concentrate Or Waste. The Percentage Of Water Produced As Product Is Called Recovery. Recovery Ratio & Output Parameters Depend On Feed Water Quality, Membrane Type, Temperature, And Overall RO Unit Design Considerations."
+                }
+            },
+            {
+                "type": "bullet_list",
+                "heading": {
+                    "id": "Keuntungan Instalasi SWRO",
+                    "en": "SWRO Installation Benefits"
+                },
+                "items": [
+                    {
+                        "id": "Kontrol yang dapat diprogram dan mudah digunakan",
+                        "en": "Programmable and easy-to-use control"
+                    },
+                    {
+                        "id": "Komponen berkualitas tinggi memastikan pengoperasian yang berkelanjutan",
+                        "en": "High-quality components ensure continuous operation"
+                    },
+                    {
+                        "id": "Koneksi bersih di tempat memaksimalkan ketersediaan sistem",
+                        "en": "Clean on-site connections maximize system availability"
+                    },
+                    {
+                        "id": "Mudah dipasang dan dioperasikan",
+                        "en": "Easy to install and operate"
+                    },
+                    {
+                        "id": "Menghasilkan Air Berkualitas Tinggi",
+                        "en": "Produces High Quality Water"
+                    },
+                    {
+                        "id": "Berbagai model standar yang hemat biaya",
+                        "en": "Various cost-effective standard models"
+                    }
+                ]
+            },
+            {
+                "type": "image",
+                "media": "Images/porto 3 mesin.jpeg"
+            },
+            {
+                "type": "process_steps",
+                "heading": {
+                    "id": "Process",
+                    "en": "Process"
+                },
+                "items": [
+                    {
+                        "id": "Seawater Intake (Pengambilan Air Laut)",
+                        "en": "Seawater Intake"
+                    },
+                    {
+                        "id": "Dissolved Air Flotation (DAF) - pemisahan padatan tersuspensi",
+                        "en": "Dissolved Air Flotation (DAF) - suspended solids separation"
+                    },
+                    {
+                        "id": "Dual Media Filter & Pressurized Media Filter",
+                        "en": "Dual Media Filter & Pressurized Media Filter"
+                    },
+                    {
+                        "id": "Antiscalant & SBS (Sodium Bisulfite) Injection",
+                        "en": "Antiscalant & SBS (Sodium Bisulfite) Injection"
+                    },
+                    {
+                        "id": "Cartridge Filter - penyaring akhir melindungi membran RO",
+                        "en": "Cartridge Filter - final filter protecting RO membrane"
+                    },
+                    {
+                        "id": "RO 1 (Reverse Osmosis Tahap 1)",
+                        "en": "RO 1 (Reverse Osmosis Stage 1)"
+                    },
+                    {
+                        "id": "Mixed Bed Ion Exchanger",
+                        "en": "Mixed Bed Ion Exchanger"
+                    },
+                    {
+                        "id": "RO 2 (Reverse Osmosis Tahap 2) untuk air baku boiler",
+                        "en": "RO 2 (Reverse Osmosis Stage 2) for boiler feed water"
+                    },
+                    {
+                        "id": "Disinfection - UV Light untuk desinfeksi non-kimia",
+                        "en": "Disinfection - UV Light for non-chemical disinfection"
+                    }
+                ],
+                "note": {
+                    "id": "Untuk Air Payau (sungai/Air Tanah), proses sama dengan sistem RO menggunakan BWRO",
+                    "en": "For Brackish Water (river/Ground Water), same process with RO system using BWRO"
+                }
+            },
+            {
+                "type": "image",
+                "media": "Images/WASTE WATER TREATMENT PLANT.png"
+            },
+            {
+                "type": "comparison_table",
+                "heading": {
+                    "id": "Perbandingan Teknologi SWRO vs BWRO",
+                    "en": "SWRO vs BWRO Technology Comparison"
+                },
+                "aspect_label": {
+                    "id": "Aspek Teknologi",
+                    "en": "Technology Aspect"
+                },
+                "columns": [
+                    "SWRO",
+                    "BWRO"
+                ],
+                "groups": [
+                    {
+                        "title": {
+                            "id": "1. Teknologi Membran",
+                            "en": "1. Membrane Technology"
+                        },
+                        "rows": [
+                            {
+                                "label": {
+                                    "id": "Tipe Membran",
+                                    "en": "Membrane Type"
+                                },
+                                "values": [
+                                    {
+                                        "id": "Sea Water Membranes",
+                                        "en": "Sea Water Membranes"
+                                    },
+                                    {
+                                        "id": "Brackish Water Membranes",
+                                        "en": "Brackish Water Membranes"
+                                    }
+                                ]
+                            },
+                            {
+                                "label": {
+                                    "id": "Removal Garam",
+                                    "en": "Salt Removal"
+                                },
+                                "values": [
+                                    {
+                                        "id": "> 99.7%",
+                                        "en": "> 99.7%"
+                                    },
+                                    {
+                                        "id": "> 98%",
+                                        "en": "> 98%"
+                                    }
+                                ]
+                            },
+                            {
+                                "label": {
+                                    "id": "Toleransi Tekanan",
+                                    "en": "Pressure Tolerance"
+                                },
+                                "values": [
+                                    {
+                                        "id": "Hingga 1.200 psi",
+                                        "en": "Hingga 1.200 psi"
+                                    },
+                                    {
+                                        "id": "Hingga 450 psi",
+                                        "en": "Hingga 450 psi"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "title": {
+                            "id": "2. Teknologi Tekanan & Pompa",
+                            "en": "2. Pressure & Pump Technology"
+                        },
+                        "rows": [
+                            {
+                                "label": {
+                                    "id": "Pompa Tekan Tinggi",
+                                    "en": "High Pressure Pump"
+                                },
+                                "values": [
+                                    {
+                                        "id": "Wajib (55–85 bar)",
+                                        "en": "Wajib (55–85 bar)"
+                                    },
+                                    {
+                                        "id": "Diperlukan (10–20 bar)",
+                                        "en": "Diperlukan (10–20 bar)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "title": {
+                            "id": "3. Teknologi Pra-Perlakuan",
+                            "en": "3. Pre-Treatment Technology"
+                        },
+                        "rows": [
+                            {
+                                "label": {
+                                    "id": "Tujuan Utama",
+                                    "en": "Main Purpose"
+                                },
+                                "values": [
+                                    {
+                                        "id": "Mencegah fouling & scaling",
+                                        "en": "Prevent fouling & scaling"
+                                    },
+                                    {
+                                        "id": "Fokus scaling & suspended solids",
+                                        "en": "Focus scaling & suspended solids"
+                                    }
+                                ]
+                            },
+                            {
+                                "label": {
+                                    "id": "Teknologi Khas",
+                                    "en": "Typical Technology"
+                                },
+                                "values": [
+                                    {
+                                        "id": "Dual Media, UF, antiscalant & biocide",
+                                        "en": "Dual Media, UF, antiscalant & biocide"
+                                    },
+                                    {
+                                        "id": "Multimedia, Cartridge Filter, antiscalant",
+                                        "en": "Multimedia, Cartridge Filter, antiscalant"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "client": null,
+        "location": null,
+        "capacity": null,
+        "year": null,
+        "cover": "Images/porto mesin.jpeg",
+        "status": "published",
+        "is_featured": true,
+        "sort_order": 1,
+        "images": [
+            {
+                "media": "Images/porto 4 mesin.jpeg",
+                "caption": null,
+                "sort_order": 1
+            },
+            {
+                "media": "Images/flow 1.jpeg",
+                "caption": null,
+                "sort_order": 2
+            },
+            {
+                "media": "Images/flow 2.jpeg",
+                "caption": null,
+                "sort_order": 3
+            },
+            {
+                "media": "Images/porto2 mesin.jpeg",
+                "caption": null,
+                "sort_order": 4
+            }
+        ]
+    }
+]

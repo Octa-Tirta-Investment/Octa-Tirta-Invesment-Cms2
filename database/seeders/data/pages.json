@@ -1,0 +1,561 @@
+[
+    {
+        "key": "home",
+        "slug": "beranda",
+        "title": {
+            "id": "Beranda",
+            "en": "Home"
+        },
+        "meta_title": {
+            "id": "PT. Octa Tirta Investment | Water Engineering & Environmental Solution"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "hero",
+                "eyebrow": {
+                    "id": "SOLUSI AIR & LIMBAH TERPADU",
+                    "en": "INTEGRATED WATER & WASTEWATER SOLUTIONS"
+                },
+                "heading": {
+                    "id": "Cakrawala Masa Depan Solusi Air & Limbah Berkelanjutan",
+                    "en": "The Future Horizon of Sustainable Water & Waste Solutions"
+                },
+                "body": {
+                    "id": "WTP, STP, WWTP, IPAL, Rekayasa Sistem, Instalasi, & Maintenance untuk Industri dan Fasilitas Publik.",
+                    "en": "WTP, STP, WWTP, IPAL, System Engineering, Installation & Maintenance for Industry and Public Facilities."
+                },
+                "data": {
+                    "buttons": [
+                        {
+                            "label": {
+                                "id": "Lihat Layanan",
+                                "en": "View Services"
+                            },
+                            "url": "layanan.html",
+                            "style": "primary"
+                        },
+                        {
+                            "label": {
+                                "id": "Hubungi Kami",
+                                "en": "Contact Us"
+                            },
+                            "url": "hubungi.html",
+                            "style": "outline"
+                        }
+                    ],
+                    "slides": [
+                        {
+                            "type": "image",
+                            "media": "Images/bg1.jpeg"
+                        },
+                        {
+                            "type": "image",
+                            "media": "Images/bg2.jpg"
+                        },
+                        {
+                            "type": "video",
+                            "media": "Images/bg.mp4.mp4"
+                        }
+                    ]
+                },
+                "media": "Images/bg.mp4.mp4",
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": {
+                    "id": "PORTOFOLIO KAMI",
+                    "en": "OUR PORTFOLIO"
+                },
+                "heading": {
+                    "id": "PORTOFOLIO",
+                    "en": "PORTFOLIO"
+                },
+                "body": [
+                    {
+                        "id": "Portofolio Perusahaan PT. OCTA TIRTA INVESTMENT Berpengalaman Dalam Merekomendasikan Kepada Pemangku Kepentingan, Klien, Konsumen Masyarakat Pada Umumnya. System Proses Rekayasa Pengolahan Air Baku & Merancang Peralatan Modern Teknologi Reverse Osmosis Filterisasi Untuk Memproses Memurnikan Air. Sesuai Peraturan Yang Berlaku Standarisasi WHO, Codex, FDA, SNI, BPOM RI. Kami Memberikan Pelayanan Terbaik Guna Membantu Program Pemerintah Tentang Air Bersih & Air Layak Minum Di Konsumsi Serta Menentukan & Membuat Keputusan Mengenai Pemilihan Jenis Pengolahan Air Baku Dengan System Modern Teknologi Reverse Osmosis Berkelanjutan Yang Tepat. Sesuai Permasalahan Air Yang Dihadapi Saat Ini.",
+                        "en": "PT. OCTA TIRTA INVESTMENT Company Portfolio is experienced in recommending to stakeholders, clients, and the general public. Raw Water Treatment Engineering Process System & Designing Modern Reverse Osmosis Filtration Technology Equipment to Process and Purify Water. In Accordance With Applicable Regulations of WHO, Codex, FDA, SNI, BPOM RI Standardization. We Provide The Best Service To Help Government Programs On Clean Water & Drinkable Water For Consumption And Determine & Make Decisions Regarding The Selection of Types of Raw Water Treatment With The Right Sustainable Modern Reverse Osmosis Technology System. According to The Water Problems Faced Today."
+                    },
+                    {
+                        "id": "Air TDS ppm Rendah pH Netral Sebagai Solusi Dari Segala Permasalahan Air Yang Terkontaminasi Logam Berat, Kami Memberikan Pemahaman Edukasi Yang Lebih Baik Kepada Pemangku Kepentingan, klien, Konsumen Masyarakat Mengenai Pentingnya & Manfaat System Pengolahan Air Murni, Kami Memberikan Penjelasan Kepada Manajemen Perusahaan, Operator Produksi Untuk Mengatasi & Menjalankan System Pengolahan Air Murni Dengan Standarisasi Internasional Serta Terintegrasi Berkelanjutan.",
+                        "en": "Low TDS ppm Neutral pH Water As A Solution To All Water Problems Contaminated With Heavy Metals, We Provide Better Educational Understanding To Stakeholders, Clients, Consumer Communities Regarding The Importance & Benefits Of Pure Water Treatment Systems, We Provide Explanations To Company Management, Production Operators To Overcome & Run Pure Water Treatment Systems With International Standardization And Integrated Sustainability."
+                    },
+                    {
+                        "id": "System Pengolahan Water Treatment Plan (WTP) & Sewage Treatment Plan (STP) Instalasi Pengolahan Air & Instalasi Pengolahan Air Limbah Domestik Mencakup Kebutuhan Residence, Hospital, Komersil.",
+                        "en": "Water Treatment Plan (WTP) & Sewage Treatment Plan (STP) Processing System Water Treatment Installation & Domestic Wastewater Treatment Installation Covering Residence, Hospital, Commercial Needs."
+                    },
+                    {
+                        "id": "System Pengolahan Wastewater Treatment Plant (WWTP) Instalasi Pengolahan Air Limbah (IPAL) Mencakup Kebutuhan Limbah Industri, Pabrik, Pertambangan. Mendukung Program Optimaliasi Pemerintah Dalam Rangka Air bersih & Sanitasi Serta Limbah Berbahaya & Beracun (B3).",
+                        "en": "Wastewater Treatment Plant (WWTP) Processing System Installation Covering Industrial, Factory, Mining Waste Needs. Supporting Government Optimization Programs for Clean Water & Sanitation and Hazardous & Toxic Waste (B3)."
+                    },
+                    {
+                        "id": "Perusahaan Octa Tirta Investment Mendukung Untuk Laboratorium Pengecekan Kualitas Air Murni Skala Nasional & Internasional.",
+                        "en": "Octa Tirta Investment Company Supports Pure Water Quality Checking Laboratories on National & International Scale."
+                    }
+                ],
+                "data": null,
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "certified_people",
+                "eyebrow": {
+                    "id": "CARD SERTIFIKAT",
+                    "en": "CERTIFICATE CARDS"
+                },
+                "heading": {
+                    "id": "Profesional Bersertifikasi & Berpengalaman",
+                    "en": "Certified & Experienced Professionals"
+                },
+                "body": null,
+                "data": null,
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "partners",
+                "eyebrow": {
+                    "id": "MITRA KAMI",
+                    "en": "OUR PARTNERS"
+                },
+                "heading": {
+                    "id": "Perusahaan yang Bekerja Sama",
+                    "en": "Companies Collaborating With Us"
+                },
+                "body": {
+                    "id": "Kami dipercaya oleh berbagai mitra strategis dari sektor industri, pemerintah, hingga fasilitas publik.",
+                    "en": "Trusted by strategic partners from industry, government, and public facilities."
+                },
+                "data": null,
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "about",
+        "slug": "tentang-kami",
+        "title": {
+            "id": "Tentang Kami",
+            "en": "About Us"
+        },
+        "meta_title": {
+            "id": "PT. Octa Tirta Investment | Tentang Kami"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "rich_text",
+                "eyebrow": {
+                    "id": "TENTANG KAMI",
+                    "en": "ABOUT US"
+                },
+                "heading": {
+                    "id": "PT. OCTA TIRTA INVESTMENT",
+                    "en": "PT. OCTA TIRTA INVESTMENT"
+                },
+                "body": [
+                    {
+                        "id": "PT. OCTA TIRTA INVESTMENT adalah perusahaan yang bergerak di bidang pengolahan air bersih, pengolahan limbah, serta penyedia peralatan Reverse Osmosis (RO) dengan pengalaman luas dalam fabrikasi sistem. Kami berfokus pada sektor komersial, industri, dan residensial dengan menghadirkan peralatan efisien yang mudah dioperasikan dan dirawat, menggunakan material berkualitas tinggi dengan harga kompetitif.",
+                        "en": "PT. OCTA TIRTA INVESTMENT is a company engaged in clean water treatment, wastewater treatment, and provider of Reverse Osmosis (RO) equipment with extensive system fabrication experience. We focus on commercial, industrial, and residential sectors by presenting efficient equipment that is easy to operate and maintain, made from high-quality materials at competitive prices."
+                    }
+                ],
+                "data": null,
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": null,
+                "heading": {
+                    "id": "MANAJEMEN",
+                    "en": "MANAGEMENT"
+                },
+                "body": [
+                    {
+                        "id": "Kami senantiasa berinvestasi bersama tim dengan integritas, teknologi keselamatan mutakhir, dan penerapan protokol yang ketat demi kesejahteraan karyawan serta kelancaran operasional. Kami membangun budaya kerja yang menghargai keterampilan, kolaborasi, akuntabilitas, serta etika, dan mendorong pembelajaran berkelanjutan serta penghargaan terhadap kinerja unggul.",
+                        "en": "We continuously invest with the team through integrity, advanced safety technology, and strict protocols to ensure employee welfare and smooth operations. We build a work culture that values skills, collaboration, accountability, and ethics, while encouraging continuous learning and appreciation for excellent performance."
+                    }
+                ],
+                "data": {
+                    "icon": "people"
+                },
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": null,
+                "heading": {
+                    "id": "MISI",
+                    "en": "MISSION"
+                },
+                "body": [
+                    {
+                        "id": "Kami berfokus pada pengolahan air dan limbah yang berkelanjutan melalui sistem inovatif, efisien, sederhana dioperasikan, serta terbuat dari material berkualitas tinggi yang mudah dirawat bagi seluruh pemangku kepentingan.",
+                        "en": "We focus on sustainable water and wastewater treatment through innovative, efficient systems that are easy to operate and maintain, built using high-quality materials for all stakeholders."
+                    }
+                ],
+                "data": {
+                    "icon": "check"
+                },
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": null,
+                "heading": {
+                    "id": "ETIKA KERJA",
+                    "en": "WORK ETHICS"
+                },
+                "body": [
+                    {
+                        "id": "Kejujuran dan etika menjadi dasar dalam setiap tindakan kami. Kami berkomitmen untuk menjunjung tinggi transparansi dan akuntabilitas dalam seluruh kegiatan operasional perusahaan.",
+                        "en": "Honesty and ethics are the foundation of our actions. We are committed to upholding transparency and accountability in all company operations."
+                    }
+                ],
+                "data": {
+                    "icon": "shield"
+                },
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": null,
+                "heading": {
+                    "id": "INOVASI BERKELANJUTAN",
+                    "en": "SUSTAINABLE INNOVATION"
+                },
+                "body": [
+                    {
+                        "id": "Kami berinovasi melalui riset dan pengembangan berkelanjutan untuk menghadirkan sistem terbaik bagi pemangku kepentingan. Kami meningkatkan efisiensi energi, mengoptimalkan proses distribusi air bersih, menangani limbah beracun, dan memastikan keselamatan operasional dengan teknologi tepat guna. Kami mendukung ekonomi sirkular melalui berbagai proyek inovatif berkelanjutan.",
+                        "en": "We innovate through continuous research and development to deliver the best systems for stakeholders. We improve energy efficiency, optimize clean water distribution, treat hazardous waste, and ensure operational safety with appropriate technology. We support a circular economy through various sustainable innovative projects."
+                    }
+                ],
+                "data": {
+                    "icon": "lightbulb"
+                },
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "rich_text",
+                "eyebrow": null,
+                "heading": {
+                    "id": "KEBERLANJUTAN LINGKUNGAN",
+                    "en": "ENVIRONMENTAL SUSTAINABILITY"
+                },
+                "body": [
+                    {
+                        "id": "Kami melindungi lingkungan melalui solusi pengolahan air dan limbah berkelanjutan, serta memberikan dampak positif bagi masyarakat sekitar dengan memastikan keberlangsungan akses air bersih.",
+                        "en": "We protect the environment through sustainable water and wastewater treatment solutions, and provide positive impact for surrounding communities by ensuring access to clean water availability."
+                    }
+                ],
+                "data": {
+                    "icon": "globe"
+                },
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "management",
+        "slug": "manajemen",
+        "title": {
+            "id": "Manajemen",
+            "en": "Management"
+        },
+        "meta_title": {
+            "id": "Manajemen • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "people_list",
+                "eyebrow": {
+                    "id": "MANAJEMEN",
+                    "en": "MANAGEMENT"
+                },
+                "heading": {
+                    "id": "FOUNDER & CO-FOUNDER",
+                    "en": "FOUNDER & CO-FOUNDER"
+                },
+                "body": null,
+                "data": {
+                    "group": "management"
+                },
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "experts",
+        "slug": "tim-ahli",
+        "title": {
+            "id": "Tim Ahli",
+            "en": "Expert Team"
+        },
+        "meta_title": {
+            "id": "Tim Ahli • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "people_list",
+                "eyebrow": {
+                    "id": "TIM AHLI",
+                    "en": "EXPERT TEAM"
+                },
+                "heading": {
+                    "id": "Ahli Profesional & Berpengalaman",
+                    "en": "Professional & Experienced Experts"
+                },
+                "body": null,
+                "data": {
+                    "group": "expert"
+                },
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "portfolio",
+        "slug": "portofolio",
+        "title": {
+            "id": "Portofolio",
+            "en": "Portfolio"
+        },
+        "meta_title": {
+            "id": "Portofolio • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "portfolio_list",
+                "eyebrow": {
+                    "id": "PROYEK KAMI",
+                    "en": "OUR PROJECTS"
+                },
+                "heading": {
+                    "id": "PORTOFOLIO",
+                    "en": "PORTFOLIO"
+                },
+                "body": null,
+                "data": null,
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "services",
+        "slug": "layanan",
+        "title": {
+            "id": "Layanan",
+            "en": "Services"
+        },
+        "meta_title": {
+            "id": "Layanan • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "service_list",
+                "eyebrow": null,
+                "heading": {
+                    "id": "Layanan Kami",
+                    "en": "Our Services"
+                },
+                "body": {
+                    "id": "Solusi Rekayasa Air & Limbah Berbasis Teknologi Berkelanjutan.",
+                    "en": "Water & Waste Engineering Solutions Using Sustainable Technology."
+                },
+                "data": null,
+                "media": null,
+                "is_visible": true
+            }
+        ]
+    },
+    {
+        "key": "blog",
+        "slug": "blog",
+        "title": {
+            "id": "Blog&Artikel",
+            "en": "Blog&Articles"
+        },
+        "meta_title": {
+            "id": "Blog & Artikel • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "post_list",
+                "eyebrow": {
+                    "id": "BLOG & ARTIKEL",
+                    "en": "BLOG & ARTICLES"
+                },
+                "heading": {
+                    "id": "Artikel & Pembahasan Holistik",
+                    "en": "Articles & Holistic Discussions"
+                },
+                "body": null,
+                "data": null,
+                "media": null,
+                "is_visible": true
+            },
+            {
+                "type": "founder_cards",
+                "eyebrow": null,
+                "heading": null,
+                "body": null,
+                "media": null,
+                "is_visible": true,
+                "data": {
+                    "items": [
+                        {
+                            "name": "Ir. Wisnu Salman",
+                            "position": {
+                                "id": "Co-Founder",
+                                "en": "Co-Founder"
+                            },
+                            "media": "Images/co-founder.jpeg",
+                            "paragraphs": [
+                                {
+                                    "id": "Air bersih adalah hak dasar bagi setiap makhluk hidup di Bumi.",
+                                    "en": "Clean water is a basic right for every living creature on Earth."
+                                },
+                                {
+                                    "id": "Air tercemar akan merusak ekosistem air, mengancam keberlanjutan sumber daya alam,",
+                                    "en": "Polluted water will damage the water ecosystem, threatening the sustainability of natural resources,"
+                                },
+                                {
+                                    "id": "Air tercemar bisa menimbulkan gangguan kesehatan kronis. Air yang terpapar bahan kimia berbahaya bisa meningkatkan risiko terjadinya penyakit seperti kanker, gangguan hormonal, dan kerusakan organ.",
+                                    "en": "Polluted water can cause chronic health problems. Water exposed to hazardous chemicals can increase the risk of diseases such as cancer, hormonal disorders, and organ damage."
+                                },
+                                {
+                                    "id": "Air merupakan sumber kehidupan bagi semua mahluk bumi. Tetapi sayangnya, tidak semua air yang tersedia itu aman dan sehat untuk dikonsumsi.",
+                                    "en": "Water is the source of life for all creatures on earth. But unfortunately, not all available water is safe and healthy for consumption."
+                                },
+                                {
+                                    "id": "Masih banyak di luar sana air tercemar bahkan terkontaminasi akibat ulah manusia. Apabila air tercemar sampai dikonsumsi, tentu dapat berbahaya bagi kesehatan dan lingkungan.",
+                                    "en": "There is still a lot of polluted and even contaminated water out there due to human actions. If polluted water is consumed, it can certainly be dangerous for health and the environment."
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Andi Indah Sari",
+                            "position": {
+                                "id": "Co-Founder",
+                                "en": "Co-Founder"
+                            },
+                            "media": "Images/9.PNG",
+                            "paragraphs": [
+                                {
+                                    "id": "Minum Air Bikin Kulit Lembab: FAKTA",
+                                    "en": "Drinking Water Makes Skin Moist: FACT"
+                                },
+                                {
+                                    "id": "Jika ingin mempunyai kulit wajah yang sehat dan lembap, minum air adalah salah satu kuncinya. Kurang minum air putih bisa menjadikan kulit jadi kering dan kasar. Air putih juga bisa membantu menutrisi sel-sel kulit.",
+                                    "en": "If you want to have healthy and moist facial skin, drinking water is one of the keys. Lack of drinking water can make the skin dry and rough. Water can also help nourish skin cells."
+                                },
+                                {
+                                    "id": "Setiap manusia mempunyai kandungan air di dalam tubuhnya hampir 60%. Bahkan, bayi mempunyai kandungan air dalam tubuh mencapai 75 persen. Oleh sebab itu, air merupakan hal yang sangat vital bagi kesehatan manusia.",
+                                    "en": "Every human being has water content in the body of almost 60%. In fact, babies have water content in the body of up to 75 percent. Therefore, water is very vital for human health."
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "contact",
+        "slug": "hubungi-kami",
+        "title": {
+            "id": "Hubungi Kami",
+            "en": "Contact Us"
+        },
+        "meta_title": {
+            "id": "Hubungi Kami • PT. Octa Tirta Investment"
+        },
+        "meta_description": null,
+        "is_published": true,
+        "sections": [
+            {
+                "type": "contact_cards",
+                "eyebrow": null,
+                "heading": {
+                    "id": "Hubungi Kami",
+                    "en": "Contact Us"
+                },
+                "body": {
+                    "id": "Kami siap membantu Anda. Hubungi kami melalui channel di bawah ini.",
+                    "en": "We are ready to help you. Contact us through the channels below."
+                },
+                "media": null,
+                "is_visible": true,
+                "data": {
+                    "cards": [
+                        {
+                            "icon": "youtube",
+                            "title": {
+                                "id": "YouTube"
+                            },
+                            "text": {
+                                "id": "Kunjungi Channel",
+                                "en": "Visit Channel"
+                            },
+                            "button": {
+                                "id": "Kunjungi",
+                                "en": "Visit"
+                            },
+                            "url": "https://youtube.com"
+                        },
+                        {
+                            "icon": "whatsapp",
+                            "title": {
+                                "id": "WhatsApp"
+                            },
+                            "text": {
+                                "id": "Tel: 0815-188-4883"
+                            },
+                            "button": {
+                                "id": "Chat Sekarang",
+                                "en": "Chat Now"
+                            },
+                            "url": "https://wa.me/628151884883"
+                        },
+                        {
+                            "icon": "email",
+                            "title": {
+                                "id": "Email"
+                            },
+                            "text": {
+                                "id": "office@octa818.com"
+                            },
+                            "button": {
+                                "id": "Kirim Email",
+                                "en": "Send Email"
+                            },
+                            "url": "https://mail.google.com/mail/?view=cm&fs=1&to=office@octa818.com"
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+]

@@ -1,0 +1,125 @@
+{
+  "header": [
+    {
+      "label": {
+        "id": "Beranda",
+        "en": "Home"
+      },
+      "page": "home",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Tentang Kami",
+        "en": "About Us"
+      },
+      "page": "about",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Manajemen",
+        "en": "Management"
+      },
+      "page": null,
+      "url": null,
+      "is_visible": true,
+      "children": [
+        {
+          "label": {
+            "id": "Manajemen",
+            "en": "Management"
+          },
+          "page": "management",
+          "url": null,
+          "is_visible": true
+        },
+        {
+          "label": {
+            "id": "Tim Ahli",
+            "en": "Expert Team"
+          },
+          "page": "experts",
+          "url": null,
+          "is_visible": true
+        }
+      ]
+    },
+    {
+      "label": {
+        "id": "Portofolio",
+        "en": "Portfolio"
+      },
+      "page": "portfolio",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Layanan",
+        "en": "Services"
+      },
+      "page": "services",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Blog&Artikel",
+        "en": "Blog&Articles"
+      },
+      "page": "blog",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Hubungi Kami",
+        "en": "Contact Us"
+      },
+      "page": "contact",
+      "url": null,
+      "is_visible": true
+    }
+  ],
+  "footer": [
+    {
+      "label": {
+        "id": "Tentang Kami",
+        "en": "About Us"
+      },
+      "page": "about",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Manajemen",
+        "en": "Management"
+      },
+      "page": "management",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Tim Ahli",
+        "en": "Expert Team"
+      },
+      "page": "experts",
+      "url": null,
+      "is_visible": true
+    },
+    {
+      "label": {
+        "id": "Portofolio",
+        "en": "Portfolio"
+      },
+      "page": "portfolio",
+      "url": null,
+      "is_visible": true
+    }
+  ]
+}

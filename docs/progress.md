@@ -1,0 +1,676 @@
+# Progress Tahap
+
+Daftar tahap sesuai `docs/scope.md` §3 dan `prompt-opencode.md`. Diperbarui setiap akhir tahap
+(`AGENTS.md` langkah 5). Status: `Belum` · `Sedang jalan` · `Selesai` · `Tertahan`.
+
+Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Kualitas & Keamanan selesai)
+
+| Tahap | Isi | Hasil yang bisa dicek | Status |
+|---|---|---|---|
+| 0. Audit | Baca source lama | `docs/audit-legacy.md` | **Selesai** |
+| 0B. Keputusan | Catat keputusan pemilik | `docs/keputusan.md` | **Sebagian** — no. 2–7 belum dijawab |
+| 1. Fondasi | Laravel 13, Filament 5, login, peran | Bisa masuk `/admin` | **Selesai** (lihat catatan B) |
+| 2. Data | Migrasi, model, seeder dari website lama | Data awal terisi | **Selesai** (lihat catatan di bawah) |
+| 3. Publik | Halaman Blade dari database, ID/EN, redirect | Tampilan sama dengan website lama | **Selesai** — Beranda, Tentang Kami, Manajemen, Tim Ahli, Layanan, Portofolio & detail proyek, Blog & detail, Hubungi Kami, halaman buatan admin |
+| 4. Mitra & Orang | Mitra, manajemen, tim ahli, sertifikat | Tambah dan urutkan berfungsi | **Selesai** — 4A Mitra, 4B Data Orang + Manajemen/Tim Ahli/Bersertifikat + Sertifikat |
+| 5. Artikel & Blog | CRUD, daftar, detail | Artikel bisa terbit | **Selesai** (ART-1 s.d. ART-7) |
+| 6. Konten lain | Halaman, layanan, portofolio, menu, pengaturan | Semua teks bisa diubah | **Selesai** — 6A Menu & Umum/Kontak; 6B Halaman, Tentang Kami & Teks Website; 6C Layanan & Portofolio |
+| 7. Pengamanan | Pengguna, sampah, log, SEO, tes | Tes lulus | **Selesai** — 7A Pengguna & hak akses; 7B Sampah semua modul, log aktivitas, dashboard, sitemap.xml, halaman 403/404, keamanan unggah & optimasi |
+| 8. Deploy | Unggah ke cPanel | Website live | Belum |
+
+## Yang sudah dikerjakan
+
+- **Tahap 0** — audit root repo (`index.html` … `hubungi.html`, `blog`, `Images/`) dan 4 dokumen.
+  Laporan tersimpan di `docs/audit-legacy.md`.
+- **Tahap 0B (sebagian)** — `docs/keputusan.md` dibuat. Keputusan no. 1 (WhatsApp `628151884883`) dicatat
+  dan `docs/prd.md` + `docs/database.md` sudah disesuaikan. No. 2–7 masih `[..]`.
+- **Tahap 1** — Laravel 13.48 + Filament 5.12.6 di folder proyek, panel `/admin`, MySQL + locale `id` +
+  timezone `Asia/Jakarta`, disk `uploads` (root `public/uploads`, default Filament), tabel `users` dengan
+  `role`, `is_active`, `last_login_at`, model `User` implements `FilamentUser`, halaman profil + lupa password
+  (mail `log`), seeder Super Admin dari `ADMIN_EMAIL`/`ADMIN_PASSWORD`, warna utama `#1E4B33`,
+  `laravel/boost` dev. Tes: **21 lulus, 66 assertion** (`php artisan test`, SQLite in-memory).
+  `php artisan vendor/bin/pint --test` bersih.
+- **Tahap 2** — 14 tabel baru, 14 model + 14 factory, trait `HasTranslations` (`$model->t('kolom')`),
+  file data di `database/seeders/data/` (10 file), 9 seeder data, `App\Support\LegacyMedia` (salin media
+  ke disk `uploads` dengan nama aman tetap). Tes: **34 lulus, 109 assertion**. `migrate --seed` dijalankan
+  dua kali pada database SQLite segar: jumlah data tetap. Bukti lengkap ada di laporan Tahap 2.
+- **Tahap 3 (Beranda saja, sesuai permintaan)** — 1 layout bersama `resources/views/layouts/public.blade.php`
+  (navbar, menu HP, footer, audio, CSS/JS lama apa adanya), halaman `resources/views/public/home.blade.php`
+  (hero slider 3 slide, PORTOFOLIO, 4 kartu orang/sertifikat + lightbox, 12 logo mitra), semua teks/menu/
+  footer/hak cipta (tahun otomatis) dari database.
+  Pendukung: `app/Support/Urls.php` (daftar path 8 halaman + redirect 301), `app/Support/SiteChrome.php`
+  (composer layout), `app/Http/Controllers/PublicPageController.php`, middleware `SetLocale`,
+  `routes/web.php` (rute `/` + `/en` dan 8 redirect 301), `lang/id.json` & `lang/en.json`.
+  Tes: **41 lulus, 164 assertion** (8 tes baru di `tests/Feature/PublicSiteTest.php`). `pint --test` bersih.
+  Screenshot Playwright lebar 1920 & 390 ada di `docs/screenshot/`; laporan perbandingan di
+  `docs/perbedaan-tampilan.md` (selisih piksel 0,099% di 1920 dan 0,185% di 390 — semua terjelaskan).
+  Halaman lain (Tentang Kami, Manajemen, Tim Ahli, Portofolio, Layanan, Blog, Hubungi Kami) menunggu
+  persetujuan pemilik atas Beranda.
+- **Tahap 4A (Mitra)** — resource Filament `Mitra` di `/admin/mitra` (label Indonesia):
+  kolom daftar Logo, Nama, toggle **Tampil**; form Nama (wajib), Logo (wajib, JPG/PNG/WebP maks 2 MB,
+  pratinjau, nama file acak di `uploads/partners/`), URL (opsional), toggle Tampil; urut dengan
+  **drag-and-drop** (tombol **Urutkan** / “Selesai mengurutkan”) + aksi **Naik** dan **Turun** di tiap baris;
+  data baru otomatis masuk urutan terakhir; hapus dengan konfirmasi masuk sampah, filter **Sampah**
+  (Tanpa sampah / Dengan sampah / Hanya sampah), **Pulihkan**, hapus permanen; pencarian nama;
+  halaman kosong berisi ajakan “Tambah mitra”.
+  Beranda publik memakai `Partner::visible()->ordered()`; kalau logo cuma 1, kartu ditengahkan lewat kelas
+  `mitra-container-single` (CSS tambahan kecil di `resources/views/public/partials/css-tambahan.blade.php`,
+  CSS lama tidak diubah) — 12 dan 30 logo tetap seperti desain lama.
+  Tes: **53 lulus, 273 assertion** (12 tes baru di `tests/Feature/Admin/PartnerResourceTest.php`:
+  tambah + urutan terakhir, nama/logo wajib, >2 MB ditolak, SVG & PHP ditolak, URL salah ditolak, edit,
+  toggle Tampil, Naik/Turun, drag-and-drop `reorderTable`, hapus + Sampah + Pulihkan, Beranda 1/12/30 logo).
+  `pint --test` bersih (100 file).
+  Diuji juga langsung di browser (Playwright, 0 error console): tambah mitra + unggah logo → tampil di
+  Beranda (gambar HTTP 200) → toggle mati → hilang → hapus (modal konfirmasi) → masuk Sampah → Pulihkan →
+  tampil lagi; drag-and-drop di browser sungguhan mengubah `sort_order`. Data uji sudah dihapus lagi
+  (kembali 12 mitra). Screenshot: `docs/screenshot/admin-mitra-*.png` dan `beranda-mitra-{1,30}-logo-*.png`.
+- **Tahap 4B (Data Orang, Manajemen, Tim Ahli, Bersertifikat, Sertifikat)** — lima menu baru di grup
+  **Perusahaan** (urutan: Data Orang → Manajemen → Tim Ahli → Bersertifikat → Sertifikat → Mitra):
+  - **Data Orang** `/admin/data-orang`: nama, foto dengan alat potong rasio 4:5 (800×1000 px),
+    posisi potong foto (tengah/atas), pendidikan ID/EN, bio ID/EN; kolom “Dipakai di” menunjukkan
+    posisi orang itu. Orang yang masih punya posisi **tidak bisa dihapus** — muncul pesan merah:
+    “Nama masih punya posisi di Manajemen, …. Hapus posisinya dulu lewat menu tersebut, …”.
+  - **Manajemen** `/admin/manajemen`, **Tim Ahli** `/admin/tim-ahli`, **Bersertifikat** `/admin/bersertifikat`:
+    satu tabel `person_placements` dipisah kolom `group`. Form: pilih Orang (bisa juga buat orang baru
+    lewat tombol + di pilihan Orang — nama + foto), ubah Nama orang & Foto orang langsung dari form ini
+    (berlaku di semua bagian website), Jabatan ID/EN, **Tingkat 1–5**, Foto khusus (opsional), toggle
+    Tampil. Satu orang hanya bisa muncul sekali di tiap bagian.
+  - **Urutan**: daftar diurutkan Tingkat lalu `sort_order`; tombol **Urutkan** (drag-and-drop) **hanya
+    muncul setelah filter “Tingkat” dipilih** (supaya geser tidak menyeberang tingkat); aksi **Naik/Turun**
+    menukar posisi di dalam tingkat yang sama; **Naik tingkat/Turun tingkat** memindahkan orang ke urutan
+    terakhir tingkat tujuan dan merapikan nomor tingkat asalnya; data baru masuk urutan terakhir.
+  - **Sertifikat** `/admin/sertifikat`: judul ID/EN, kategori (saran PPPA/AMDAL), gambar wajib
+    (JPG/PNG/WebP maks 2 MB, nama acak `uploads/certificates/`), pemilik (opsional dari Data Orang),
+    toggle Tampil, urutan (drag-and-drop + Naik/Turun), Sampah/Pulihkan, hapus permanen.
+  - **Publik** `/manajemen` & `/tim-ahli` (+ `/en/…`): hero dari bagian `people_list` halaman itu, satu
+    baris per tingkat, **terpusat**, turun baris di HP; CSS team-card lama disalin dari `Manajemen.html` /
+    `tim_ahli.html` ke `resources/views/public/partials/css-team.blade.php` (CSS lama lain tidak diubah).
+    Beranda: kartu sertifikat tetap seperti lama (lightbox `openModal`, `modalImage1/2` utuh) dan kategori
+    yang isinya lebih dari 2 sertifikat otomatis dipecah jadi beberapa baris kartu supaya tidak hilang.
+  - **Tes**: **95 lulus, 594 assertion** — tes baru `tests/Feature/Admin/PersonResourceTest.php` (7),
+    `tests/Feature/Admin/PlacementResourceTest.php` (16), `tests/Feature/Admin/CertificateResourceTest.php` (9),
+    `tests/Feature/PublicPeopleTest.php` (9). Termasuk tes “urutan & tingkat yang diubah admin muncul di
+    halaman publik” (Naik/Turun, Naik/Turun tingkat, drag `reorderTable` setelah filter Tingkat, isolasi
+    antar group — edit lewat `/admin/tim-ahli/{id}` untuk data Manajemen = 404) dan “ganti nama orang
+    berlaku di semua bagian” (dari form penempatan maupun Data Orang → `/manajemen`, `/tim-ahli`, Beranda).
+    `pint --test` bersih (138 file).
+  - **Diuji di browser** (Playwright, 0 error console/404): hapus orang yang masih punya posisi → ditolak
+    dengan pesan; filter Tingkat → tombol Urutkan muncul, geser baris mengubah `sort_order`, tombol Turun
+    mengembalikan urutan; buat orang baru lewat tombol + di form Tim Ahli (foto dipotong otomatis 4:5 di
+    alat potong → tersimpan `uploads/people/<acak>.png`), Tingkat 2 → `/tim-ahli` menampilkan 2 baris
+    (3 kartu + 1 kartu terpusat); ganti nama di Data Orang → berubah di `/tim-ahli` & `/en/tim-ahli`;
+    Naik tingkat → `level 1, sort_order 4` dan baris tingkat 2 hilang; Turun tingkat → `level 2, sort_order 1`;
+    lalu hapus penempatan → hapus orang (berhasil) → hapus permanen. Data uji sudah dibersihkan (8 orang,
+    10 penempatan, folder `uploads/people` kosong dihapus). Screenshot: `docs/screenshot/admin-{orang,
+    manajemen,tim-ahli,bersertifikat,sertifikat}-*.png`, `admin-*-orang-baru-modal-1440.png`,
+    `tim-ahli-baru-2tingkat-{1920,390}.png`.
+  - **Perbandingan tampilan dengan website lama** (`manajemen-{lama,baru}-{1920,390}.png`,
+    `tim-ahli-{lama,baru}-{1920,390}.png`): Tim Ahli beda 0,126% (1920) & 0,089% (390); Manajemen 390
+    beda 0,064%. Sisa beda semuanya terjelaskan: (1) ikon panah menu “Manajemen” kini tampil (bug JS lama),
+    (2) baris kedua Manajemen (2 kartu dari 5 orang) **terpusat** sesuai design-brief — di website lama
+    menempel kiri, (3) teks footer “Instalasi WTP, STP, WWTP” memakai satu ejaan untuk semua halaman (di
+    halaman lama Manajemen/Tim Ahli tertulis “STP,WWTP” tanpa spasi), (4) tahun hak cipta 2026, (5) garis
+    bawah judul halaman tim disamakan dengan halaman tim lama (60 px, turun 2 px) — sudah ditambahkan di
+    `css-team`, (6) foto Ignatius Nicodemus di Manajemen memakai `object-top` seperti halaman lama lewat
+    kolom baru `people.photo_position`.
+- **Tahap 5 (Artikel & Blog, ART-1 s.d. ART-7)** — dua menu baru di grup **Konten**:
+  - **Kategori** `/admin/kategori`: nama ID | EN, slug otomatis dari nama Indonesia (unik, bisa diedit),
+    urutan (drag-and-drop + Naik/Turun), jumlah tulisan per kategori, hapus dengan konfirmasi (tulisan yang
+    kategorinya dihapus jadi tanpa kategori).
+  - **Artikel & Blog** `/admin/artikel`: tipe **Artikel/Blog**, judul + ringkasan + isi + meta SEO dalam
+    tab **Indonesia | English**, sampul (disarankan 1200×675, JPG/PNG/WebP maks 2 MB, nama acak
+    `uploads/posts/`), kategori (pilih atau buat baru dari form), penulis opsional, status **Draf/Terbit**,
+    **tanggal terbit** (kosong saat Terbit = terbit sekarang; diisi masa depan = **Terjadwal**, tanpa cron).
+    Tabel: sampul, judul (ID + EN), tipe, kategori, status berwarna (Draf / Terjadwal / Terbit), tanggal
+    terbit, aksi **Pratinjau** (buka tab baru) · Ubah · Hapus; filter Tipe, Status, Kategori, **Sampah**;
+    pencarian judul ID/EN; hapus masuk Sampah → Pulihkan → Hapus permanen.
+  - **Rich editor** (Filament RichEditor) untuk isi: judul **H2/H3**, daftar bullet & bernomor, **tautan**,
+    **tabel**, **gambar** (disk `uploads`, folder `posts`, JPG/PNG/WebP maks 2 MB, nama acak, alamat
+    disimpan relatif `/uploads/posts/...` supaya tidak rusak saat ganti domain), juga tebal/miring/kutipan/
+    blok kode/batalkan-kembalikan. Gambar di dalam isi memakai aksi “Lampirkan berkas” + teks alternatif.
+  - **Slug**: otomatis dari judul Indonesia (huruf kecil, tanda hubung), dijamin unik (`-2`, `-3`, data
+    Sampah ikut dihitung), bisa diedit manual; **draf** masih ikut berubah saat judul diubah, tetapi
+    setelah **Terbit** slug tidak berubah sendiri lagi (masih boleh diganti manual — ada peringatan di
+    teks bantuan).
+  - **Sanitasi HTML** (`App\Support\PostContent::render`): memakai `symfony/html-sanitizer` (sudah ikut
+    terpasang lewat Filament, tanpa paket baru) dengan daftar putih — heading, paragraf, daftar, tautan,
+    tabel (termasuk `colspan/rowspan`), gambar, kutipan, kode — sementara `script`, `iframe`, atribut `on*`,
+    `javascript:` dan gambar `data:` dibuang. Sanitasi dijalankan **saat ditampilkan**, HTML asli di database
+    tidak diubah. Tabel dibungkus `<div class="post-table">` supaya bisa digeser ke samping di HP.
+  - **Pratinjau**: `/blog/{slug}/pratinjau` (+ `/en/...`) hanya untuk admin yang sedang login (tamu / akun
+    nonaktif dapat 404). Halaman pratinjau memberi banner kuning “Pratinjau — tulisan ini belum terbit”,
+    status, tautan “ubah di admin”, dan `<meta name="robots" content="noindex, nofollow">`.
+  - **Publik `/blog` (+ `/en/blog`)** — CSS/JS baru di partial terpisah `public/partials/css-blog.blade.php`
+    (CSS lama tidak disentuh): hero dari bagian `post_list`, **tab Semua/Artikel/Blog** (dengan jumlah),
+    **kotak cari**, **chip filter kategori** (dari tabel `categories`, berurutan), **grid kartu 3 kolom /
+    1 kolom HP** (sampul 16:9, badge tipe, judul, ringkasan — kalau kosong diambil dari awal isi, dipotong
+    di batas kata, tanggal Bahasa Indonesia, penulis, “Baca selengkapnya”), **paginasi 9 kartu**
+    (`?tipe=&kategori=&cari=&page=`), **tampilan kosong** (“Belum ada tulisan” / “Tulisan tidak ditemukan”
+    + “Hapus filter”), dan bagian **CO-FOUNDERS** tetap di bawah daftar seperti halaman lama.
+  - **Publik `/blog/{slug}` (+ `/en/...`)**: sampul, judul, tanggal, penulis, kategori, isi lebar baca
+    720 px dengan gaya `.post-isi`, **meta SEO** (`<title>` dari meta judul → judul + nama perusahaan,
+    `<meta name="description">` dari meta deskripsi → ringkasan → awal isi, `og:title/description/url/image`,
+    canonical), dan **artikel terkait** maks 3 (kategori sama dulu, lalu terbit terbaru; tanpa diri sendiri,
+    tanpa draf/terjadwal). Layout publik mendapat `@yield('meta')` di `<head>` (tidak mengubah tampilan).
+  - **Artikel lama**: kedua artikel (`/blog/artikel-pembahasan-holistik`, `/blog/bahaya-timbal-dan-klorin-dalam-air`)
+    sekarang punya halaman detail sendiri dengan sampul & paragraf utuh; `/blog` hanya berisi kartu daftar.
+    `/blog.html` lama sudah 301 ke `/blog`.
+  - **Draf & terjadwal tidak bisa dibuka publik**: scope `Post::published()` (status Terbit + tanggal ≤ sekarang)
+    dipakai di daftar, pencarian, filter/kategori, hitungan tab, artikel terkait, dan detail (`404` untuk draf
+    maupun terjadwal, juga lewat `/en/...`).
+  - **Tes**: **143 lulus, 953 assertion** — tes baru `tests/Feature/Admin/CategoryResourceTest.php` (9),
+    `tests/Feature/Admin/PostResourceTest.php` (19), `tests/Feature/PublicBlogTest.php` (21). Isinya antara lain:
+    draf & terjadwal tidak muncul di `/blog`, tidak bisa dibuka lewat URL langsung, tidak muncul di pencarian
+    (termasuk kata yang hanya ada di isi tulisan); slug unik, bisa diedit, draf ikut judul, **setelah terbit
+    slug tetap**; jadwal terbit; sampul >2 MB/SVG/PHP ditolak; isi tersanitasi tanpa membuang heading/daftar/
+    tautan/tabel/gambar; meta SEO + og; artikel terkait maks 3; pratinjau hanya admin; artikel lama utuh di
+    detail; paginasi 9 mempertahankan filter. `pint --test` bersih.
+  - **Diuji di browser** (Playwright, 0 error): buat kategori di `/admin/kategori` (slug otomatis) → tulis
+    artikel di `/admin/artikel/create` dengan editor (judul H2, daftar, tabel, tautan, gambar + teks
+    alternatif, sampul, kategori, dua bahasa) → simpan sebagai **Terjadwal** → cek `/blog` & `/blog?cari=`
+    tidak menampilkannya, `/blog/{slug}` **404**, pratinjau admin **200** dengan banner, tamu **404** → ubah
+    judul di halaman edit (slug tidak berubah) & tanggal terbit ke kemarin → terbit di `/blog` (3 kartu),
+    detail 200, tab Blog kosong, filter kategori 1 kartu, pencarian “Timbal” 1 kartu. Lalu data uji dihapus
+    lewat admin (masuk Sampah → hapus permanen; kategori uji dihapus; folder `uploads/posts` dikosongkan):
+    kembali **2 tulisan terbit, 0 kategori**. Screenshot: `docs/screenshot/blog-{lama,baru}-{1920,390}.png`,
+    `blog-detail-baru-{1920,390}.png`, `admin-artikel-{1440,edit-1440,create-1440}.png`,
+    `admin-kategori-{1440,tambah-1440}.png`, `pratinjau-artikel-1440.png`.
+  - **Catatan tampilan**: `/blog` sekarang halaman daftar (kartu) sesuai design-brief, bukan lagi dua artikel
+    penuh ditumpuk seperti `blog.html` lama — isi lengkap pindah ke halaman detail. Bagian CO-FOUNDERS tetap.
+    Di HP, judul besar hero memakai CSS lama (hampir penuh lebar layar) — sama seperti halaman lama.
+- **Tahap 6A (Pengaturan & Menu — SET-1, SET-2, NAV-1)** — dua menu di grup **Pengaturan**:
+  - **Umum & Kontak** (`/admin/pengaturan-umum`): satu halaman, satu tombol **Simpan**, empat bagian:
+    **Identitas** (nama perusahaan ID/EN, tagline header ID/EN, tagline footer ID/EN, **logo**, **favicon**,
+    teks hak cipta ID/EN), **Kontak** (alamat ID/EN, email, telepon yang ditampilkan, **nomor WhatsApp**,
+    **URL YouTube** opsional), **Audio latar** (unggah MP3/M4A/MPEG maks 10 MB nama acak di
+    `uploads/audio/`, sakelar **Putar audio latar**).
+  - **Normalisasi WhatsApp** (`App\Support\Contacts::normalizeWhatsApp`): `0815-188-4883`,
+    `+62 815 188 4883`, `0815 188 4883`, `628151884883` semuanya disimpan `628151884883`; nomor tidak
+    valid (terlalu pendek, telepon rumah `021…`, huruf) ditolak dengan pesan yang jelas. `wa.me/…` di footer,
+    halaman Hubungi Kami, dan pengaturan memakai nomor ternormalisasi (juga kalau isi database masih format
+    lokal). Tes: `tests/Unit/ContactsTest.php` (5 tes).
+  - **YouTube kosong = tombol/kartu disembunyikan**: kartu YouTube di halaman Hubungi Kami tidak dibuat
+    bila `youtube_url` kosong (WhatsApp & Email tetap tampil).
+  - **Menu** (`/admin/menu`) untuk menu **header** dan **footer**: lokasi Header/Footer, **Label ID \| EN**
+    (ID wajib), tautan **Halaman dari database** atau **URL bebas** (salah satu wajib; alamat `.html` lama
+    seperti `layanan.html` tetap boleh dan dialihkan ke alamat baru), **Induk (opsional)** hanya dari menu
+    utama satu lokasi yang sama — **submenu hanya satu tingkat** (item yang sudah punya anak tidak bisa
+    dijadikan submenu, divalidasi di server), toggle **Tampil**. Item baru otomatis masuk paling akhir di
+    kelompoknya. Urutan: **Naik/Turun** per kelompok saudara, atau **Urutkan** (geser) yang aktif setelah
+    filter **Lokasi** dan **Kedudukan** (Menu utama / submenu tertentu) dipilih. Tabel: Label (ID + EN),
+    Lokasi (badge), Induk, Tautan, Urutan, Tampil; filter Lokasi & Kedudukan; cari label; hapus dengan
+    konfirmasi (submenu ikut terhapus, disebut di dialog). Menu header lebih dulu di tabel lalu footer.
+  - **Halaman publik baru: Hubungi Kami** `/hubungi-kami` (+ `/en/hubungi-kami`) dari `hubungi.html` lama —
+    CSS kartu kontak disalin ke partial baru `public/partials/css-contact.blade.php`; judul & teks tombol dari
+    data bagian `contact_cards` (ID/EN), tetapi **tautan & detail kontak dari Pengaturan**: YouTube (hilang bila
+    kosong), WhatsApp `https://wa.me/<nomor 62…>` + `phone_display`, Email (Gmail compose seperti lama) +
+    alamat email. `/hubungi.html` lama sudah 301.
+  - **Menu HP generik**: `layouts/public.blade.php` + `layouts/partials/js-mobile` sekarang memakai kelas
+    `.mobile-sub-toggle`/`.mobile-sub`/`.mobile-sub-arrow` (bukan id tetap `btn-mana-mobile`), jadi **semua**
+    menu header yang punya submenu bisa dibuka/ditutup di HP dan tinggi menu menyesuaikan saat submenu
+    terbuka. Submenu di footer (bila admin menambahkannya) tampil sebagai tautan kecil di bawah induknya;
+    tanpa submenu markup footer tetap sama seperti lama.
+  - **Tes**: **182 lulus, 1318 assertion** (+39 tes baru) — `tests/Unit/ContactsTest.php` (5),
+    `tests/Feature/Admin/UmumKontakTest.php` (11), `tests/Feature/Admin/MenuResourceTest.php` (15),
+    `tests/Feature/PublicContactTest.php` (8). Isinya antara lain: ubah kontak sekali → header, footer, dan
+    halaman Hubungi Kami ikut berubah; 4 format WhatsApp → `628151884883`; nomor invalid ditolak; email invalid
+    & nama kosong ditolak; YouTube kosong menghilangkan kartu; audio MP3/M4A/MPEG diterima dengan nama acak,
+    >10 MB/non-audio/PHP ditolak, sakelar mati menghilangkan `<audio>` di semua halaman; logo/favicon nama acak
+    & SVG ditolak; mengosongkan berkas tidak menghapus berkas lama; menu: label wajib, halaman atau URL wajib,
+    URL invalid & halaman tidak ada ditolak, submenu 1 tingkat, menu beranak tidak bisa jadi submenu, Naik/Turun
+    per kelompok, geser hanya setelah filter Lokasi + Kedudukan, hapus induk menghapus submenu, submenu footer,
+    semua submenu header bisa dibuka di HP, menu dari database ID/EN. `pint --test` bersih.
+  - **Diuji di browser** (Playwright, 0 error): ubah email/telepon/WhatsApp (`+62 815 777 888` → tampil
+    `62815777888` di form) → footer `/` & `/hubungi-kami` langsung ikut berubah; kosongkan YouTube → kartu
+    YouTube hilang; klik × pada audio lama lalu unggah MP3 baru → tersimpan `audio/<acak>.mp3`, beranda memutar
+    berkas baru, sakelar dimatikan → tag audio hilang di beranda & Hubungi Kami; tambah menu header “Karier Uji”
+    (ID/EN, URL bebas) → tampil di header `/` & `/en`, dijadikan submenu Manajemen → muncul di dropdown, filter
+    Lokasi+Kedudukan → tombol “Urutkan” muncul, Turun/Naik Beranda menukar urutan di `/` lalu dipulihkan, filter
+    hanya Lokasi → “Urutkan” tidak muncul, hapus menu lewat dialog. Lalu **semua data uji dikembalikan**
+    (pengaturan ke snapshot awal, berkas audio uji dihapus, menu uji dihapus): 13 item menu seperti semula.
+    Screenshot: `docs/screenshot/hubungi-kami-{lama,baru}-{1920,390}.png`,
+    `admin-pengaturan-umum-{1440,tersimpan-1440}.png`, `admin-menu-{1440,tambah-1440,filter-1440}.png`.
+  - **Selisih tampilan Hubungi Kami** (1920: **0,114%**; 390: **0,093%**) — hanya tiga hal yang sudah dikenal:
+    ikon panah menu Manajemen yang kini muncul (bug JS lama), ejaan layanan footer “STP, WWTP”, dan tahun hak
+    cipta 2026. Selain itu identik dengan `hubungi.html`.
+  - **Catatan**: halaman Pengaturan & Menu belum dibatasi untuk Super Admin saja — pembatasan peran dijadwalkan
+    di Tahap 7 `scope.md`.
+
+- **Tahap 6B (Halaman, Tentang Kami & Teks Website — PG-1, PG-2, PG-3, SET-3)** —
+  - **Menu Halaman** (`/admin/halaman`, grup **Konten**): daftar 8 halaman bawaan + halaman buatan admin;
+    kolom Judul (ID + EN), Alamat halaman, jumlah **Bagian**, sakelar **Terbit**, Terakhir diubah (bisa
+    disembunyikan); cari judul; filter Status & Sampah. Tombol **Tambah halaman** membuat alamat baru
+    `/halaman/<slug>` (Inggris `/en/halaman/<slug>`) — slug otomatis dari judul Indonesia dan dibuat unik — lalu
+    langsung masuk halaman Ubah. 8 halaman bawaan tidak bisa dihapus dan alamatnya terkunci. Halaman baru bisa
+    masuk Sampah, dipulihkan, dihapus permanen, dan bila belum terbit/telah dihapus pengunjung dapat 404.
+  - **Bagian halaman** (di halaman Ubah tiap halaman): tabel bagian dengan badge jenis blok, ringkasan isi, sakelar
+    **Tampil** (menyembunyikan bagian tanpa menghapus), **Naik/Turun** + **Urutkan** (geser baris), **Ubah**
+    (jendela modal), **Hapus** ke Sampah + **Pulihkan**. Isian modal menyesuaikan jenis blok (disusun ulang
+    dinamis): Hero (teks kecil, judul, deskripsi, slide gambar/video MP4 + urutan, tombol teks/tautan/gaya),
+    Teks (teks kecil, judul, daftar paragraf dwibahasa, ikon kartu khusus Tentang Kami), Teks + Gambar (paragraf,
+    gambar, posisi kiri/kanan, tombol opsional), blok sederhana (judul/deskripsi; grup orang tersembunyi ikut
+    tersimpan), Kartu Co-Founder (nama, foto, jabatan, paragraf), Kartu kontak (judul, deskripsi, kartu
+    YouTube/WhatsApp/Email). Jenis blok terkunci setelah bagian dibuat; halaman baru hanya bisa memakai blok
+    **Teks** dan **Teks + Gambar**. Tautan tombol divalidasi (hanya `/…`, `https://`, `mailto:`, `tel:`, `#`,
+    atau alamat `.html` lama).
+  - **Video hero MP4 maks 20 MB**: batas unggah sementara Livewire di `config/livewire.php` dinaikkan menjadi
+    `['required', 'file', 'max:20480']`; video disimpan di `uploads/hero-video/` dan gambar slide di
+    `uploads/hero/` dengan nama acak. Selain `video/mp4`, berkas `video/x-m4v` juga diterima karena video lama
+    `bg.mp4.mp4` terdeteksi sebagai `video/x-m4v` oleh PHP (Livewire menyimpannya berekstensi `.m4v`). **Pemilik
+    perlu menaikkan batas unggah PHP di server/cPanel** (lihat bagian Tertahan F).
+  - **Halaman publik Tentang Kami** `/tentang-kami` (+ `/en/tentang-kami`) dibangun dari 6 blok teks di database:
+    hero (teks kecil, judul, paragraf) + 5 kartu berikon (ikon orang, centang, perisai, bohlam, globe). Paragraf
+    blok teks dinormalisasi menjadi daftar paragraf lewat migrasi `2026_12_17_000016_normalize_rich_text_and_about_icons`
+    (data di `pages.json`/seeder ikut disesuaikan); `PageSection::paragraphs()` tetap membaca bentuk lama.
+    CSS kartu disalin ke partial baru `resources/views/public/partials/css-page.blade.php`; animasi fade kiri/kanan
+    diaktifkan di `js-scroll`.
+  - **Halaman publik buatan admin** `/halaman/{slug}` (+ `/en/…`): judul halaman + blok Teks dan Teks + Gambar
+    (gambar kiri/kanan, tombol opsional). Hanya halaman terbit yang bisa dibuka; halaman bawaan tidak bisa dibuka
+    lewat `/halaman/…`.
+  - **Meta SEO semua halaman** lewat partial baru `layouts/partials/meta.blade.php`: meta description (bila
+    diisi), canonical sesuai bahasa, `og:type`, `og:title`, `og:description`, `og:url`; judul tab otomatis
+    `Judul • Nama Perusahaan` bila Meta title kosong. Halaman artikel tetap memakai meta artikelnya sendiri
+    (`og:type=article`, gambar sampul, `noindex` saat pratinjau).
+  - **Menu Teks Website** (`/admin/teks-website`, grup **Pengaturan**): 37 label antarmuka dalam 4 kelompok
+    (Umum & navigasi, Footer, Beranda, Blog & Artikel), dwibahasa ID/EN (English kosong = pakai Indonesia),
+    disimpan di tabel `settings` grup `teks` dengan kunci `teks_*`. Helper `App\Support\Teks::get()` membaca
+    setting dengan cadangan nilai bawaan; label `__()` di Blade (footer, blog, kontak, beranda, orang, paginasi)
+    dipindahkan ke `Teks`. Daftar lengkap teks/gambar → menu admin ada di `docs/teks-website.md`.
+  - **Tes**: **215 lulus, 1667 assertion** (+33 tes baru): `tests/Feature/Admin/PageResourceTest.php` (16),
+    `tests/Feature/PublicPageTest.php` (11), `tests/Feature/Admin/TeksWebsiteTest.php` (6); `SeederTest` angka
+    settings diperbarui (13 + 37 teks = 50). Cakupan: daftar & jumlah bagian, tambah halaman + slug unik, hapus/
+    pulihkan halaman, form kondisional tiap jenis blok, blok teks & teks+gambar + unggah gambar nama acak, jenis
+    blok terkunci saat edit, hero gambar+video+tombol, video >20 MB ditolak saat unggah & non-MP4 ditolak, tautan
+    tombol invalid ditolak, Naik/Turun/geser, Tampil menyembunyikan bagian di publik, hapus/pulihkan bagian,
+    halaman publik ID/EN/fallback/404/meta SEO, teks website tampil & berubah di website ID/EN, fallback default.
+    `pint --test` bersih (185 berkas).
+  - **Diuji di browser** (Playwright, 0 error): ubah judul hero Beranda → langsung tampil di `/`; ganti video slide
+    hero dengan MP4 18,3 MB (klik × pada berkas lama lalu unggah) → tersimpan `hero-video/<acak>.m4v`, beranda
+    memutar berkas baru; sembunyikan bagian MISI di Tentang Kami lewat sakelar Tampil → hilang dari
+    `/tentang-kami`, tampilkan lagi → muncul; ubah Teks Website (judul kolom footer “Tautan Cepat” → “Menu Uji 6B”) →
+    footer beranda berubah; buat halaman baru “Karier” (Terbit otomatis `/halaman/karier`), tambah blok Teks dan
+    Teks + Gambar (unggah gambar, posisi kanan, tombol “Hubungi Kami”) → `/halaman/karier` dan `/en/halaman/karier`
+    tampil lengkap dengan meta SEO. **Semua data uji dikembalikan** (snapshot halaman/bagian/teks: 8 halaman,
+    17 bagian, 37 teks; 43 berkas unggahan seperti semula). Server uji dijalankan dengan
+    `-d upload_max_filesize=24M -d post_max_size=32M`.
+  - **Selisih tampilan Tentang Kami** vs `tentang.html` lama: **0,052%** (1920 × 1749, tinggi sama) dan **0,155%**
+    (390 × 2964, tinggi sama) — hanya area header (y 26–46) dan baris hak cipta/footer. Screenshot:
+    `docs/screenshot/tentang-kami-{lama,baru}-{1920,390}.png`, `admin-halaman-{1440,ubah-beranda-1440,ubah-tentang-1440,tambah-1440,karier-ubah-1440}.png`,
+    `admin-bagian-{hero,teks-baru,teks-gambar}-1440.png`, `admin-teks-website-1440.png`,
+    `halaman-karier-{1440,390}.png`.
+  - **Catatan**: halaman Layanan & Portofolio (beserta data layanan/portofolio) diselesaikan di Tahap 6C; teks
+    bagian kedua halaman itu sudah bisa diubah dari Halaman.
+
+- **Tahap 6C (Layanan & Portofolio — SVC-1, PRT-1, PRT-2, PRT-3)** —
+  - **Admin Layanan** (`/admin/layanan`, grup **Konten**): daftar dengan gambar kecil, Judul (ID + EN), jumlah
+    **Poin fitur**, sakelar **Tampil**, sakelar **Tampil di footer**, urutan (geser + **Naik/Turun**; layanan
+    baru masuk urutan terakhir); cari + filter Tampil/footer/Sampah. Form: judul ID/EN (ID wajib), slug otomatis
+    unik, deskripsi singkat ID/EN (ID wajib), repeater **Poin fitur** ID/EN (3 poin Perizinan lama tetap ada),
+    gambar opsional JPG/PNG/WebP maks 2 MB dengan nama acak di `uploads/services/`, sakelar **Tampil di halaman
+    Layanan** dan **Tampil di footer**. Hapus masuk Sampah; bisa dipulihkan dan dihapus permanen.
+  - **Halaman publik `/layanan`** (+ `/en/layanan`): judul, teks kecil (opsional), dan deskripsi bagian dari
+    bagian **Daftar layanan** di menu Halaman. Kartu mengikuti `layanan.html`: 5 layanan lama memakai ikon SVG
+    bawaannya (dipetakan per slug di `Service::ICON_PATHS`), gambar yang diunggah menggantikan ikon; layanan
+    yang punya poin fitur tampil selebar dua kolom dengan daftar bernomor (seperti Perizinan). CSS tambahan di
+    partial baru `resources/views/public/partials/css-services.blade.php`. Footer semua halaman membaca layanan
+    yang `is_visible` dan `show_in_footer` (sakelar berfungsi). Pesan kosong dapat diubah di Teks Website.
+  - **Admin Portofolio** (`/admin/portofolio`, grup **Konten**): daftar dengan sampul, Judul (ID + EN), Kategori,
+    badge **Status** (Draf/Terbit), Tahun, sakelar **Unggulan**, aksi **Lihat di website**, filter Status/Sampah,
+    **Naik/Turun** + **Urutkan**, Sampah/Pulihkan/Hapus permanen. Form **Informasi proyek**: judul ID/EN, slug
+    otomatis unik (`/portofolio/{slug}`, terkunci setelah terbit tetapi masih bisa diganti manual), kategori
+    ID/EN, ringkasan ID/EN, klien, lokasi, kapasitas, tahun, sampul (nama acak di `uploads/portfolios/`), status
+    Draf/Terbit, proyek unggulan. Form **Blok konten** (repeater urut bisa digeser, jenis dinamis per blok):
+    **Teks** (judul opsional + isi ID/EN), **Daftar poin** (judul + poin ID/EN), **Langkah proses** (judul +
+    langkah ID/EN + catatan opsional), **Tabel perbandingan** (judul, label kolom aspek, judul 2 kolom yang bisa
+    diedit mis. SWRO/BWRO, grup baris dengan label aspek + nilai 2 kolom dwibahasa), dan **Gambar** (nama acak).
+    **Galeri** lewat RelationManager pada `portfolio_images`: tambah/ubah/hapus gambar, keterangan ID/EN opsional,
+    **Naik/Turun** + **Urutkan** (geser); 4 gambar galeri SWRO lama tetap ada. Migrasi
+    `2026_12_17_000017_rapikan_blok_portofolio` menormalkan sel tabel perbandingan menjadi dwibahasa dan
+    mengurutkan ulang blok SWRO agar sama dengan `portofolio.html` (gambar WWTP sebelum tabel perbandingan);
+    `portfolios.json` dan Seeder ikut disesuaikan. Blok dinamis memakai pola Tahap 6B (`Grid` `blockFields`
+    `isInheritable: false` + `schemaAnak(...)->fill()`).
+  - **Halaman publik `/portofolio`** (+ `/en/portofolio`) menampilkan tiap proyek terbit **utuh** seperti
+    `portofolio.html`: sampul, kategori, judul (menaut ke detail tanpa mengubah tata letak), ringkasan, kotak
+    **Prinsip Kerja**, kotak **Keuntungan**, kartu gambar + 9 langkah proses, galeri 2 kolom setelah kartu proses,
+    gambar penuh (WWTP), dan tabel perbandingan bergrup; proyek diurutkan sesuai urutan admin. **Halaman detail**
+    `/portofolio/{slug}` (+ `/en/…`) menampilkan satu proyek + info proyek (klien/lokasi/kapasitas/tahun hanya bila
+    diisi) + meta SEO sendiri (title, description, canonical, `og:type=article`, `og:image` sampul) + tautan
+    **Kembali ke Portofolio**. Proyek **Draf**/terhapus dan slug tak dikenal → 404; versi Inggris memakai
+    cadangan Indonesia bila kosong. CSS tambahan di partial baru
+    `resources/views/public/partials/css-portfolio.blade.php`. Tiga label baru di **Teks Website** (pesan kosong
+    Layanan, pesan kosong Portofolio, tautan kembali; total 40 label / 6 kelompok), `SeederTest` settings
+    13 + 40 = 53.
+  - **Tes**: **247 lulus, 2130 assertion** (+32 tes baru): `tests/Feature/Admin/ServiceResourceTest.php` (8),
+    `tests/Feature/Admin/PortfolioResourceTest.php` (8), `tests/Feature/PublicServicesTest.php` (7),
+    `tests/Feature/PublicPortfolioTest.php` (9). Cakupan: daftar & tambah/edit/hapus-pulihkan layanan, slug unik,
+    validasi judul/deskripsi, tolak gambar >2 MB/SVG/PHP, poin fitur + gambar pada halaman publik, layanan
+    tersembunyi & sakelar footer, urutan; proyek baru dengan 5 jenis blok, normalisasi blok SWRO (8 blok, 9
+    langkah, 3 grup tabel), edit langkah proses & sel tabel lewat form, validasi wajib, slug unik & terkunci
+    setelah terbit, galeri (tambah/ubah/naik-turun/geser/hapus), urutan & sampah proyek; halaman publik
+    `/layanan` & `/portofolio` ID/EN, urutan blok + posisi galeri, detail + meta SEO, draf/terhapus/404, info
+    proyek hanya bila diisi, urutan proyek & galeri, pesan kosong. `pint --test` bersih (203 berkas).
+  - **Diuji di browser** (Playwright, 0 error tak terduga): ubah satu langkah proses dan satu sel tabel
+    perbandingan SWRO dari admin → langsung berubah di `/portofolio` dan `/en/portofolio`; tambah layanan uji
+    dengan 2 poin fitur + gambar + sakelar footer → tampil di `/layanan` ID/EN dan footer beranda; buat proyek
+    uji dengan sampul, blok Teks, blok Langkah proses, lalu tambah gambar galeri → sebagai **Draf** tidak tampil
+    di `/portofolio` dan detail 404; ubah ke **Terbit** → tampil di `/portofolio` dan detail ID/EN lengkap
+    dengan info proyek, galeri, dan meta. **Semua data uji dikembalikan** (snapshot database: 5 layanan,
+    1 portofolio, 4 gambar galeri, 8 halaman, 17 bagian; 43 berkas unggahan seperti semula; setting teks
+    website 40 label).
+  - **Selisih tampilan**: `/layanan` vs `layanan.html` lama **0,087%** (1920 × 1414, tinggi sama) dan **0,073%**
+    (390 × 2650, tinggi sama); `/portofolio` vs `portofolio.html` lama **0,034%** (1920 × 4365, tinggi sama) dan
+    **0,007%** (390 × 5684, tinggi sama) — sisa beda hanya area header dan baris hak cipta/footer yang sudah
+    dikenal. Screenshot: `docs/screenshot/admin-layanan-{1440,tambah-1440,ubah-1440}.png`,
+    `admin-portofolio-{1440,tambah-1440,ubah-1440,baru-1440,galeri-1440}.png`,
+    `layanan-{lama,baru}-{1920,390}.png`, `portofolio-{lama,baru}-{1920,390}.png`,
+    `portofolio-detail-{1440,390}.png`.
+- **Tahap 7A (Pengguna & Hak Akses — AUTH-4)** —
+  - **Menu Pengguna** `/admin/pengguna` (grup **Pengaturan**, hanya Super Admin): daftar Nama, Email, Peran
+    (badge), sakelar **Aktif**, Login terakhir; form Nama, Email, Peran (Super Admin / Editor), toggle Aktif,
+    Password (wajib saat tambah, minimal 8 karakter; kosongkan saat ubah agar tidak diganti); tombol **Tambah
+    pengguna**; filter Peran, Status, **Sampah**; **Ubah**, **Hapus** (masuk Sampah), **Pulihkan**, **Hapus
+    permanen**.
+  - **Super Admin aktif terakhir dilindungi** di empat lapis: form (pesan merah saat diturunkan/dinonaktifkan),
+    tabel (sakelar & tombol Hapus permanen mati), model (`User::booted()` menolak perubahan dengan
+    ValidationException), dan policy (`UserPolicy`); akun yang dinonaktifkan/dihapus tidak bisa masuk panel
+    (`canAccessPanel` mensyaratkan `is_active` dan belum dihapus). Ditambah pengaman agar Super Admin aktif
+    selalu ada minimal satu.
+  - **Policy semua resource**: `ContentPolicy` untuk konten (editor boleh lihat/tambah/ubah/hapus ke Sampah/
+    pulihkan/urutkan; **hapus permanen hanya Super Admin**), `AdminOnlyPolicy` untuk Pengguna, Menu, Umum &
+    Kontak, Teks Website, dan Log Aktivitas; halaman kustom `UmumKontak` dan `TeksWebsite` memeriksa izin di
+    `mount()` dan `save()` (`abort_unless(..., 403)`). `AppServiceProvider` mendaftarkan semua policy lewat
+    `Gate::policy()`. AUTH-5 (2FA) sengaja tidak dikerjakan.
+  - **Tes**: `tests/Feature/Admin/UserResourceTest.php` + `AuthorizationTest.php` (13 lulus, 98 assertion) —
+    termasuk editor membuka URL langsung `/admin/pengguna`, `/admin/pengaturan-umum`, `/admin/teks-website`,
+    `/admin/menu`, `/admin/log` mendapat **403**; editor ditolak hapus permanen; Super Admin terakhir tidak bisa
+    dihapus/diturunkan/dinonaktifkan. Total suite saat itu 273 lulus.
+  - **Diuji di browser** (Playwright): buat akun Editor lewat `/admin/pengguna`, login sebagai Editor → menu
+    Pengguna/Pengaturan/Menu/Teks Website/Log tidak muncul, panel “Perubahan Terbaru” tidak tampil; buka URL
+    langsung kelima halaman → halaman **403 bergaya website** (“Akses ditolak”), sedangkan `/admin/mitra` tetap
+    200. Screenshot: `admin-pengguna-7b-1440.png`, `admin-pengguna-tambah-7b-1440.png`,
+    `admin-dashboard-editor-7b-1440.png`, `admin-403-7b-1440.png`, `admin-mitra-editor-7b-1440.png`.
+
+- **Tahap 7B (Kualitas & Keamanan — GEN-2, GEN-3, GEN-4)** —
+  - **Sampah & Pulihkan di semua modul konten**: migrasi `2026_12_17_000018_add_soft_deletes_to_content_and_users`
+    menambahkan `deleted_at` pada `categories`, `person_placements`, `portfolio_images`, `menu_items`, dan
+    `users`. Tabel Kategori, Manajemen/Tim Ahli/Bersertifikat, Galeri Portofolio, Menu, dan Pengguna kini punya
+    filter **Sampah** + aksi **Pulihkan** + **Hapus permanen** (dan aksi massal); route binding admin memakai
+    `withoutGlobalScopes([SoftDeletingScope::class])` supaya data Sampah bisa dibuka/diedit. Hapus induk menu
+    ikut menyembunyikan submenu (pulihkan induk ikut memulihkan); hapus kategori mengosongkan kategori tulisan
+    (`Category::deleting`), bukan menghapus tulisan. Pesan validasi unik penempatan menyebut Sampah.
+  - **Log aktivitas** `/admin/log` (hanya Super Admin, hanya baca): kolom Waktu, Pengguna, Aksi (badge),
+    Modul, Data, Perubahan; filter Aksi & Modul. Trait `LogsActivity` dipasang di semua model konten +
+    Pengaturan + Pengguna + Menu + relasi; mencatat created/updated/deleted/restored/forceDeleted, hanya bila
+    ada admin yang login, membuang `password`, `remember_token`, `token`, `last_login_at` dari catatan, dan
+    membaca judul data dengan aman (termasuk relasi yang sudah dihapus).
+  - **Dashboard**: `app/Filament/Pages/Dashboard.php` + tampilan sendiri menampilkan kartu jumlah **Mitra**,
+    **Data Orang**, **Artikel & Blog Terbit**, **Artikel & Blog Draf**, pintasan Halaman/Layanan/Portofolio,
+    serta **Perubahan Terbaru** (8 log terakhir) yang hanya tampil untuk Super Admin.
+  - **SEO & halaman galat**: `/sitemap.xml` memuat semua halaman terbit (bawaan + buatan admin), tulisan terbit
+    (bukan draf/terjadwal/pratinjau/Sampah), dan proyek terbit dalam versi Indonesia & Inggris dengan
+    `lastmod`. Halaman **403** dan **404** baru memakai layout publik (judul, penjelasan, tombol “Kembali ke
+    Beranda”; `noindex, nofollow`) dengan 5 teks baru yang bisa diubah di Teks Website (grup **Halaman galat**,
+    total 45 label / 7 kelompok; `SeederTest` settings 13 + 45 = **58**).
+  - **Keamanan unggah**: `App\Support\ImageUpload::plain()` kini memeriksa isi berkas (`getimagesize` + MIME
+    asli) untuk menolak gambar palsu/SVG/PHP yang menyamar sebagai JPG/PNG/WebP, dan memakai
+    `App\Support\ImageOptimizer::store()`; semua unggahan gambar (Mitra termasuk, yang sebelumnya masih
+    `FileUpload` biasa) melewati pemeriksaan ini. **Gambar lebih lebar dari 1920 px diperkecil otomatis** ke
+    maksimal 1920 px (GD, format & proporsi dipertahankan); gambar ≤ 1920 px tidak diubah.
+  - **Kinerja & keamanan tampilan**: eager load `parent`/`page` (Menu), `category` (Artikel & Blog, artikel
+    terkait), `person` (Sertifikat), `placements` (Data Orang), `person` (Penempatan), `withCount('sections')`
+    (Halaman); `Setting::allValues()` di-cache per permintaan (satu kueri untuk semua pengaturan, otomatis
+    bersih saat ada perubahan); XSS di editor diuji (HTML berbahaya tersaring saat tampil, data mentah tidak
+    diubah); tes akses tanpa izin dan N+1 ditambahkan.
+  - **Tes**: 28 tes baru — `TrashTest` (5), `ActivityLogTest` (4), `DashboardTest` (2), `UploadSecurityTest` (4),
+    `XssTest` (3), `PerformanceTest` (4), `SitemapTest` (2), `ErrorPagesTest` (4). Tes lama yang masih
+    mengharapkan hapus permanen disesuaikan menjadi `assertSoftDeleted` (UserResourceTest ×2,
+    PortfolioResourceTest, PlacementResourceTest, CategoryResourceTest). **Total akhir: 288 lulus
+    (2.497 assertion).** `pint --test` bersih.
+  - **Masalah ditemukan & diperbaiki selama 7B**: (1) saat menulis ulang model, satu skrip edit sempat
+    memotong berkas model menjadi 0 byte — dipulihkan dari cadangan `/d/tools/backup-models-7b/` lalu ditulis
+    ulang dengan benar dan seluruh tes dijalankan ulang; (2) `LogsActivity` memanggil event `forceDeleted`/
+    `restored` lewat `static::…()` sehingga muncul `LogicException: … may not be called on model … while it is
+    being booted` pada model tanpa SoftDeletes (Pengaturan) — diperbaiki memakai
+    `registerModelEvent('forceDeleted'|'restored')`; (3) log dengan kolom JSON (`title`) memicu `Cannot access
+    offset of type string on string` — diperbaiki memakai `attributesToArray()`; (4) `MenuItem::children()`
+    belum berurutan — ditambah `orderBy('sort_order')->orderBy('id')`; (5) beberapa tes lama masih menganggap
+    hapus = permanen padahal sekarang masuk Sampah — ekspektasi tes disesuaikan; (6) setelah kode berubah,
+    server lokal perlu migrasi `000018` dan `SettingSeeder` agar `deleted_at` & 5 teks galat ada — sudah
+    dijalankan.
+  - **Diuji di browser** (Playwright): dashboard Super Admin menampilkan 12 mitra, 8 orang, 2 terbit, 0 draf,
+    dan daftar Perubahan Terbaru; buat kategori uji lewat `/admin/kategori` (slug otomatis
+    `kategori-uji-7b`) → hapus masuk Sampah → filter Sampah → **Pulihkan** → muncul lagi di daftar normal →
+    hapus lagi → **Hapus permanen** → hilang; `/admin/log` mencatat 6 perubahan dan tidak memuat kata sandi;
+    `/sitemap.xml` memuat 22 URL (termasuk `/portofolio` dan `/en/`); halaman `/tidak-ada…` mengembalikan 404
+    bergaya website. **Data uji dibersihkan**: database dikembalikan dari snapshot bersih
+    `/d/tools/site-siap-7.sqlite` (isi: 1 pengguna, 58 settings, 8 halaman, 17 bagian, 13 menu, 12 mitra,
+    8 orang, 10 penempatan, 4 sertifikat, 5 layanan, 1 portofolio, 2 tulisan, 0 kategori, 0 log, 43 berkas
+    unggahan), lalu disimpan sebagai `/d/tools/site-final-7b.sqlite`. Screenshot:
+    `admin-dashboard-7b-1440.png`, `admin-dashboard-7b-berisi-1440.png`, `admin-log-7b-1440.png`,
+    `admin-kategori-{7b,tambah-7b,sampah-7b,hapus-permanen-7b}-1440.png`, `halaman-404-7b-1440.png`.
+
+## Tertahan / perlu tindakan pemilik
+
+**A. Folder `legacy/` masih kosong.** Isinya hanya `BACA-SAYA.txt`; website lama ada di root repo.
+**Dijalankan dengan pilihan 3** (tanpa mengubah `legacy/`): `App\Support\LegacyMedia` membaca
+`legacy/` kalau di situ ada `index.html`, kalau tidak membaca folder induk proyek (root repo). Jadi kalau
+pemilik nanti mengisi `legacy/`, seeder otomatis memakai folder itu — tidak perlu ubah kode.
+Bisa juga diatur lewat `LEGACY_PATH` di `.env`.
+
+**B. `docs/keputusan.md` no. 2–7 belum dijawab** (YouTube, jabatan Wisnu Salman, nama & jabatan pemilik
+`Images/9.PNG`, fungsi audio, nama mitra tak bernama, pertanyaan audit lainnya). Tidak menghalangi Tahap 1.
+
+**C. PHP di mesin ini 8.2.0 (XAMPP), padahal Laravel 13 butuh PHP 8.3+.** Saya memasang PHP 8.3.37 portable
+di `D:\tools\php83\php.exe` (di luar proyek, tidak mengubah XAMPP) khusus untuk memasang Laravel dan
+menjalankan tes. Agar `php artisan …` di terminal memakai 8.3, taruh `D:\tools\php83` di depan PATH, atau
+panggil langsung `D:/tools/php83/php.exe artisan …`. Ini juga menjawab pertanyaan terbuka `prd.md` §9 no. 2
+(versi PHP di cPanel): pastikan cPanel bisa 8.3+ sebelum Tahap 8.
+
+**D. Belum dijalankan terhadap MySQL.** `php artisan migrate --seed` ke database `octa_cms` belum dijalankan
+karena MySQL/MariaDB XAMPP tidak menyala. Versi yang terpasang MariaDB **10.4.27**, sedangkan
+`docs/database.md` meminta **10.6+**. Langkah pemilik: nyalakan MySQL di XAMPP, buat database kosong
+`octa_cms`, lalu jalankan `php artisan migrate --seed`.
+
+**E. `laravel/boost` sudah terpasang (dev), `boost:install` belum dijalankan** — dijalankan pemilik.
+
+**F. Batas unggah PHP untuk video hero (20 MB).** Agar video MP4 20 MB bisa diunggah dari admin, atur PHP di
+server/cPanel: `upload_max_filesize = 24M`, `post_max_size = 32M` (disarankan juga `max_execution_time = 120`
+dan `memory_limit = 256M`). Batas di Livewire sendiri sudah 20480 KB (`config/livewire.php`). Tanpa ini unggahan
+video besar akan ditolak server sebelum sampai ke aplikasi.
+
+## Catatan Tahap 2 (keputusan teknis yang diambil)
+
+1. **posts = 2, bukan 1.** `docs/database.md` §5 menulis 1 tulisan; legacy `blog.html` memuat **2 artikel**
+   ("Artikel & Pembahasan Holistik" dan "Bahaya Timbal & Klorin dalam Air terhadap Kesehatan"). Menurut
+   `AGENTS.md` legacy lebih kuat daripada docs untuk konten, jadi keduanya di-seed. `database.md` belum
+   diubah — menunggu keputusan pemilik (`docs/keputusan.md` no. 7).
+2. **Bagian CO-FOUNDERS di `blog.html`** (2 orang + 8 paragraf) di-seed sebagai satu `page_sections`
+   bertipe **`founder_cards`** di halaman `blog`. Tipe ini belum ada di `docs/database.md` §4 (tidak ada tabel
+   lain yang cocok). Perlu keputusan pemilik (no. 5) apakah dipertahankan atau dihapus.
+3. **Jabatan manajemen** disimpan sebagai satu teks gabungan persis seperti `docs/database.md` §5, mis.
+   `Founder, Board of Director`. Di legacy teks itu tampil sebagai dua baris (role + badge).
+4. **Sertifikat:** `title` = "SERTIFIKAT KOMPETENSI" / "COMPETENCY CERTIFICATE", `category` = PPPA/AMDAL.
+   Pemilik (`person_id`) **null** — legacy tidak menyebut pemilik sertifikat (belum pasti). Alt lama
+   "Sertifikat PPPA 1" dsb. tidak disimpan terpisah.
+5. **`published_at`** kedua artikel = waktu seeder dijalankan, karena legacy tidak mencantumkan tanggal.
+6. **Media** disalin ke `public/uploads/legacy/` dengan nama tetap & aman (mis. `card-t3.png`), **bukan**
+   nama acak, supaya seeder bisa dijalankan ulang tanpa menggandakan file. 42 file, 35 MB (termasuk video
+   18,3 MB dan audio 10,4 MB).
+7. **`youtube_url`** disimpan apa adanya dari legacy (`https://youtube.com`) karena keputusan no. 2 belum ada.
+8. **`whatsapp_number`** = `628151884883` sesuai keputusan K-01 (berbeda dari legacy).
+9. **`audio_enabled` = true** (legacy memutar audio); menunggu keputusan no. 5.
+10. **Teks tanpa EN** dibiarkan kosong/tidak ada (tanpa terjemahan karangan), jadi jatuh ke bahasa `id` —
+    daftarnya ada di laporan Tahap 2.
+
+## Temuan audit yang sudah pasti dan memengaruhi tahap berikutnya
+
+Rincian dan kutipan baris ada di `docs/audit-legacy.md`.
+
+| Temuan | Terdampak di tahap |
+|---|---|
+| Tidak ada file `.css`/`.js`; semua CSS/JS inline + Tailwind Play CDN | 1, 3 |
+| `setLanguage` menghapus ikon `<svg>` di menu HP dan panah dropdown desktop | 3 |
+| `blog.html` punya 2 artikel (dokumen menulis 1) + bagian CO-FOUNDERS yang belum ada tabelnya | 2, 5, 6 |
+| Hero Beranda adalah slider 3 slide; blok `hero` di `database.md` belum bisa menampungnya | 2, 3, 6 |
+| `Manajemen.html` satu grid 3 kolom, tanpa tingkat/baris; `design-brief.md` meminta baris per tingkat | 4 (selesai 4B) |
+| Audio 10,4 MB > batas 10 MB; video 18,3 MB (hampir batas 20 MB) | 2, 8 |
+| Tidak ada `<meta name="description">`; favicon hanya di `index.html` | 3, 7 |
+| Fragmen `blog` (tanpa ekstensi) berisi contoh artikel fiktif + 3 gambar yang tidak ada | 5 |
+| CSS mati `.img-gallery`/`.img-item` di `portofolio.html` | 3 |
+
+## Pola modul admin (dibuat di Tahap 4A — Mitra, pakai ulang untuk modul berikutnya)
+
+Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, Layanan, dst.):
+
+1. **Model** (`app/Models/…`): `$fillable`, `casts()`, soft delete; tambah scope `scopeVisible()` /
+   `scopeOrdered()`, dan hook `static::creating()` untuk mengisi `sort_order = max + 1` bila kosong
+   supaya data baru selalu masuk urutan terakhir. Aksi geser ditaruh di model (`moveUp()`, `moveDown()`,
+   `canMoveUp()`, `canMoveDown()`) yang menukar posisi lalu menomori ulang 1..N dalam transaksi —
+   dipakai tombol Naik/Turun sekaligus gampang dites.
+2. **Resource Filament** di `app/Filament/Resources/<Plural>/` — buat kerangkanya dulu dengan
+   `php artisan make:filament-resource Nama --soft-deletes --record-title-attribute=name --not-embedded`,
+   lalu isi 4 berkas hasilnya:
+   - `<Nama>Resource.php`: `$slug` (mis. `mitra`), `$modelLabel`, `$pluralModelLabel`, `$navigationLabel`,
+     `$navigationGroup = 'Perusahaan'`, `$navigationIcon`, `$navigationSort`; `getRecordRouteBindingEloquentQuery()`
+     tetap `withoutGlobalScopes([SoftDeletingScope::class])` supaya data sampah bisa dibuka.
+   - `Schemas/<Nama>Form.php`: label + helperText Indonesia, `required()`, `maxLength()`, `url()`;
+     unggahan gambar: `->image()->acceptedFileTypes(['image/jpeg','image/png','image/webp'])`,
+     `->disk('uploads')->directory('…')->maxSize(2048)->imagePreviewHeight('120')->required()`;
+     `->validationMessages([...])` untuk pesan Indonesia (required, mimetypes, max, url).
+     Nama file acak otomatis (jangan panggil `preserveFilenames()`). Daftar tipe file inilah yang menolak SVG/PHP.
+   - `Tables/<Plural>Table.php`: kolom `ImageColumn` (`disk('uploads')`, `imageHeight`, `extraImgAttributes(['style' => 'object-fit: contain;'])`),
+     `TextColumn->searchable()` (jangan `sortable()` kalau tabel diurutkan manual), `ToggleColumn` untuk
+     tampil/sembunyi (`->disabled(fn ($record) => $record->trashed())`);
+     `->defaultSort('sort_order')->reorderable('sort_order')` + `reorderRecordsTriggerAction()` berlabel
+     “Urutkan”/“Selesai mengurutkan” + `afterReordering()` kirim notifikasi;
+     `TrashedFilter::make()` diberi label “Sampah” + placeholder/True/FalseLabel Indonesia;
+     `recordActions`: action `naik` & `turun` (`iconButton`, `disabled()` di ujung, `->action()` pakai model,
+     `successNotificationTitle`), lalu `EditAction`, `DeleteAction`, `RestoreAction`, `ForceDeleteAction`
+     (semuanya sudah minta konfirmasi bawaan); `toolbarActions`: `BulkActionGroup` berisi
+     `DeleteBulkAction`, `ForceDeleteBulkAction`, `RestoreBulkAction`;
+     `emptyStateHeading/Description/Actions` berisi ajakan “Tambah …”.
+     `->paginationPageOptions([10, 25, 50])->defaultPaginationPageOption(25)` supaya data awal muat 1 halaman.
+   - `Pages/`: `List…` (CreateAction berlabel “Tambah …”), `Create…` (notifikasi + redirect ke daftar +
+     tombol “Simpan”, “Simpan & tambah lagi”, “Batal”), `Edit…` (aksi header Hapus/Pulihkan/Hapus permanen
+     + judul notifikasi simpan).
+3. **Halaman publik**: ganti query ke scope model (`::visible()->ordered()`); jangan ubah CSS/markup lama —
+   kalau perlu penyesuaian jumlah data, tambahkan partial CSS terpisah (`public/partials/css-tambahan.blade.php`)
+   yang di-`@include` setelah CSS lama.
+4. **Tes** (`tests/Feature/Admin/<Modul>Test.php`, SQLite in-memory + `Storage::fake('uploads')`):
+   siapkan admin (`User::factory()->superAdmin()`), `Filament::setCurrentPanel(Filament::getPanel('admin'))`,
+   dan halaman `home` + `PageSection` lewat factory (tidak perlu `DatabaseSeeder` yang berat).
+   `Livewire::test(CreateX::class)->fillForm([... + UploadedFile::fake()->image()])->call('create')`;
+   `assertHasFormErrors([...])` untuk validasi; `->callTableAction('naik', $record)`,
+   `->call('reorderTable', [$id,...])`, `->call('updateTableColumnState', 'is_visible', (string) $id, false)`,
+   `->mountTableAction('delete', $record)->assertMountedActionModalSee(...)->callMountedTableAction()`,
+   `->filterTable('trashed', false)->assertCanSeeTableRecords([...])->callTableAction('restore', $record)`;
+   tutup dengan cek `GET /` `assertSee`/`assertSeeInOrder` supaya “perubahan admin terlihat di Beranda” ikut teruji.
+5. **Verifikasi manual** (sekali per modul): login ke `/admin`, buka halamannya, screenshot, lalu coba alur
+   utama di browser; setelah selesai hapus data uji dan kembalikan data asli.
+6. **Pelengkap dari Tahap 4B** (supaya tidak terulang):
+   - **Unggahan berasio tetap** (foto orang 4:5): `imageAspectRatio('4:5')` di Filament 5 ikut jadi aturan
+     validasi — foto yang belum 4:5 langsung ditolak tanpa penjelasan. Pakai `ImageUpload::cropped()` yang
+     sudah menambahkan `automaticallyOpenImageEditorForAspectRatio()` (alat potong terbuka sendiri) dan
+     pesan `validation.dimensions` Indonesia di `ImageUpload::messages()` + `lang/id.json`.
+   - **Aksi hapus/ubah yang dijaga**: kalau `action()` diganti closure sendiri, panggil `$action->failure()`
+     saat ditolak dan pasang `->successNotification(null)` (notifikasi dikirim sendiri) — kalau tidak,
+     Filament tetap menampilkan “berhasil dihapus” padahal ditolak. Lihat `PeopleTable` / `EditPerson`.
+   - **Judul halaman/bahasa**: `getTitle()` di halaman Create/Edit diisi sendiri (mis. “Tambah orang di
+     Manajemen”, “Ubah sertifikat”) karena terjemahan Filament untuk `id` belum tentu pas.
+   - **Form penempatan bisa mengubah data orang**: nama & foto orang diambil dulu dari data form
+     (`SyncsPersonFromPlacementForm` + `PlacementForm::syncPerson()`), karena bukan kolom tabel penempatan.
+7. **Pelengkap dari Tahap 5** (dipakai untuk tahap berikutnya):
+   - **RichEditor + Livewire**: isi editor disimpan sebagai HTML per bahasa, tetapi state Livewire-nya JSON
+     TipTap bertingkat. Tabel di dalam daftar bisa melewati batas bawaan Livewire (`payload.max_nesting_depth`
+     = 10) dan membuat simpan gagal; `config/livewire.php` sudah diterbitkan dengan batas **30**.
+   - **Gambar di dalam isi**: `RichEditor` → `fileAttachmentsDisk('uploads')`, `fileAttachmentsDirectory('posts')`,
+     `fileAttachmentsAcceptedFileTypes(ImageUpload::TYPES)`, `fileAttachmentsMaxSize(ImageUpload::MAX_KB)`,
+     dan `getFileAttachmentUrlUsing(fn ($file) => '/uploads/'.ltrim($file, '/'))` supaya alamat gambar relatif.
+   - **Sanitasi tampilan**: `App\Support\PostContent::render()` / `plain()` (symfony/html-sanitizer, sudah ada).
+   - **Draf/terjadwal**: selalu lewat scope `Post::published()`; halaman pratinjau dicek `canAccessPanel`.
+   - **Judul/URL beranak**: `SiteChrome::currentPageKey()` sekarang mengambil bagian sebelum titik pertama
+     (`blog.show` → `blog`) supaya menu aktif tetap benar di halaman detail.
+8. **Pelengkap dari Tahap 6A**:
+   - **Data kontak satu tempat**: `App\Support\Contacts` (normalisasi WhatsApp, `wa.me`, tautan email Gmail,
+     YouTube kosong → null) + `Setting::set()` / `whatsappLink()` / `emailLink()` / `youtubeUrl()`.
+     `SiteChrome` menormalkan `whatsapp_number` juga saat membaca. Halaman `contact.blade.php` mengambil tautan
+     & detail dari `Setting`, hanya judul/tombol dari data bagian `contact_cards`.
+   - **Halaman admin khusus (bukan Resource)**: contoh lengkap di `app/Filament/Pages/UmumKontak.php` —
+     `public ?array $data`, `defaultForm()->statePath('data')`, `form(Schema)`, `content(Schema)` dengan
+     `Form::make([EmbeddedSchema::make('form')])->id('form')->livewireSubmitHandler('save')`, `mount()` →
+     `$this->form->fill(...)`, `save()` → `getState()` + `Setting::set()` + `form->fill()` ulang. Field
+     `FileUpload` yang dikosongkan berarti “pakai berkas lama” (nilai lama dipertahankan di `save()`).
+   - **Menu**: `MenuItem::parentOptions()`, `siblingQuery()`, `moveUp/moveDown`, `renumber()`, `sort_order`
+     otomatis per kelompok (lokasi + induk), `LOCATION_LABELS`; `MenuItemsTable` memakai
+     `reorderable('sort_order', condition: ...)` yang aktif hanya bila filter `location` **dan** `induk` terisi.
+   - **Mengganti berkas lama (batasan Filament 5 + Livewire 4)**: memilih berkas baru langsung pada field yang
+     sudah berisi berkas **tidak memulai unggahan** (berkas lama terhapus dari pratinjau, berkas baru tidak
+     terkirim). Berlaku di semua unggahan yang sudah ada berkasnya (logo/favicon/audio di Pengaturan, logo
+     Mitra, sampul Artikel, foto orang). **Jalan keluar: klik × (Hapus) pada berkas lama dulu, baru unggah
+     berkas baru.** Teks bantuan di Umum & Kontak sudah menyebutkan ini. Tes Livewire memakai
+     `->set('data.<field>', [])` sebelum `fillForm()` untuk hal yang sama.
+   - **Menu HP**: tombol submenu memakai kelas `.mobile-sub-toggle` + `.mobile-sub-arrow`, panel `.mobile-sub`;
+     JS di `layouts/partials/js-mobile` mengikat semua toggle dan memperbesar tinggi `#menu-mobile` saat submenu
+     dibuka.
+9. **Pelengkap dari Tahap 6B**:
+   - **Form dinamis per jenis blok**: `SectionForm` memakai `Grid::make(1)->key('dynamicFields', isInheritable: false)`
+     dengan `->schema(fn (Get $get) => self::bagian($get('type')))`; `isInheritable: false` wajib supaya nama field
+     tidak berawalan `dynamicFields.` (state path tetap `heading.id`, `body`, dst.). Saat pilihan `type` berubah,
+     `afterStateUpdated` memanggil `SectionForm::schemaAnak($component, 'dynamicFields')?->fill()` (mencari grid
+     dengan naik ke container induk, karena `Select` berada di dalam grid lain) agar **nilai bawaan** field baru
+     (mis. posisi gambar `kiri`, gaya tombol `primary`) ikut terisi. Pola sama dipakai untuk slide hero
+     (`mediaSlide`: gambar vs video).
+   - **Data bagian**: `PageSection` — konstanta `TYPE_*`, `TYPE_LABELS`, `ALLOWED_BY_PAGE`, `ALLOWED_CUSTOM`,
+     `ICONS` + `ICON_PATHS`, `paragraphs()` (membaca daftar paragraf maupun objek lama), `ringkasan()`, `moveUp/moveDown`,
+     `renumber()`; tabel `PagesTable` memakai `modifyQueryUsing(...->withCount('sections'))` untuk kolom jumlah Bagian.
+   - **Teks antarmuka**: `App\Support\Teks` — `DEFAULTS` (37 kunci `grup.nama`), `LABELS`, `settingKey()` (`teks_…`),
+     `formKey()` (titik → garis bawah), `get()` dengan cadangan bawaan, `values()`; halaman `TeksWebsite` menyimpan
+     ke `settings` grup `teks`.
+   - **Meta SEO & alamat**: partial `layouts/partials/meta.blade.php` (`@hasSection('meta')` → `@yield('meta')`,
+     kalau tidak ada memakai `$page->metaTitle()`, `metaDescription()`, `url()`); `Page::metaTitle()`/`metaDescription()`/
+     `uniqueSlug()`/`slugDari()`; `PageController` untuk `/halaman/{slug}`; `Urls::pagePath()` → `/halaman/{slug}` untuk
+     halaman tanpa `key`.
+   - **Unggah video hero**: `config/livewire.php` `temporary_file_upload.rules = ['required', 'file', 'max:20480']`;
+     `FileUpload` `acceptedFileTypes(['video/mp4', 'video/x-m4v'])` + `maxSize(20480)` + `directory('hero-video')`.
+     Mengganti berkas lama tetap perlu klik × (Hapus) dulu (batasan Livewire 4 di atas).
+   - **Tes unggah di Livewire**: `fillForm` mengganti seluruh state form; untuk bagian relation manager gunakan
+     `mountTableAction('create')->fillForm([...])->callMountedTableAction()` dan bungkus berkas di dalam repeater
+     sebagai array (`'media' => [UploadedFile…]`).
+
+10. **Pelengkap dari Tahap 6C**:
+   - **Blok portofolio dinamis**: `PortfolioForm::isianBlok()` + `siapkanBlokUntukForm()` / `rapikanBlokUntukSimpan()`
+     menjadi jembatan format form ↔ database. Format database (`blocks`): `rich_text` `{heading, body}`;
+     `bullet_list` / `process_steps` `{heading, items, note?}`; `comparison_table`
+     `{heading, aspect_label, columns: [2], groups: [{title, rows: [{label, values: [2]}]}]}` (semua teks
+     dwibahasa `{id, en}`); `image` `{media}` (string path). Slug otomatis unik di `Portfolio::uniqueSlug()`,
+     tetap boleh diganti manual, dibekukan otomatis setelah status Terbit; `Service::uniqueSlug()` sama.
+   - **Layanan**: `Service::ICON_PATHS` memetakan 5 slug layanan lama ke bentuk SVG bawaannya (`ICON_DEFAULT`
+     untuk layanan baru); `image_path` yang terisi menggantikan ikon. Scope `Service::visible()`, `inFooter()`,
+     `ordered()`; `Portfolio::published()`, `ordered()`; `PortfolioImage` punya `moveUp/moveDown` yang dibatasi
+     per `portfolio_id`. `Urls::portfolio($portfolio)` → `/portofolio/{slug}` (atau `/en/...`).
+   - **Tes Livewire untuk file di form**: `fillForm()` melewati hidrasi otomatis FileUpload, jadi path berkas
+     yang sudah ada diisi sebagai array (`'cover_path' => ['portfolios/a.png']`, `'media' => ['...']`); berkas
+     baru di dalam repeater juga dibungkus array (`'media' => [UploadedFile…]`). Test tabel relation manager
+     memakai `mountTableAction('create')->fillForm([...])->callMountedTableAction()`.
+   - **Browser**: RelationManager di halaman Ubah dimuat malas saat digulir ke bawah; tunggu tombol
+     "Tambah gambar" muncul setelah menggulir sebelum mengklik. Saat mengisi Select di halaman dengan beberapa
+     Select, pilih opsi dengan `[role=option]:visible` agar tidak mengambil opsi milik dropdown lain yang
+     tersembunyi. FilePond menampilkan teks "Pengunggahan selesai" (bukan "Mengunggah"), jadi tunggu hilangnya
+     teks "Mengunggah" saja.
+## Catatan lingkungan
+
+- Root proyek (Laravel): `octa-cms-dokumen/` (berisi `AGENTS.md`, `docs/`, `legacy/`, `README.md`,
+  `prompt-opencode.md`, plus `app/`, `config/`, `database/`, `public/`, `routes/`). Website lama ada satu
+  tingkat di atasnya (root repo).
+- Versi terpasang: Laravel 13.48.0, Filament 5.12.6, PHP 8.3.37 portable (`D:\tools\php83\php.exe`),
+  Composer 2.9.5, `laravel/boost` ^2.11 (dev).
+- `.env` dan `vendor/` diabaikan oleh `octa-cms-dokumen/.gitignore`; jangan pernah di-commit.
+- Konfigurasi terpasang: DB `mysql`/`octa_cms`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`,
+  timezone `Asia/Jakarta`, `MAIL_MAILER=log`, `QUEUE_CONNECTION=sync`, disk `uploads` =
+  `env('UPLOADS_ROOT', public_path('uploads'))` dengan URL `APP_URL/uploads` dan visibilitas `public`.
+  `config/filament.php` → `default_filesystem_disk = uploads`.
+- Panel: `/admin`, brand teks `Octa Tirta` (logo putih **tidak** dipasang), warna utama `#1E4B33`,
+  halaman profil `/admin/profile`, lupa password `/admin/password-reset/request`.
+- Akun Super Admin pertama dibuat seeder dari `ADMIN_EMAIL` + `ADMIN_PASSWORD` di `.env` (password lokal
+  ada di `.env`, tidak ditulis di dokumen).
+- `php artisan test` memakai SQLite in-memory (diatur di `phpunit.xml`), bukan database kerja.

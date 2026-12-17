@@ -1,0 +1,67 @@
+[
+    {
+        "name": "Muhammad Khaliq Mantiri",
+        "media": "Images/a1.png",
+        "education": null,
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Ignatius Nicodemus",
+        "media": "Images/Ignatius .png",
+        "education": null,
+        "bio": null,
+        "photo_position": "top"
+    },
+    {
+        "name": "Putra Darma Purba",
+        "media": "Images/darma.jpeg",
+        "education": null,
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Indah Sari Pananrangi",
+        "media": "Images/9.PNG",
+        "education": null,
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Ir. Wisnu Salman",
+        "media": "Images/wisnu.jpeg",
+        "education": null,
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Jonathan Friedrich Saragi",
+        "media": "Images/1.jpeg",
+        "education": {
+            "id": "Teknik Lingkungan ITB",
+            "en": "Environmental Engineering ITB"
+        },
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Farisa Adilla Iskandar",
+        "media": "Images/2.jpeg",
+        "education": {
+            "id": "Teknik Lingkungan ITB",
+            "en": "Environmental Engineering ITB"
+        },
+        "bio": null,
+        "photo_position": "center"
+    },
+    {
+        "name": "Fitri Aulia Dini",
+        "media": "Images/3.jpeg",
+        "education": {
+            "id": "Teknik Lingkungan ITB",
+            "en": "Environmental Engineering ITB"
+        },
+        "bio": null,
+        "photo_position": "center"
+    }
+]

@@ -1,0 +1,113 @@
+[
+  {
+    "person": "Muhammad Khaliq Mantiri",
+    "group": "management",
+    "position_title": {
+      "id": "Founder, Board of Director",
+      "en": "Founder, Board of Director"
+    },
+    "level": 1,
+    "sort_order": 1,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Ignatius Nicodemus",
+    "group": "management",
+    "position_title": {
+      "id": "Co-Founder, Board of Commissioners",
+      "en": "Co-Founder, Board of Commissioners"
+    },
+    "level": 1,
+    "sort_order": 2,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Putra Darma Purba",
+    "group": "management",
+    "position_title": {
+      "id": "Co-Founder, Commissioners",
+      "en": "Co-Founder, Commissioners"
+    },
+    "level": 1,
+    "sort_order": 3,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Indah Sari Pananrangi",
+    "group": "management",
+    "position_title": {
+      "id": "Commissioners",
+      "en": "Commissioners"
+    },
+    "level": 1,
+    "sort_order": 4,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Ir. Wisnu Salman",
+    "group": "management",
+    "position_title": {
+      "id": "Advisor",
+      "en": "Advisor"
+    },
+    "level": 1,
+    "sort_order": 5,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Jonathan Friedrich Saragi",
+    "group": "expert",
+    "position_title": null,
+    "level": 1,
+    "sort_order": 1,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Farisa Adilla Iskandar",
+    "group": "expert",
+    "position_title": null,
+    "level": 1,
+    "sort_order": 2,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Fitri Aulia Dini",
+    "group": "expert",
+    "position_title": null,
+    "level": 1,
+    "sort_order": 3,
+    "photo_override": null,
+    "is_visible": true
+  },
+  {
+    "person": "Muhammad Khaliq Mantiri",
+    "group": "certified",
+    "position_title": {
+      "id": "Founder",
+      "en": "Founder"
+    },
+    "level": 1,
+    "sort_order": 1,
+    "photo_override": "Images/Card/t3.png",
+    "is_visible": true
+  },
+  {
+    "person": "Ir. Wisnu Salman",
+    "group": "certified",
+    "position_title": {
+      "id": "Co-Founder",
+      "en": "Co-Founder"
+    },
+    "level": 1,
+    "sort_order": 2,
+    "photo_override": "Images/Card/wisnu.jpeg",
+    "is_visible": true
+  }
+]

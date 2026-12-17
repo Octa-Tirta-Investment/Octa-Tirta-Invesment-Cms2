@@ -1,0 +1,81 @@
+[
+  {
+    "group": "umum",
+    "key": "company_name",
+    "value": {
+      "id": "PT. OCTA TIRTA INVESTMENT",
+      "en": "PT. OCTA TIRTA INVESTMENT"
+    }
+  },
+  {
+    "group": "umum",
+    "key": "header_tagline",
+    "value": {
+      "id": "Water Engineering Solutions",
+      "en": "Water Engineering Solutions"
+    }
+  },
+  {
+    "group": "umum",
+    "key": "footer_tagline",
+    "value": {
+      "id": "Solusi Rekayasa Air & Limbah Dengan Teknologi Berkelanjutan.",
+      "en": "Water & Wastewater Engineering Solutions With Sustainable Technology."
+    }
+  },
+  {
+    "group": "umum",
+    "key": "logo_path",
+    "value": "Images/logo white.png"
+  },
+  {
+    "group": "umum",
+    "key": "favicon_path",
+    "value": "favicon.ico"
+  },
+  {
+    "group": "umum",
+    "key": "copyright_text",
+    "value": {
+      "id": "© 2025 PT. Octa Tirta Investment • All Rights Reserved"
+    }
+  },
+  {
+    "group": "kontak",
+    "key": "address",
+    "value": {
+      "id": "Alamat: Jl. Belitung No.3F, Merdeka, Kec. Sumur Bandung, Kota Bandung, Jawa Barat 40113.",
+      "en": "Address: Jl. Belitung No.3F, Merdeka, Kec. Sumur Bandung, Kota Bandung, Jawa Barat 40113."
+    }
+  },
+  {
+    "group": "kontak",
+    "key": "email",
+    "value": "office@octa818.com"
+  },
+  {
+    "group": "kontak",
+    "key": "phone_display",
+    "value": "0815-188-4883"
+  },
+  {
+    "group": "kontak",
+    "key": "whatsapp_number",
+    "value": "628151884883"
+  },
+  {
+    "group": "kontak",
+    "key": "youtube_url",
+    "value": "https://youtube.com"
+  },
+  {
+    "group": "media",
+    "key": "audio_path",
+    "value": "Images/WhatsApp Audio 2025-12-08 at 20.32.09.mpeg"
+  },
+  {
+    "group": "media",
+    "key": "audio_enabled",
+    "value": true
+  }
+]

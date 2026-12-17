@@ -1,0 +1,1 @@
+Salin semua isi public_html website lama ke folder ini. File ini boleh dihapus setelahnya.

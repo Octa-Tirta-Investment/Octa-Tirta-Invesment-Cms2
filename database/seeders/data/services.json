@@ -1,0 +1,100 @@
+[
+  {
+    "slug": "instalasi-wtp-stp-wwtp",
+    "title": {
+      "id": "Instalasi WTP, STP, WWTP",
+      "en": "WTP, STP, WWTP Installation"
+    },
+    "summary": {
+      "id": "Instalasi sistem pengolahan air bersih dan limbah cair untuk area industri, pemukiman, komersial, hingga fasilitas publik.",
+      "en": "Installation of clean water & wastewater systems for industrial, residential, commercial, and public facilities."
+    },
+    "body": null,
+    "features": null,
+    "media": null,
+    "sort_order": 1,
+    "is_visible": true,
+    "show_in_footer": true
+  },
+  {
+    "slug": "sistem-ipal-industri",
+    "title": {
+      "id": "Sistem IPAL Industri",
+      "en": "Industrial WWTP System"
+    },
+    "summary": {
+      "id": "Menyediakan sistem IPAL berstandar tinggi untuk industri, dengan proses filtrasi dan desinfeksi sesuai peraturan lingkungan.",
+      "en": "Providing high-standard WWTP systems for industries with filtration and disinfection processes according to environmental regulations."
+    },
+    "body": null,
+    "features": null,
+    "media": null,
+    "sort_order": 2,
+    "is_visible": true,
+    "show_in_footer": true
+  },
+  {
+    "slug": "maintenance-service",
+    "title": {
+      "id": "Maintenance & Service",
+      "en": "Maintenance & Service"
+    },
+    "summary": {
+      "id": "Perawatan rutin, perbaikan, analisis kualitas, serta pengoptimalan kinerja mesin dan instalasi.",
+      "en": "Routine maintenance, repairs, quality analysis, and optimization of equipment & system performance."
+    },
+    "body": null,
+    "features": null,
+    "media": null,
+    "sort_order": 3,
+    "is_visible": true,
+    "show_in_footer": true
+  },
+  {
+    "slug": "peralatan-reverse-osmosis",
+    "title": {
+      "id": "Peralatan Reverse Osmosis",
+      "en": "Reverse Osmosis Equipment"
+    },
+    "summary": {
+      "id": "Menyediakan mesin RO berkualitas tinggi untuk air payau, laut, hingga air minum skala industri.",
+      "en": "Providing high-quality RO machines for brackish, seawater, and industrial-scale drinking water."
+    },
+    "body": null,
+    "features": null,
+    "media": null,
+    "sort_order": 4,
+    "is_visible": true,
+    "show_in_footer": true
+  },
+  {
+    "slug": "perizinan",
+    "title": {
+      "id": "Perizinan",
+      "en": "Licensing"
+    },
+    "summary": {
+      "id": "Kami Juga Dapat Memprovide Perizinan yang berlaku di indonesia",
+      "en": "We Also Provide Licensing Services in accordance with regulations in Indonesia"
+    },
+    "body": null,
+    "features": [
+      {
+        "id": "Izin Penggunaan Air payau (sungai/Tanah) untuk kebutuhan Industrial (boiler)",
+        "en": "License for Brackish/River/Groundwater Use for Industrial Boiler"
+      },
+      {
+        "id": "Izin penggunaan air laut untuk Kebutuhan Industrial (boiler)",
+        "en": "License for Seawater Use for Industrial Boiler"
+      },
+      {
+        "id": "Persetujuan Teknis /Surat Kelayakan Operasional IPAL/Waste Water treatment Plant",
+        "en": "Technical Approval / Operational Eligibility for WWTP"
+      }
+    ],
+    "media": null,
+    "sort_order": 5,
+    "is_visible": true,
+    "show_in_footer": false
+  }
+]
