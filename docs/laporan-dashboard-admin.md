@@ -67,12 +67,12 @@ Semua label menu dan tombol berbahasa Indonesia.
 
 | Menu | Isi | Akses |
 |---|---|---|
-| **Dashboard** | Ringkasan jumlah Mitra, Data Orang, Artikel/Blog Terbit & Draf, pintasan, 8 perubahan terakhir | Super Admin & Editor (panel perubahan terakhir hanya Super Admin) |
+| **Dashboard** | Ringkasan jumlah Mitra, Data Orang, Artikel/Blog Terbit & Draf, pintasan, 8 perubahan terakhir; panel admin memakai logo perusahaan + nama lengkap PT. OCTA TIRTA INVESTMENT; kartu & panel mengikuti tema terang/gelap | Super Admin & Editor (panel perubahan terakhir hanya Super Admin) |
 | **Manajemen** | Tambah/ubah orang, foto, jabatan ID/EN, tingkat 1–5, urutan, tampil | Super Admin & Editor |
 | **Tim Ahli** | Sama seperti Manajemen, untuk kelompok Tim Ahli | Super Admin & Editor |
 | **Bersertifikat** | Sama seperti Manajemen, untuk kelompok Bersertifikat | Super Admin & Editor |
 | **Sertifikat** | Judul ID/EN, kategori, gambar, pemilik, urutan, tampil | Super Admin & Editor |
-| **Data Orang** | Data induk orang: nama, foto (rasio 4:5), pendidikan, bio, dipakai di bagian mana | Super Admin & Editor |
+| **Data Orang** | Data induk orang: nama, foto (disarankan 4:5), pendidikan, bio, dipakai di bagian mana | Super Admin & Editor |
 | **Mitra** | Nama, logo, tautan website, urutan (geser/Naik/Turun), tampil | Super Admin & Editor |
 | **Menu** | Label menu header/footer ID/EN, tautan halaman/URL, submenu, urutan, tampil | **Super Admin saja** |
 | **Umum & Kontak** | Nama perusahaan, tagline, logo, favicon, alamat, email, telepon, WhatsApp, YouTube, teks hak cipta, audio | **Super Admin saja** |
@@ -107,14 +107,14 @@ Semua label menu dan tombol berbahasa Indonesia.
 | Akun nonaktif/terhapus ditolak | Akun nonaktif atau di Sampah tidak bisa masuk panel |
 | Hapus permanen dibatasi | Hanya Super Admin yang bisa menghapus permanen |
 | Log aktivitas | Mencatat pembuatan, perubahan, hapus Sampah, pulihkan, hapus permanen; **tidak menyimpan password/token** |
-| Unggah aman | Hanya JPG/PNG/WebP maks 2 MB, MP4 maks 20 MB, audio MP3/M4A/MPEG maks 10 MB; SVG/PHP/file palsu ditolak |
+| Unggah aman & mudah | Hanya JPG/PNG/WebP maks 50 MB, MP4 maks 20 MB, audio MP3/M4A/MPEG maks 10 MB; SVG/PHP/file palsu ditolak; foto orang langsung tersimpan tanpa langkah potong paksa |
 | Nama file acak | File unggahan diberi nama acak agar aman dan tidak bentrok |
 | Optimasi gambar | Gambar lebih lebar dari 1920 px diperkecil otomatis, format & proporsi dipertahankan |
 | Sanitasi HTML | HTML dari editor disaring saat ditampilkan (mencegah script/iframe/atribut berbahaya) |
 | Anti-XSS | Teks admin di-escape di halaman publik; HTML mentah tidak merusak tampilan |
 | Cache pengaturan | Pengaturan situs dibaca hemat (satu query per permintaan) untuk performa |
 | Eager loading | Query tabel admin dioptimalkan untuk mengurangi N+1 |
-| Tes otomatis | **288 tes lulus (2.497 assertion)** mencakup fitur, akses, unggah, XSS, sitemap, halaman galat, performa |
+| Tes otomatis | **295 tes lulus (2.657 assertion)** di SQLite & MariaDB, mencakup fitur, akses, unggah, XSS, sitemap, halaman galat, performa |
 | Format kode | `pint --test` bersih untuk seluruh kode |
 
 ---
@@ -162,7 +162,7 @@ tunggu dan biaya koordinasi. Angka ini ilustrasi; besarnya tergantung frekuensi 
 | Modul Layanan + Portofolio (blok konten, tabel perbandingan, galeri) | Rp 3.500.000 – Rp 4.500.000 | Termasuk halaman detail proyek |
 | Dwibahasa ID/EN, Menu, Umum & Kontak, Teks Website | Rp 1.500.000 – Rp 2.500.000 | Termasuk 45 label teks yang editable |
 | Keamanan unggah, anti-XSS, Sampah semua modul, Log Aktivitas, `sitemap.xml`, 403/404 | Rp 2.000.000 – Rp 3.000.000 | Termasuk optimasi gambar maks 1920 px |
-| QA, 288 tes otomatis, uji browser, dokumentasi, training & serah terima | Rp 2.000.000 – Rp 3.000.000 | Termasuk dokumentasi teknis dan panduan admin |
+| QA, 295 tes otomatis, uji browser, dokumentasi, training & serah terima | Rp 2.000.000 – Rp 3.000.000 | Termasuk dokumentasi teknis dan panduan admin |
 | **Total** | **Rp 23.500.000 – Rp 33.000.000** | |
 
 ### 5.2 Rekomendasi harga penawaran
@@ -175,7 +175,7 @@ tunggu dan biaya koordinasi. Angka ini ilustrasi; besarnya tergantung frekuensi 
 
 **Rekomendasi angka yang wajar ditagihkan untuk proyek ini: Rp 28.000.000** (di tengah kisaran
 Rp 24.000.000–Rp 33.000.000). Angka ini mencerminkan pekerjaan yang cukup besar: 17 menu admin
-(termasuk Dashboard), 10+ modul konten, dwibahasa, editor artikel, blok portofolio, keamanan, 288 tes otomatis, dan migrasi
+(termasuk Dashboard), 10+ modul konten, dwibahasa, editor artikel, blok portofolio, keamanan, 295 tes otomatis, dan migrasi
 media lama.
 
 **Saran skema pembayaran:**
@@ -197,7 +197,7 @@ media lama.
 |---|---|---|---|
 | **Deploy ke hosting** | Belum dilakukan; aplikasi masih berjalan lokal di Windows | Jalankan Tahap 8: siapkan paket, unggah ke cPanel, atur domain/SSL/document root | **Tinggi** |
 | **Database MySQL produksi** | Database `octa_cms` belum dibuat di MySQL lokal; data uji browser memakai SQLite sementara | Buat database `octa_cms`, jalankan `migrate --seed` sekali, lalu ganti ke MySQL | **Tinggi** |
-| **Batas unggah PHP server** | Default PHP membatasi unggahan; video hero butuh 20 MB | Atur `upload_max_filesize = 24M`, `post_max_size = 32M`, `max_execution_time = 120`, `memory_limit = 256M` | **Tinggi** |
+| **Batas unggah PHP server** | Default PHP membatasi unggahan; gambar bisa sampai 50 MB | Atur `upload_max_filesize = 64M`, `post_max_size = 80M`, `max_execution_time = 180`, `memory_limit = 512M` | **Tinggi** |
 | **Keputusan konten dari owner** | Beberapa data masih menunggu jawaban: URL YouTube, jabatan resmi Wisnu Salman, nama & jabatan pemilik `Images/9.PNG`, fungsi audio, nama mitra yang belum bernama, caption BAIS | Isi `docs/keputusan.md` lalu perbarui lewat menu admin | **Tinggi** |
 | **Uji terima (UAT) owner** | Belum diuji langsung oleh owner di MySQL | Lakukan uji klik semua menu dan perubahan konten sebelum live | **Tinggi** |
 | **Formulir kontak** | Halaman Hubungi Kami masih berupa tautan WhatsApp, Email, YouTube (sesuai desain lama); belum ada formulir yang mengirim email | Tambah formulir kontak + notifikasi email bila dibutuhkan | Sedang |

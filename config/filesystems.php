@@ -52,7 +52,9 @@ return [
             // Tanpa storage:link. Di cPanel, isi UPLOADS_ROOT ke folder yang bisa ditulis,
             // mis. /home/USER/public_html/uploads
             'root' => env('UPLOADS_ROOT', public_path('uploads')),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
+            // URL relatif supaya pratinjau unggahan tetap jalan walau admin membuka
+            // situs lewat localhost, 127.0.0.1, atau domain lain dari APP_URL.
+            'url' => '/uploads',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

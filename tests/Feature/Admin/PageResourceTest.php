@@ -291,19 +291,17 @@ class PageResourceTest extends TestCase
         $home = $this->halaman('home');
         $awal = $home->sections()->where('type', 'hero')->count();
 
-        // Video lebih dari 20 MB sudah ditolak Livewire saat diunggah (batas sementara 20480 KB).
-        $this->assertSame(['required', 'file', 'max:20480'], config('livewire.temporary_file_upload.rules'));
+        // Batas sementara Livewire 60 MB (61440 KB); video tetap ditolak oleh aturan form di 20 MB.
+        $this->assertSame(['required', 'file', 'max:61440'], config('livewire.temporary_file_upload.rules'));
 
-        Livewire::test(SectionsRelationManager::class, [
-            'ownerRecord' => $home,
-            'pageClass' => EditPage::class,
-        ])->mountTableAction('create')
-            ->fillForm([
-                'type' => PageSection::TYPE_HERO,
-                'heading' => ['id' => 'Video Besar'],
-                'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('besar.mp4', 20481, 'video/mp4')]]]],
-            ])
-            ->assertHasErrors(['mountedActions.0.data.data.slides.0.media.0']);
+        $videoBesar = $this->bagian($home, [
+            'type' => PageSection::TYPE_HERO,
+            'heading' => ['id' => 'Video Besar'],
+            'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('besar.mp4', 20481, 'video/mp4')]]]],
+        ])->assertHasTableActionErrors();
+
+        $this->assertStringContainsString('20 MB', json_encode($videoBesar->instance()->getErrorBag()->toArray()));
+        $this->assertSame($awal, $home->sections()->where('type', 'hero')->count());
 
         // Berkas bukan MP4 ditolak oleh aturan form (hanya MP4 yang diterima).
         $hasil = $this->bagian($home, [

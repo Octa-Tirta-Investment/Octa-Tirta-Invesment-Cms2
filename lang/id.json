@@ -1,3 +1,5 @@
 {
-    "validation.dimensions": "Ukuran atau rasio gambar tidak sesuai. Foto orang harus berasio 4:5."
+    "validation.dimensions": "Ukuran atau rasio gambar tidak sesuai. Foto orang harus berasio 4:5.",
+    "validation.uploaded": "Berkas gagal diunggah. Coba lagi atau hubungi pengelola server bila masih gagal.",
+    "validation.max.file": "Ukuran berkas terlalu besar. Batas unggah: gambar 50 MB, video 20 MB."
 }

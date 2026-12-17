@@ -18,7 +18,8 @@ class FondasiConfigTest extends TestCase
         $disk = config('filesystems.disks.uploads');
 
         $this->assertSame(public_path('uploads'), $disk['root']);
-        $this->assertSame(rtrim(config('app.url'), '/').'/uploads', $disk['url']);
+        $this->assertSame('/uploads', $disk['url']);
+        $this->assertSame('/uploads/contoh.jpg', Storage::disk('uploads')->url('contoh.jpg'));
         $this->assertSame('public', $disk['visibility']);
         $this->assertSame('uploads', config('filament.default_filesystem_disk'));
     }

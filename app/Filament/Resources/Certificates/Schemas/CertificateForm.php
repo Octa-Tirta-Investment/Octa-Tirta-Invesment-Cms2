@@ -39,7 +39,7 @@ class CertificateForm
 
                 ImageUpload::plain('image_path', 'Gambar sertifikat', 'certificates')
                     ->required()
-                    ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Sisi panjang sekitar 1600 px, tampil utuh tanpa dipotong. Di Beranda gambar dibuka lewat lightbox.'),
+                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Sisi panjang sekitar 1600 px, tampil utuh tanpa dipotong. Di Beranda gambar dibuka lewat lightbox. Untuk mengganti, klik Hapus pada gambar lama lalu unggah yang baru.'),
 
                 Select::make('person_id')
                     ->label('Pemilik (opsional)')

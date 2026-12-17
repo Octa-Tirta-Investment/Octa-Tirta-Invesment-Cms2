@@ -245,10 +245,10 @@ class PostResourceTest extends TestCase
         $this->assertTrue(Storage::disk('uploads')->exists($post->cover_path));
     }
 
-    public function test_sampul_lebih_dari_2mb_svg_dan_php_ditolak(): void
+    public function test_sampul_lebih_dari_50mb_svg_dan_php_ditolak(): void
     {
         Livewire::test(CreatePost::class)
-            ->fillForm($this->isian(['cover_path' => UploadedFile::fake()->image('besar.png')->size(3000)]))
+            ->fillForm($this->isian(['cover_path' => UploadedFile::fake()->image('besar.png')->size(52000)]))
             ->call('create')
             ->assertHasFormErrors(['cover_path']);
 

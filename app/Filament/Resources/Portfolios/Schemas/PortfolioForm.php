@@ -116,7 +116,7 @@ class PortfolioForm
                         Grid::make(2)
                             ->schema([
                                 ImageUpload::plain('cover_path', 'Gambar sampul', 'portfolios')
-                                    ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan 1200 × 675 px. Tampil paling atas pada proyek di halaman Portofolio dan halaman detail.'),
+                                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan 1200 × 675 px. Tampil paling atas pada proyek di halaman Portofolio dan halaman detail. Untuk mengganti, klik Hapus pada gambar lama lalu unggah yang baru.'),
 
                                 Grid::make(1)
                                     ->schema([
@@ -291,7 +291,7 @@ class PortfolioForm
             Portfolio::BLOCK_IMAGE => [
                 ImageUpload::plain('media', 'Gambar blok', 'portfolios')
                     ->required()
-                    ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan lebar 1200 px. Untuk mengganti berkas lama, klik × dulu lalu unggah yang baru.'),
+                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan lebar 1200 px. Untuk mengganti berkas lama, klik × dulu lalu unggah yang baru.'),
             ],
 
             default => [],

@@ -42,7 +42,7 @@ class GalleryRelationManager extends RelationManager
             ->components([
                 ImageUpload::plain('image_path', 'Gambar galeri', 'portfolios')
                     ->required()
-                    ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan lebar 1200 px. Untuk mengganti berkas lama, klik × dulu lalu unggah yang baru.'),
+                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan lebar 1200 px. Untuk mengganti berkas lama, klik × dulu lalu unggah yang baru.'),
 
                 Bilingual::tabs('caption', fn (string $locale): TextInput => TextInput::make("caption.{$locale}")
                     ->label('Keterangan (opsional)')

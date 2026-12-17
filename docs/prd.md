@@ -123,7 +123,7 @@ Prioritas: **P1** wajib rilis pertama, **P2** menyusul sebelum selesai, **P3** o
 ## 7. Kebutuhan Non-Fungsional
 - **Kompatibilitas hosting:** berjalan di cPanel dengan PHP 8.3+ dan MySQL/MariaDB, tanpa Node.js atau worker di server.
 - **Keamanan:** HTTPS, CSRF, password di-hash, pembatasan login, sanitasi HTML, validasi unggahan.
-- **Unggahan:** gambar JPG/PNG/WebP maks 2 MB, video MP4 maks 20 MB, audio MP3/M4A/MPEG maks 10 MB. SVG dari admin ditolak.
+- **Unggahan:** gambar JPG/PNG/WebP maks 50 MB, video MP4 maks 20 MB, audio MP3/M4A/MPEG maks 10 MB. Server PHP perlu `upload_max_filesize=64M` dan `post_max_size=80M`. SVG dari admin ditolak. Foto orang langsung diunggah tanpa dipotong paksa (alat potong opsional; rasio 4:5 hanya disarankan).
 - **Performa:** gambar diperkecil saat unggah (lebar maks 1920 px), lazy-load di halaman publik.
 - **Responsif:** publik dan admin nyaman di HP, tablet, desktop.
 - **SEO:** URL lama `.html` dialihkan 301 ke URL baru, `sitemap.xml`, meta per halaman.

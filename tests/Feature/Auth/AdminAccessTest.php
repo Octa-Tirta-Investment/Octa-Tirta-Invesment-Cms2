@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Setting;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,6 +62,28 @@ class AdminAccessTest extends TestCase
             ->assertHasFormErrors(['email']);
 
         $this->assertGuest();
+    }
+
+    public function test_brand_panel_menampilkan_nama_lengkap_dan_logo_perusahaan(): void
+    {
+        Setting::set('company_name', [
+            'id' => 'PT. OCTA TIRTA INVESTMENT',
+            'en' => 'PT. OCTA TIRTA INVESTMENT',
+        ]);
+
+        $this->assertFileExists(public_path('images/logo-octa.png'));
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('PT. OCTA TIRTA INVESTMENT')
+            ->assertSee('images/logo-octa.png', false);
+
+        $user = User::factory()->superAdmin()->create();
+
+        $this->actingAs($user)->get('/admin')
+            ->assertOk()
+            ->assertSee('PT. OCTA TIRTA INVESTMENT')
+            ->assertSee('images/logo-octa.png', false);
     }
 
     public function test_akun_aktif_bisa_membuka_panel_admin(): void

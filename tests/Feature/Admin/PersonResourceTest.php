@@ -82,7 +82,8 @@ class PersonResourceTest extends TestCase
         Livewire::test(CreatePerson::class)
             ->fillForm([
                 'name' => 'Budi Santoso',
-                'photo_path' => UploadedFile::fake()->image('foto.png', 800, 1000),
+                // Bukan 4:5: dulu ditolak aturan rasio, sekarang harus tetap diterima.
+                'photo_path' => UploadedFile::fake()->image('foto.png', 1200, 800),
                 'photo_position' => 'top',
                 'education.id' => 'Teknik Kimia UI',
                 'education.en' => 'Chemical Engineering UI',
@@ -102,11 +103,13 @@ class PersonResourceTest extends TestCase
         Storage::disk('uploads')->assertExists($orang->photo_path);
     }
 
-    public function test_foto_orang_memakai_alat_potong_rasio_4_5(): void
+    public function test_foto_orang_bisa_diedit_opsional_tanpa_dipaksa_rasio_4_5(): void
     {
         Livewire::test(CreatePerson::class)
             ->assertFormFieldExists('photo_path', function ($field): bool {
-                return $field->hasImageEditor() && $field->getImageAspectRatio() === '4:5';
+                return $field->hasImageEditor()
+                    && $field->getImageAspectRatio() === null
+                    && ! $field->shouldAutomaticallyOpenImageEditorForAspectRatio();
             });
     }
 
@@ -127,7 +130,7 @@ class PersonResourceTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['photo_path']);
 
-        $besar = UploadedFile::fake()->image('besar.png', 400, 500)->size(3000);
+        $besar = UploadedFile::fake()->image('besar.png', 400, 500)->size(52000);
 
         Livewire::test(CreatePerson::class)
             ->fillForm(['name' => 'Orang Besar', 'photo_path' => $besar])

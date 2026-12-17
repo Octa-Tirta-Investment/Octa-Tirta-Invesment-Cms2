@@ -57,9 +57,13 @@ class PagesTable
                     ->dateTime('d/m/Y H:i')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort(fn (Builder $query): Builder => $query
-                ->orderByRaw('case when key is null then 1 else 0 end')
-                ->orderBy('id'))
+            ->defaultSort(function (Builder $query): Builder {
+                $kolomKey = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn('key'));
+
+                return $query
+                    ->orderByRaw("case when {$kolomKey} is null then 1 else 0 end")
+                    ->orderBy('id');
+            })
             ->filters([
                 SelectFilter::make('is_published')
                     ->label('Status')

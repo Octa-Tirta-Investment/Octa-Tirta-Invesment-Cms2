@@ -23,6 +23,8 @@ Website perusahaan dengan dashboard admin untuk mengelola semua konten tanpa men
 | `docs/database.md` | Struktur database dan data awal |
 | `docs/teks-website.md` | Daftar teks website dan menu admin pengubahnya |
 | `docs/progress.md` | Catatan kemajuan tiap tahap |
+| `docs/deploy.md` | Panduan deploy ke cPanel langkah demi langkah (backup, upload, uji, rollback) |
+| `docs/deploy-railway.md` | Panduan deploy ke Railway (Dockerfile, start.sh, volume uploads, env, impor SQL) |
 | `docs/prompt-opencode.md` | Prompt bertahap untuk OpenCode |
 | `AGENTS.md` | Aturan tetap untuk OpenCode |
 
@@ -33,7 +35,6 @@ octa-cms/
 ├── README.md
 ├── jalankan.bat          # menjalankan server lokal di Windows
 ├── docs/                 # dokumen proyek (termasuk prompt-opencode.md)
-├── legacy/               # salinan website lama (jangan diubah)
 ├── app/
 │   ├── Filament/         # halaman admin
 │   ├── Models/
@@ -130,6 +131,8 @@ menghapus permanen; hapus permanen hanya untuk Super Admin.
 
 ## Deploy ke cPanel
 
+> Panduan lengkap klik demi klik (termasuk backup, Opsi A/B document root, APP_KEY, dan rollback) ada di [`docs/deploy.md`](docs/deploy.md).
+
 **Sebelum mulai:** backup seluruh `public_html` lama, dan pastikan PHP 8.3+ (menu *Select PHP Version* / *MultiPHP*) dengan ekstensi `intl`, `mbstring`, `pdo_mysql`, `fileinfo`, `gd`, `zip`.
 
 1. Di komputer:
@@ -138,8 +141,8 @@ menghapus permanen; hapus permanen hanya untuk Super Admin.
    php artisan filament:assets
    ```
 2. Buat database dan user MySQL di cPanel.
-3. Isi database: ekspor `.sql` dari database lokal lalu impor di phpMyAdmin. Jangan menjalankan seeder di server, karena butuh folder `legacy/`. Akun admin ikut terbawa, jadi pakai password kuat sejak di lokal.
-4. Unggah proyek (termasuk `vendor/` dan `public/uploads/`, tanpa `node_modules/`, `legacy/`, `.git/`) ke `/home/USER/octa-cms`.
+3. Isi database: ekspor `.sql` dari database lokal lalu impor di phpMyAdmin. Seeder memakai media yang sudah tersedia di `public/uploads/legacy/` (ikut di repo), jadi tidak perlu folder `legacy/` terpisah. Akun admin ikut terbawa, jadi pakai password kuat sejak di lokal.
+4. Unggah proyek (termasuk `vendor/` dan `public/uploads/`, tanpa `node_modules/`, `.git/`) ke `/home/USER/octa-cms`.
 5. Arahkan website:
    - **Jika document root bisa diubah:** arahkan ke `/home/USER/octa-cms/public`.
    - **Jika tidak:** pindahkan isi `public/` ke `public_html/`, lalu di `public_html/index.php` sesuaikan path ke `../octa-cms/...` dan tambahkan `$app->usePublicPath(__DIR__);` sebelum request ditangani. Di `.env` isi `UPLOADS_ROOT=/home/USER/public_html/uploads` agar unggahan tetap masuk ke folder yang benar walau konfigurasi di-cache lewat Terminal.
@@ -165,6 +168,6 @@ Rutin (misalnya mingguan): ekspor database, salin folder `uploads/`, simpan `.en
 | Error 500 | Cek `storage/logs/laravel.log`, versi PHP, izin folder, `APP_KEY` |
 | Website lama masih muncul | `index.html` lama belum dihapus, atau cache browser |
 | Gambar tidak tampil | Cek `APP_URL` dan lokasi folder `uploads` |
-| Gagal unggah video | Naikkan `upload_max_filesize` dan `post_max_size` di PHP cPanel |
+| Gagal unggah gambar/video | Atur `upload_max_filesize = 64M`, `post_max_size = 80M`, `memory_limit = 512M` di PHP cPanel |
 | Admin tanpa tampilan/CSS | Jalankan `php artisan filament:assets` lalu unggah `public/css`, `public/js`, `public/fonts` |
 | 403 saat login admin di server | Pastikan model User mengizinkan akses panel di production (`FilamentUser`) |

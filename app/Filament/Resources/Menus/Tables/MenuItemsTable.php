@@ -63,10 +63,14 @@ class MenuItemsTable
                     ->label('Tampil'),
             ])
             // Header lebih dulu, lalu Footer; dalam satu lokasi urut sort_order.
-            ->defaultSort(fn (Builder $query): Builder => $query
-                ->orderByRaw('case when location = ? then 0 else 1 end', [MenuItem::LOCATION_HEADER])
-                ->orderBy('sort_order')
-                ->orderBy('id'))
+            ->defaultSort(function (Builder $query): Builder {
+                $kolomLokasi = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn('location'));
+
+                return $query
+                    ->orderByRaw("case when {$kolomLokasi} = ? then 0 else 1 end", [MenuItem::LOCATION_HEADER])
+                    ->orderBy('sort_order')
+                    ->orderBy('id');
+            })
             ->paginationPageOptions([10, 25, 50])
             ->defaultPaginationPageOption(25)
             ->reorderable(

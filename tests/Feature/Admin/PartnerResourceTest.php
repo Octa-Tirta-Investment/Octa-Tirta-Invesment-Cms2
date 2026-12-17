@@ -96,12 +96,12 @@ class PartnerResourceTest extends TestCase
         $this->assertDatabaseCount('partners', 0);
     }
 
-    public function test_logo_lebih_dari_2mb_ditolak(): void
+    public function test_logo_lebih_dari_50mb_ditolak(): void
     {
         Livewire::test(CreatePartner::class)
             ->fillForm([
                 'name' => 'Logo Kegedean',
-                'logo_path' => UploadedFile::fake()->image('besar.png', 400, 200)->size(3000),
+                'logo_path' => UploadedFile::fake()->image('besar.png', 400, 200)->size(52000),
             ])
             ->call('create')
             ->assertHasFormErrors(['logo_path']);

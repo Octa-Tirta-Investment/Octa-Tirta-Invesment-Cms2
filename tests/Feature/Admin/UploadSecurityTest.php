@@ -5,8 +5,10 @@ namespace Tests\Feature\Admin;
 use App\Filament\Pages\UmumKontak;
 use App\Filament\Resources\Certificates\Pages\CreateCertificate;
 use App\Filament\Resources\Partners\Pages\CreatePartner;
+use App\Filament\Resources\People\Pages\CreatePerson;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Models\Partner;
+use App\Models\Person;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
@@ -105,6 +107,25 @@ class UploadSecurityTest extends TestCase
         $this->assertIsArray($info);
         $this->assertSame(1920, $info[0]);
         $this->assertSame(960, $info[1]);
+    }
+
+    public function test_foto_berukuran_30mb_dan_tidak_4_5_tetap_diterima(): void
+    {
+        $foto = UploadedFile::fake()->image('foto-hp.jpg', 1600, 1200)->size(30000);
+
+        Livewire::test(CreatePerson::class)
+            ->fillForm([
+                'name' => 'Foto Dari HP',
+                'photo_path' => $foto,
+                'photo_position' => 'center',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $orang = Person::query()->where('name', 'Foto Dari HP')->firstOrFail();
+
+        $this->assertMatchesRegularExpression('#^people/[A-Za-z0-9]{40}\.jpg$#', $orang->photo_path);
+        Storage::disk('uploads')->assertExists($orang->photo_path);
     }
 
     public function test_gambar_yang_sudah_kecil_tidak_diperbesar_atau_diubah_ukurannya(): void

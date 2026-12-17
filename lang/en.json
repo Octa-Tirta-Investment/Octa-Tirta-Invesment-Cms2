@@ -1,3 +1,5 @@
 {
-    "validation.dimensions": "The image dimensions are invalid. People photos must use a 4:5 ratio."
+    "validation.dimensions": "The image dimensions are invalid. People photos must use a 4:5 ratio.",
+    "validation.uploaded": "The file failed to upload. Please try again or contact the site administrator if it keeps failing.",
+    "validation.max.file": "The file is too large. Upload limits: images 50 MB, videos 20 MB."
 }

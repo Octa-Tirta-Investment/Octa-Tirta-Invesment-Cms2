@@ -89,7 +89,7 @@ Logo yang ada berwarna putih. Di panel admin, jangan tampilkan di latar putih: p
 ### Ukuran gambar yang disarankan
 | Jenis | Ukuran | Rasio |
 |---|---|---|
-| Foto orang | 800 × 1000 px | 4:5 (samakan dengan CSS lama) |
+| Foto orang | 800 × 1000 px | 4:5 (disarankan; unggahan tidak dipaksa dipotong) |
 | Logo mitra | lebar 400 px, PNG transparan | bebas |
 | Sampul artikel | 1200 × 675 px | 16:9 |
 | Sertifikat | sisi panjang 1600 px | asli |

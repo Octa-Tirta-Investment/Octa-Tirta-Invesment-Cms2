@@ -130,9 +130,9 @@ return [
 
     'temporary_file_upload' => [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'), // Example: 'local', 's3'             | Default: 'default'
-        // Tahap 6B: video hero MP4 maks 20 MB (docs/prd.md §7), jadi batas unggah
-        // sementara dinaikkan dari bawaan 12 MB menjadi 20 MB (20480 KB).
-        'rules' => ['required', 'file', 'max:20480'],
+        // Batas sementara 60 MB (61440 KB): gambar admin boleh sampai 50 MB
+        // (foto HP/kamera besar), video hero tetap dibatasi 20 MB di form.
+        'rules' => ['required', 'file', 'max:61440'],
         'directory' => null,                                  // Example: 'tmp'                     | Default: 'livewire-tmp'
         'middleware' => null,                                 // Example: 'throttle:5,1'            | Default: 'throttle:60,1'
         'preview_mimes' => [                                  // Supported file types for temporary pre-signed file URLs...

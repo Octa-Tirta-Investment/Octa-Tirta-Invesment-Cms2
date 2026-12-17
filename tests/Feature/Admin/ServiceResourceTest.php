@@ -124,13 +124,13 @@ class ServiceResourceTest extends TestCase
         $this->assertSame(['layanan-uji', 'layanan-uji-2'], $slug);
     }
 
-    public function test_gambar_lebih_dari_2mb_dan_selain_jpg_png_webp_ditolak(): void
+    public function test_gambar_lebih_dari_50mb_dan_selain_jpg_png_webp_ditolak(): void
     {
         Livewire::test(CreateService::class)
             ->fillForm([
                 'title' => ['id' => 'Gambar Kegedean'],
                 'summary' => ['id' => 'Deskripsi'],
-                'image_path' => UploadedFile::fake()->image('besar.png', 1200, 675)->size(3000),
+                'image_path' => UploadedFile::fake()->image('besar.png', 1200, 675)->size(52000),
             ])
             ->call('create')
             ->assertHasFormErrors(['image_path']);

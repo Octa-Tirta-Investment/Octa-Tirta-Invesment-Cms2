@@ -28,7 +28,7 @@ if errorlevel 1 (
 )
 
 pushd "%~dp0public"
-start "Octa CMS - Server" "%PHP%" -d upload_max_filesize=24M -d post_max_size=32M -d max_execution_time=120 -d memory_limit=256M -S localhost:8000 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
+start "Octa CMS - Server" "%PHP%" -d upload_max_filesize=64M -d post_max_size=80M -d max_execution_time=180 -d memory_limit=512M -S localhost:8000 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
 popd
 timeout /t 2 /nobreak >nul
 start "" "%ADMIN%"

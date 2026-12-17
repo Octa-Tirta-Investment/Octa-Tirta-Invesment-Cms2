@@ -3,7 +3,7 @@
 Daftar tahap sesuai `docs/scope.md` §3 dan `docs/prompt-opencode.md`. Diperbarui setiap akhir tahap
 (`AGENTS.md` langkah 5). Status: `Belum` · `Sedang jalan` · `Selesai` · `Tertahan`.
 
-Terakhir diperbarui: 17 Desember 2026 (Tahap 7A, 7B & 7C — Pengguna, Hak Akses, Kualitas, Pindah & Rapikan selesai)
+Terakhir diperbarui: 17 Desember 2026 (Tahap 7A–7G dan Tahap 8 persiapan deploy selesai)
 
 | Tahap | Isi | Hasil yang bisa dicek | Status |
 |---|---|---|---|
@@ -17,7 +17,11 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A, 7B & 7C — Pengguna, Hak Akses
 | 6. Konten lain | Halaman, layanan, portofolio, menu, pengaturan | Semua teks bisa diubah | **Selesai** — 6A Menu & Umum/Kontak; 6B Halaman, Tentang Kami & Teks Website; 6C Layanan & Portofolio |
 | 7. Pengamanan | Pengguna, sampah, log, SEO, tes | Tes lulus | **Selesai** — 7A Pengguna & hak akses; 7B Sampah semua modul, log aktivitas, dashboard, sitemap.xml, halaman 403/404, keamanan unggah & optimasi |
 | 7C. Pindah & rapi | Salin CMS ke `octa-cms/`, salin legacy, rapikan file & dokumen | Tes tetap lulus, `jalankan.bat` | **Selesai** |
-| 8. Deploy | Unggah ke cPanel | Website live | Belum |
+| 7D. Perbaikan bug MariaDB | Quoting `key`/`location`, tes ganda SQLite + MariaDB, tes semua halaman admin/publik | `phpunit.mariadb.xml`, tes 293 lulus di dua database | **Selesai** |
+| 7E. Perbaikan unggah foto | Foto langsung tersimpan (tanpa potong paksa), batas 50 MB, URL unggah relatif, teks bantuan, batas PHP 64M/80M | Tes baru + uji browser semua alur unggah | **Selesai** |
+| 7F. Brand panel admin | Nama lengkap perusahaan dari Pengaturan + logo ikon hijau | Tampil di halaman login, sidebar, dan judul tab | **Selesai** |
+| 7G. Warna dashboard | Kartu, panel, tabel, dan pintasan mengikuti tema terang/gelap Filament | Tidak ada kotak putih terang di mode gelap | **Selesai** |
+| 8. Deploy | Paket deploy, dump SQL, panduan cPanel, uji folder salinan, konfigurasi Railway (Dockerfile + start.sh + volume uploads), deploy live | `octa-cms-siap-deploy.zip`, `octa_cms.sql`, `docs/deploy.md`, `docs/deploy-railway.md`, `Dockerfile`, `start.sh`, https://octa-cms-production.up.railway.app | **Selesai** — live di Railway; paket cPanel tetap siap |
 
 ## Yang sudah dikerjakan
 
@@ -478,6 +482,27 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A, 7B & 7C — Pengguna, Hak Akses
     XAMPP menyala tetapi database belum ada); verifikasi browser memakai database SQLite sementara di
     `storage/app` yang sudah dihapus lagi. Data `public/uploads` tidak diubah (43 berkas).
 
+- **Perbaikan bug MariaDB (Tahap 7D)** —
+  - **Penyebab**: `GET /admin/halaman` error `SQLSTATE[42000] 1064 near 'key is null then 1 else 0 end'`.
+    Kolom `key` adalah kata kunci reserved MariaDB/MySQL, sedangkan `orderByRaw` di `PagesTable` menulis
+    `key` tanpa quoting (SQLite menerima, MariaDB menolak).
+  - **Perbaikan**: `PagesTable` dan `MenuItemsTable` sekarang memakai `orderByRaw` dengan identifier yang
+    dibungkus grammar Laravel (`$query->getQuery()->getGrammar()->wrap($query->qualifyColumn(...))`), sehingga
+    menghasilkan `"key"` di SQLite dan `` `key` `` di MariaDB/MySQL. Pemeriksaan seluruh kode menemukan hanya
+    dua query mentah tersebut; tidak ada `whereRaw`/`selectRaw`/`havingRaw`/`DB::raw` lain dan kolom `group`
+    tidak dipakai di query mentah.
+  - **Tes dua database**: `phpunit.mariadb.xml` ditambahkan (database terpisah `octa_cms_test`, kredensial
+    dari `.env`), dan `tests/TestCase.php` memberi pengaman yang menghentikan tes sebelum boot jika database
+    bukan `:memory:` dan tidak berakhiran `_test` (pengaman juga dicek ulang setelah konfigurasi dimuat).
+    Database kerja `octa_cms` tidak disentuh.
+  - **Tes baru**: `tests/Feature/Admin/AdminPagesTest.php` (semua halaman admin daftar/tambah/ubah, pencarian,
+    filter, urutkan kolom, mode Urutkan) dan `tests/Feature/PublicPagesTest.php` (semua halaman publik ID & EN).
+    Hasil akhir: **293 lulus (2.643 assertion) di SQLite in-memory** dan **293 lulus (2.643 assertion) di
+    MariaDB `octa_cms_test`**; `pint --test` bersih. `config:clear` dijalankan sebelum setiap putaran tes.
+  - **Pemeriksaan Layanan (tidak diubah)**: 4 layanan tanpa poin fitur dan gambar sudah cocok dengan
+    `legacy/layanan.html` (hanya ikon SVG + judul + deskripsi; ikon memakai `Service::ICON_PATHS`), sedangkan
+    Perizinan punya 3 poin fitur seperti legacy. Bukan bug.
+
 ## Tertahan / perlu tindakan pemilik
 
 **A. (Selesai di Tahap 7C) Folder `legacy/` sudah terisi.** Salinan website lama (`Images/`, `blog`,
@@ -498,10 +523,11 @@ Jangan memakai `migrate:fresh` atau `db:wipe` bila data sudah terisi.
 
 **E. `laravel/boost` sudah terpasang (dev), `boost:install` belum dijalankan** — dijalankan pemilik.
 
-**F. Batas unggah PHP untuk video hero (20 MB).** Agar video MP4 20 MB bisa diunggah dari admin, atur PHP di
-server/cPanel: `upload_max_filesize = 24M`, `post_max_size = 32M` (disarankan juga `max_execution_time = 120`
-dan `memory_limit = 256M`). Batas di Livewire sendiri sudah 20480 KB (`config/livewire.php`). Tanpa ini unggahan
-video besar akan ditolak server sebelum sampai ke aplikasi.
+**F. Batas unggah PHP untuk gambar (50 MB) dan video hero (20 MB).** Agar gambar sampai 50 MB dan video MP4
+20 MB bisa diunggah dari admin, atur PHP di server/cPanel: `upload_max_filesize = 64M`, `post_max_size = 80M`
+(disarankan juga `max_execution_time = 180` dan `memory_limit = 512M`). Batas sementara Livewire 60 MB
+(`config/livewire.php` `max:61440`); form gambar 50 MB, video 20 MB. Tanpa ini unggahan besar akan ditolak
+server sebelum sampai ke aplikasi (muncul pesan “Berkas gagal diunggah”).
 
 ## Catatan Tahap 2 (keputusan teknis yang diambil)
 
@@ -593,10 +619,9 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
 5. **Verifikasi manual** (sekali per modul): login ke `/admin`, buka halamannya, screenshot, lalu coba alur
    utama di browser; setelah selesai hapus data uji dan kembalikan data asli.
 6. **Pelengkap dari Tahap 4B** (supaya tidak terulang):
-   - **Unggahan berasio tetap** (foto orang 4:5): `imageAspectRatio('4:5')` di Filament 5 ikut jadi aturan
-     validasi — foto yang belum 4:5 langsung ditolak tanpa penjelasan. Pakai `ImageUpload::cropped()` yang
-     sudah menambahkan `automaticallyOpenImageEditorForAspectRatio()` (alat potong terbuka sendiri) dan
-     pesan `validation.dimensions` Indonesia di `ImageUpload::messages()` + `lang/id.json`.
+   - **Unggahan foto orang**: `ImageUpload::cropped()` langsung mengunggah foto apa adanya (rasio 4:5 hanya
+     disarankan); jangan pasang `automaticallyOpenImageEditorForAspectRatio()` karena lapisan alat potongnya
+     menutupi tombol Simpan dan mudah dikira gagal. Alat potong tetap ada sebagai tombol pensil opsional.
    - **Aksi hapus/ubah yang dijaga**: kalau `action()` diganti closure sendiri, panggil `$action->failure()`
      saat ditolak dan pasang `->successNotification(null)` (notifikasi dikirim sendiri) — kalau tidak,
      Filament tetap menampilkan “berhasil dihapus” padahal ditolak. Lihat `PeopleTable` / `EditPerson`.
@@ -682,6 +707,115 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      Select, pilih opsi dengan `[role=option]:visible` agar tidak mengambil opsi milik dropdown lain yang
      tersembunyi. FilePond menampilkan teks "Pengunggahan selesai" (bukan "Mengunggah"), jadi tunggu hilangnya
      teks "Mengunggah" saja.
+11. **Pelengkap Tahap 7E — perbaikan unggah foto/gambar**:
+   - **Penyebab**: (a) `ImageUpload::cropped()` memasang `automaticallyOpenImageEditorForAspectRatio()`
+     sehingga alat potong menutupi seluruh halaman dan tombol **Simpan** form tidak bisa diklik sebelum
+     potongan disimpan; foto yang belum 4:5 juga divalidasi ketat; (b) semua field gambar dibatasi 2 MB,
+     padahal foto HP/kamera umumnya 3–10 MB sehingga langsung muncul “Berkas terlalu besar”;
+     (c) URL disk `uploads` memakai `APP_URL` (`http://localhost:8000/uploads`), sehingga pratinjau bisa
+     gagal dimuat bila admin membuka lewat `127.0.0.1` atau alamat lain (CORS/fetch gagal).
+   - **Perbaikan**: `ImageUpload::cropped()` sekarang hanya mengunggah langsung (tanpa buka paksa/dipotong
+     otomatis); alat potong tetap opsional lewat tombol pensil. Validasi rasio 4:5 dihapus dari field;
+     `ImageUpload::MAX_KB = 51200` (50 MB) dan semua helper/validasi menyebut 50 MB; pesan “Hapus dulu
+     untuk mengganti” ditambahkan di helper foto/logo/sampul. Batas sementara Livewire dinaikkan ke
+     60 MB (`max:61440`) dan batas PHP lokal `upload_max_filesize=64M`, `post_max_size=80M`
+     (`jalankan.bat` + `D:/tools/php83/php.ini`). Pesan galat unggah Livewire diberi terjemahan Indonesia
+     (`lang/id.json`: `validation.uploaded`, `validation.max.file`). `config/filesystems.php` disk
+     `uploads` memakai URL relatif `/uploads` (pratinjau selalu satu origin). `ImageOptimizer` tetap
+     mengecilkan gambar >1920 px (contoh uji 10,9 MB 3200×2400 → 1,75 MB 1920×1440). Foto non-4:5
+     (mis. 1200×800) diterima. Tes: `UploadSecurityTest::test_foto_berukuran_30mb_dan_tidak_4_5_tetap_diterima`,
+     batas tolak di 5 berkas tes diubah ke >50 MB, tes disk uploads memeriksa URL `/uploads`.
+   - **Uji browser** (Playwright, server uji SQLite terpisah, 0 error console/HTTP): Data Orang dengan foto
+     10,9 MB → langsung tersimpan; Tim Ahli: tombol **+** → “Tambah orang baru” + foto 10,9 MB → Buat →
+     Simpan penempatan berhasil; Bersertifikat alur sama berhasil; Sertifikat dengan foto 10,9 MB berhasil;
+     edit Data Orang: alat potong opsional (tombol pensil → Simpan potong → Simpan form) berhasil; ganti
+     foto lama (klik Hapus → unggah 10,9 MB → Simpan) berhasil; unggah foto 16,8 MB ditolak FilePond
+     dengan pesan ukuran (bukan error server), berkas 14,7 MB lolos. Setelah batas dinaikkan ke 50 MB,
+     unggah berkas >15 MB (mis. 20–30 MB) diuji ulang di server uji dengan batas PHP baru. File uji di
+     `public/uploads` sudah dihapus.
+
+12. **Pelengkap Tahap 7F — brand panel admin**:
+   - **Warna dashboard (7G)**: kartu angka, panel Pintasan/Perubahan Terbaru, tabel, dan tautan memakai variabel
+     warna Filament (`--gray-*`, `--primary-*`). Mode terang: kartu putih, aksen hijau tua; mode gelap
+     (`.dark`): kartu `--gray-900`, garis `--gray-800`, teks `--gray-100`, angka/tautan hijau terang
+     `--primary-400/300`; pintasan berbentuk chip. Diuji browser mode gelap: 0 elemen latar putih di area
+     utama/sidebar/topbar, 0 error console. `AdminPanelProvider` memakai `Setting::text('company_name')`
+   (fallback `PT. OCTA TIRTA INVESTMENT`) untuk `brandName`, dan `brandLogo` berupa HTML (partial
+   `resources/views/filament/partials/brand.blade.php`) berisi ikon hijau `public/images/logo-octa.png`
+   (disalin dari `legacy/Images/Logo.png`) + nama lengkap. Logo putih lama tidak dipakai karena tidak
+   terlihat di latar terang panel. Diuji di browser: halaman login, sidebar/dashboard, judul tab, dan
+   tampilan HP 390 px — logo termuat (424×392), nama lengkap utuh tanpa terpotong, 0 error console.
+
+13. **Pelengkap Tahap 8 — persiapan deploy**:
+   - **Paket**: folder salinan `octa-cms-paket` (composer `--no-dev --optimize-autoloader`,
+     `php artisan filament:assets`, tanpa `.env`/`node_modules`/`legacy`/`.git`/`tests`/`docs`, termasuk
+     `public/uploads` 45 berkas + `public/images/logo-octa.png`) lalu dizip menjadi
+     `octa-cms-siap-deploy.zip` di `D:\Octa tirta Invesment\`. Tidak ada build Node karena proyek tidak
+     memakai `package.json`; aset CSS/JS Filament dipublikasikan lewat `filament:assets`.
+   - **Dump SQL**: `D:\Octa tirta Invesment\octa_cms.sql` (MariaDB 10.4, 23 tabel, 1 akun admin,
+     8 halaman, 58 pengaturan, 2 artikel, 12 mitra, 9 orang; termasuk data yang ditambahkan pemilik
+     dan akun admin `admin@contoh.com` — ganti password setelah deploy).
+   - **Uji folder salinan**: dump diimpor ke database uji `octa_cms_deploytest`; server dijalankan dari
+     `octa-cms-paket/public` dengan `APP_ENV=production`, `APP_DEBUG=false`, `php artisan optimize`,
+     batas PHP 64M/80M. Hasil: 9 URL publik (termasuk `/sitemap.xml`) 200, 10 halaman admin 200, login
+     dan brand `PT. OCTA TIRTA INVESTMENT` tampil, aset CSS/JS/logo/upload 200, halaman 404 tanpa jejak
+     debug, 0 error console (kecuali 404 yang memang disengaja). Database uji dihapus setelah uji.
+   - **Berkas upload pemilik**: dua foto unggahan yang sempat hilang saat pembersihan folder uji
+     dipulihkan di proyek kerja dan paket: `public/uploads/people/7i5rpL01g2Up1Hdr90e7Fz9KmmrWrfvUZFdQ2kii.jpg`
+     (sama dengan `legacy/Images/2.jpeg`) dan
+     `public/uploads/people/O8yp4SB0hNiMDfF3Pg8DPPGMRh7gXeSmpTgd5nwk.png` (dari file asli pemilik).
+   - **Panduan**: `docs/deploy.md` — pertanyaan server (PHP 8.3+, Terminal, document root), backup,
+     setelan PHP 64M/80M/180s/512M, database, impor SQL, Opsi A (document root ke `public`) dan Opsi B
+     (`public_html` tetap, aplikasi di luar), `.env` + `APP_KEY` (Terminal/Cron), izin folder, uji
+     website/admin, backup rutin, rollback ke website lama, dan masalah umum.
+
+14. **Pelengkap Tahap 8 — persiapan deploy Railway**:
+   - **Dockerfile** (`php:8.3.27-apache-bookworm`): ekstensi `intl`, `mbstring`, `pdo_mysql`,
+     `fileinfo`, `gd` (JPEG/PNG/WebP/FreeType), `zip`, `openssl`, `curl`, `dom`, `xml`, `bcmath`,
+     `exif`, `opcache`; `composer install --no-dev --optimize-autoloader`; `php artisan filament:assets`;
+     salin 45 file `public/uploads` ke `/var/www/uploads-seed`; document root `/var/www/html/public`;
+     blokir PHP di `/uploads`; batas PHP 64M/80M/180s/512M; `railway.json` healthcheck `/up`.
+   - **`start.sh`**: membuat folder runtime, menyalin seed uploads ke Railway Volume
+     `/var/www/html/public/uploads` dengan `cp -a -n` (tidak menimpa file pemilik), `storage:link`,
+     `config:cache`, `route:cache`, `view:cache`, lalu Apache di port dinamis `$PORT`.
+   - **Reverse proxy/HTTPS**: `bootstrap/app.php` trust proxies Railway (`X-Forwarded-For/Host/Port/Proto`);
+     `AppServiceProvider` memanggil `URL::forceScheme('https')` saat `APP_ENV=production`.
+   - **Uji Docker lokal**: image berhasil dibangun; container produksi + MariaDB uji diimpor
+     `octa_cms.sql` (23 tabel, 1 user, 8 halaman, 58 settings): 9 URL publik + `/up` + `/admin/login`
+     200, upload/logo 200, 404 tanpa debug, `URL::to` = `https://...`, header proxy Railway dibaca,
+     cookie `secure`. Uji browser (container staging, `APP_DEBUG=false`): login + 10 halaman admin 200,
+     0 error console/HTTP. Uji volume: 45 file seed tersalin otomatis ke volume kosong; file uji tetap
+     ada setelah restart. Semua container/database/volume/script uji lokal dibersihkan.
+   - **Dokumen**: `docs/deploy-railway.md` berisi daftar env lengkap, langkah dashboard (project,
+     MySQL, volume, domain, variabel, impor SQL, uji login), opsi GitHub/CLI, backup, dan masalah umum.
+   - **Status deploy**: Railway CLI sudah login sebagai M.Fauzi Nurfadilah, tetapi `railway up` ditolak
+     dengan pesan `Your trial has expired. Please select a plan to continue using Railway.` Jadi deploy
+     ke akun Railway belum dijalankan sampai pemilik memilih paket/plan di dashboard Railway; semua
+     konfigurasi siap dan sudah teruji di Docker lokal.
+
+15. **Deploy Railway live (17 Desember 2026)**:
+   - **Akun/project**: Railway login `uji fadilah`; project `octa-cms` (`bf8a8755-8cde-4916-b49e-c05b4313c592`),
+     service web `octa-cms` (`df9e6129-d208-428b-871b-698d0ceb0ba6`), service database `MySQL`
+     (MySQL 9.7.4, `be233d06-a580-43b1-a15f-3a9abdd46765`), domain publik
+     **https://octa-cms-production.up.railway.app** (http→https 301).
+   - **Volume**: `octa-cms-volume` 500 MB terpasang di `/var/www/html/public/uploads`; 45 file seed
+     (foto lama + 2 foto pemilik) tersalin otomatis ke volume dan terlayani 200.
+   - **Environment**: semua variabel produksi diset di service web (APP_ENV=production,
+     APP_DEBUG=false, APP_KEY baru, APP_URL domain Railway, DB_* merujuk `${{MySQL.MYSQL*}}`,
+     SESSION_SECURE_COOKIE=true, PORT=8080, dll.).
+   - **Database**: `octa_cms.sql` diimpor ke MySQL Railway lewat TCP proxy sementara (sudah dihapus);
+     terverifikasi 23 tabel, users=1, pages=8, settings=58, posts=2, people=9.
+   - **Masalah Railway & perbaikan**: setelah volume terpasang, Apache gagal start dengan
+     `AH00534: apache2: Configuration error: More than one MPM loaded` (masalah runtime VM Railway).
+     `start.sh` dan `Dockerfile` sekarang menonaktifkan `mpm_event`/`mpm_worker`, menghapus sisa
+     symlink, dan memaksa `mpm_prefork`. Deployment `b828124d-70b2-4c7a-a4b6-4d45e160ce44` SUCCESS.
+   - **Uji live**: 9 URL publik + `/up` + `/admin/login` + uploads lama/people 200; login Playwright
+     sebagai admin berhasil; 12 halaman admin 200 (termasuk Pengaturan Umum, Teks Website, Pengguna,
+     Log, Mitra, Artikel, Portofolio, Layanan, Halaman, Data Orang, Tim Ahli, Bersertifikat, Sertifikat);
+     brand/logo tampil; 0 error console (kecuali 404 yang sengaja diuji).
+   - **Tindak lanjut pemilik**: ganti password & email admin `admin@contoh.com`; commit/push perubahan
+     belum di-commit bila ingin GitHub autodeploy; backup database/uploads rutin.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
@@ -692,10 +826,14 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
 - `.env` dan `vendor/` diabaikan oleh `.gitignore` di root proyek; jangan pernah di-commit.
 - Konfigurasi terpasang: DB `mysql`/`octa_cms`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`,
   timezone `Asia/Jakarta`, `MAIL_MAILER=log`, `QUEUE_CONNECTION=sync`, disk `uploads` =
-  `env('UPLOADS_ROOT', public_path('uploads'))` dengan URL `APP_URL/uploads` dan visibilitas `public`.
-  `config/filament.php` → `default_filesystem_disk = uploads`.
-- Panel: `/admin`, brand teks `Octa Tirta` (logo putih **tidak** dipasang), warna utama `#1E4B33`,
-  halaman profil `/admin/profile`, lupa password `/admin/password-reset/request`.
+  `env('UPLOADS_ROOT', public_path('uploads'))` dengan URL relatif `/uploads` dan visibilitas `public`.
+  `config/filament.php` → `default_filesystem_disk = uploads`. Batas PHP lokal: `upload_max_filesize=64M`,
+  `post_max_size=80M`, `max_execution_time=180`, `memory_limit=512M` (`D:/tools/php83/php.ini` dan `jalankan.bat`).
+- Panel: `/admin`, brand logo ikon hijau `public/images/logo-octa.png` + nama lengkap dari pengaturan
+  `company_name` (`PT. OCTA TIRTA INVESTMENT`), warna utama `#1E4B33`, halaman profil `/admin/profile`,
+  lupa password `/admin/password-reset/request`.
 - Akun Super Admin pertama dibuat seeder dari `ADMIN_EMAIL` + `ADMIN_PASSWORD` di `.env` (password lokal
   ada di `.env`, tidak ditulis di dokumen).
 - `php artisan test` memakai SQLite in-memory (diatur di `phpunit.xml`), bukan database kerja.
+- Tes MariaDB memakai `vendor/bin/phpunit -c phpunit.mariadb.xml` dengan database terpisah `octa_cms_test`;
+  jalankan `php artisan config:clear` lebih dulu. Database kerja `octa_cms` tidak boleh disentuh tes.

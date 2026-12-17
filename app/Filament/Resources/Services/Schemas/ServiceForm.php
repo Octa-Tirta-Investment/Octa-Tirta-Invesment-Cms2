@@ -90,7 +90,7 @@ class ServiceForm
                 Section::make('Gambar & tampilan')
                     ->schema([
                         ImageUpload::plain('image_path', 'Gambar layanan (opsional)', 'services')
-                            ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan lebar 1200 px. Bila kosong, halaman Layanan memakai ikon bawaan layanan.'),
+                            ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan lebar 1200 px. Bila kosong, halaman Layanan memakai ikon bawaan layanan. Untuk mengganti, klik Hapus pada gambar lama lalu unggah yang baru.'),
 
                         Grid::make(2)
                             ->schema([

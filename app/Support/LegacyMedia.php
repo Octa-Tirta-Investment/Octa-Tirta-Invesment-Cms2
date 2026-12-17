@@ -16,24 +16,6 @@ class LegacyMedia
     private const EKSTENSI_MEDIA = ['png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'gif', 'mp4', 'mp3', 'm4a', 'mpeg'];
 
     /**
-     * Folder sumber website lama: selalu folder legacy/ di dalam proyek.
-     */
-    public static function root(): string
-    {
-        $configured = (string) config('octa.legacy_path');
-
-        if (is_file($configured.'/index.html')) {
-            return $configured;
-        }
-
-        throw new RuntimeException(
-            'Folder website lama tidak ditemukan di legacy/. Isi folder legacy/ dengan file website lama '
-            .'(minimal index.html dan Images/). '
-            ."Dicari di: {$configured}"
-        );
-    }
-
-    /**
      * Apakah string ini sebuah path media dari website lama.
      */
     public static function isMedia(mixed $value): bool
@@ -73,31 +55,36 @@ class LegacyMedia
 
     /**
      * Salin file media legacy ke disk uploads (kalau belum ada) dan kembalikan path relatif di disk.
+     *
+     * Sumber berkas adalah salinan media yang sudah tersedia di public/uploads/legacy
+     * (folder sumber legacy/ lama tidak lagi disimpan di repo).
      */
     public static function copy(string $legacyRelative): string
     {
-        $source = self::root().'/'.ltrim(str_replace('\\', '/', $legacyRelative), '/');
-
-        if (! is_file($source)) {
-            throw new RuntimeException("File media tidak ada di website lama: {$legacyRelative}");
-        }
-
         $target = self::targetName($legacyRelative);
         $disk = Storage::disk('uploads');
 
-        if (! $disk->exists($target)) {
-            $stream = fopen($source, 'r');
+        if ($disk->exists($target)) {
+            return $target;
+        }
 
-            if ($stream === false) {
-                throw new RuntimeException("Gagal membaca file media: {$source}");
-            }
+        $source = public_path('uploads/'.$target);
 
-            try {
-                $disk->put($target, $stream);
-            } finally {
-                if (is_resource($stream)) {
-                    fclose($stream);
-                }
+        if (! is_file($source)) {
+            throw new RuntimeException("File media legacy tidak ditemukan di public/uploads/{$target}");
+        }
+
+        $stream = fopen($source, 'r');
+
+        if ($stream === false) {
+            throw new RuntimeException("Gagal membaca file media: {$source}");
+        }
+
+        try {
+            $disk->put($target, $stream);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
             }
         }
 

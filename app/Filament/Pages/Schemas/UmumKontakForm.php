@@ -53,10 +53,10 @@ class UmumKontakForm
                         Grid::make(2)
                             ->schema([
                                 ImageUpload::plain('logo_path', 'Logo', 'umum')
-                                    ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan PNG transparan/putih, tinggi sekitar 72 px. Untuk mengganti, klik × pada berkas lama dulu lalu unggah yang baru.'),
+                                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan PNG transparan/putih, tinggi sekitar 72 px. Untuk mengganti, klik × pada berkas lama dulu lalu unggah yang baru.'),
 
                                 ImageUpload::plain('favicon_path', 'Favicon', 'umum')
-                                    ->helperText('Ikon kecil di tab browser. JPG, PNG, atau WebP, maksimal 2 MB. Disarankan PNG 64 × 64 px. Untuk mengganti, klik × pada berkas lama dulu.'),
+                                    ->helperText('Ikon kecil di tab browser. JPG, PNG, atau WebP, maksimal 50 MB. Disarankan PNG 64 × 64 px. Untuk mengganti, klik × pada berkas lama dulu.'),
                             ]),
 
                         Bilingual::tabs('copyright_text', fn (string $locale): TextInput => TextInput::make("copyright_text.{$locale}")

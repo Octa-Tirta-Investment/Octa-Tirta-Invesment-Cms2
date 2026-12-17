@@ -161,7 +161,7 @@ class SectionForm
                                     : [
                                         ImageUpload::plain('media', 'Gambar slide', 'hero')
                                             ->required()
-                                            ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan 1920 × 1080 px (16:9).'),
+                                            ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan 1920 × 1080 px (16:9).'),
                                     ]),
                         ])
                         ->minItems(1)
@@ -248,7 +248,7 @@ class SectionForm
                     Grid::make(2)
                         ->schema([
                             ImageUpload::plain('media_path', 'Gambar', 'pages')
-                                ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Disarankan lebar 1200 px. Untuk mengganti, klik × pada berkas lama dulu lalu unggah yang baru.'),
+                                ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan lebar 1200 px. Untuk mengganti, klik × pada berkas lama dulu lalu unggah yang baru.'),
 
                             Select::make('data.image_position')
                                 ->label('Posisi gambar')
@@ -347,7 +347,7 @@ class SectionForm
                                         ->validationMessages(['required' => 'Nama wajib diisi.']),
 
                                     ImageUpload::plain('media', 'Foto', 'founder')
-                                        ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Untuk mengganti, klik × dulu lalu unggah yang baru.'),
+                                        ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Untuk mengganti, klik × dulu lalu unggah yang baru.'),
                                 ]),
 
                             Bilingual::tabs('position', fn (string $locale): TextInput => TextInput::make("position.{$locale}")

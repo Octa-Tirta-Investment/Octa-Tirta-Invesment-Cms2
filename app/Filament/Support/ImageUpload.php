@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * Unggahan gambar admin: JPG/PNG/WebP, maks 2 MB, disimpan di disk "uploads"
+ * Unggahan gambar admin: JPG/PNG/WebP, maks 50 MB, disimpan di disk "uploads"
  * dengan nama file acak (lihat docs/prd.md §7). SVG dan berkas lain ditolak
  * lewat daftar acceptedFileTypes dan pemeriksaan isi berkas (GEN-3).
  * Gambar yang lebih lebar dari 1920 px dikecilkan otomatis.
@@ -17,9 +17,13 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 class ImageUpload
 {
     /**
-     * Batas ukuran gambar (KB) sesuai PRD: 2 MB.
+     * Batas ukuran berkas gambar yang diunggah (KB): 50 MB. Foto dari HP/kamera
+     * (termasuk file besar 15–40 MB) bisa langsung diunggah tanpa dikompres dulu;
+     * gambar lebar tetap dikecilkan otomatis oleh ImageOptimizer. Sengaja di bawah
+     * batas sementara Livewire (60 MB) supaya berkas kebesaran tetap ditolak
+     * dengan pesan yang jelas.
      */
-    public const MAX_KB = 2048;
+    public const MAX_KB = 51200;
 
     /**
      * Tipe gambar yang diterima.
@@ -47,21 +51,15 @@ class ImageUpload
     }
 
     /**
-     * Unggahan foto orang dengan alat potong rasio 4:5 (800 × 1000 px,
-     * lihat docs/design-brief.md). Rasio dipakai untuk foto lingkaran di
-     * Manajemen/Tim Ahli dan kartu di Beranda.
-     *
-     * Foto yang belum berasio 4:5 langsung dibuka di alat potong (otomatis,
-     * lihat automaticallyOpenImageEditorForAspectRatio()), jadi admin tinggal
-     * menggeser bingkai lalu menyimpan.
+     * Unggahan foto orang. Foto langsung diunggah tanpa dipotong paksa;
+     * alat potong hanya opsional lewat tombol pensil. Rasio 4:5
+     * (800 × 1000 px) tetap disarankan agar tampilan kartu/lingkaran rapi.
      */
     public static function cropped(string $name, string $label, string $directory, string $ratio = '4:5'): FileUpload
     {
         return self::plain($name, $label, $directory)
             ->imageEditor()
-            ->imageAspectRatio($ratio)
-            ->automaticallyOpenImageEditorForAspectRatio()
-            ->helperText('JPG, PNG, atau WebP, maksimal 2 MB. Foto dipotong otomatis ke rasio 4:5 (800 × 1000 px); geser bingkai untuk mengatur.');
+            ->helperText("JPG, PNG, atau WebP, maksimal 50 MB. Foto langsung diunggah; klik ikon pensil bila ingin memotong. Disarankan foto tegak {$ratio} (800 × 1000 px). Untuk mengganti, klik Hapus pada foto lama lalu unggah yang baru.");
     }
 
     /**
@@ -101,10 +99,9 @@ class ImageUpload
         return [
             'required' => 'Gambar wajib diunggah.',
             'mimetypes' => 'Gambar harus berformat JPG, PNG, atau WebP.',
-            'max' => 'Ukuran gambar maksimal 2 MB.',
+            'max' => 'Ukuran gambar maksimal 50 MB.',
             'file' => 'Berkas harus berupa gambar.',
             'uploaded' => 'Gambar gagal diunggah. Coba lagi atau kecilkan ukurannya.',
-            'dimensions' => 'Foto harus berasio 4:5. Geser bingkai di alat potong lalu simpan.',
         ];
     }
 }
