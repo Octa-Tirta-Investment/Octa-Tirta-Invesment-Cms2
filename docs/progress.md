@@ -842,6 +842,12 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      `f5330f23-f5db-40db-b114-602230e91374` **SUCCESS**, Apache start normal, halaman publik/admin/uploads
      tetap 200. Push ke GitHub `main` sekarang menjadi pemicu auto-deploy Railway.
 
+18. **Pisahkan domain utama dari Railway (17 Desember 2026)**:
+   - Custom domain `octatirtainvestment.com` dihapus dari service Railway `octa-cms` agar domain
+     utama tetap aman di GitHub Pages (website statis lama) selama Railway masih trial/untuk admin.
+   - Domain Railway yang tersisa hanya `https://octa-cms-production.up.railway.app`; `APP_URL` sudah
+     menunjuk ke domain Railway tersebut. DNS Cloudflare tidak diubah (tetap A record GitHub Pages).
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,

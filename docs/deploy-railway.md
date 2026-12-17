@@ -5,9 +5,12 @@ ke Railway sampai bisa diakses publik. Project tidak memakai Node/`package.json`
 aset admin Filament dihasilkan otomatis di dalam Docker saat build.
 
 > **Status live saat ini:** https://octa-cms-production.up.railway.app (project `octa-cms`,
-> service web `octa-cms`, MySQL `MySQL`, volume `octa-cms-volume` di `/var/www/html/public/uploads`).
-> Database `octa_cms.sql` sudah diimpor; login admin memakai akun `admin@contoh.com` dari dump
-> (segera ganti password setelah login pertama).
+> service web `octa-cms`, MySQL `MySQL`, volume `octa-cms-volume` di `/var/www/html/public/uploads`,
+> source GitHub `Octa-Tirta-Investment/Octa-Tirta-Invesment-Cms` branch `main`).
+> **Custom domain `octatirtainvestment.com` sengaja dilepas dari Railway** dan tetap dilayani
+> website statis GitHub Pages; Railway dipakai untuk admin/staging dulu. Database `octa_cms.sql`
+> sudah diimpor; login admin memakai akun `admin@contoh.com` dari dump (segera ganti password
+> setelah login pertama).
 
 ## 1. File deploy yang sudah disiapkan
 
