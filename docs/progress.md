@@ -834,6 +834,14 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      `Verified: no`, sertifikat masih `VALIDATING_OWNERSHIP`; DNS Cloudflare masih A record GitHub Pages
      (CNAME `@` → `uobeaw2i.up.railway.app` dan TXT `_railway-verify` belum diisi pemilik).
 
+17. **GitHub source Railway terhubung (17 Desember 2026)**:
+   - Akun Railway `uji fadilah` berhasil menautkan akun GitHub (`githubProviderId` terisi), lalu
+     `railway service source connect --repo Octa-Tirta-Investment/Octa-Tirta-Invesment-Cms --branch main
+     --service octa-cms` berhasil: service `octa-cms` sekarang bersumber dari GitHub branch `main`.
+   - Redeploy dari source (`railway service redeploy --from-source`) berhasil: deployment
+     `f5330f23-f5db-40db-b114-602230e91374` **SUCCESS**, Apache start normal, halaman publik/admin/uploads
+     tetap 200. Push ke GitHub `main` sekarang menjadi pemicu auto-deploy Railway.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
