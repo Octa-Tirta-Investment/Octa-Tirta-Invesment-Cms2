@@ -1,9 +1,9 @@
 # Progress Tahap
 
-Daftar tahap sesuai `docs/scope.md` §3 dan `prompt-opencode.md`. Diperbarui setiap akhir tahap
+Daftar tahap sesuai `docs/scope.md` §3 dan `docs/prompt-opencode.md`. Diperbarui setiap akhir tahap
 (`AGENTS.md` langkah 5). Status: `Belum` · `Sedang jalan` · `Selesai` · `Tertahan`.
 
-Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Kualitas & Keamanan selesai)
+Terakhir diperbarui: 17 Desember 2026 (Tahap 7A, 7B & 7C — Pengguna, Hak Akses, Kualitas, Pindah & Rapikan selesai)
 
 | Tahap | Isi | Hasil yang bisa dicek | Status |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Ku
 | 5. Artikel & Blog | CRUD, daftar, detail | Artikel bisa terbit | **Selesai** (ART-1 s.d. ART-7) |
 | 6. Konten lain | Halaman, layanan, portofolio, menu, pengaturan | Semua teks bisa diubah | **Selesai** — 6A Menu & Umum/Kontak; 6B Halaman, Tentang Kami & Teks Website; 6C Layanan & Portofolio |
 | 7. Pengamanan | Pengguna, sampah, log, SEO, tes | Tes lulus | **Selesai** — 7A Pengguna & hak akses; 7B Sampah semua modul, log aktivitas, dashboard, sitemap.xml, halaman 403/404, keamanan unggah & optimasi |
+| 7C. Pindah & rapi | Salin CMS ke `octa-cms/`, salin legacy, rapikan file & dokumen | Tes tetap lulus, `jalankan.bat` | **Selesai** |
 | 8. Deploy | Unggah ke cPanel | Website live | Belum |
 
 ## Yang sudah dikerjakan
@@ -411,7 +412,7 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Ku
     `lastmod`. Halaman **403** dan **404** baru memakai layout publik (judul, penjelasan, tombol “Kembali ke
     Beranda”; `noindex, nofollow`) dengan 5 teks baru yang bisa diubah di Teks Website (grup **Halaman galat**,
     total 45 label / 7 kelompok; `SeederTest` settings 13 + 45 = **58**).
-  - **Keamanan unggah**: `App\Support\ImageUpload::plain()` kini memeriksa isi berkas (`getimagesize` + MIME
+  - **Keamanan unggah**: `App\Filament\Support\ImageUpload::plain()` kini memeriksa isi berkas (`getimagesize` + MIME
     asli) untuk menolak gambar palsu/SVG/PHP yang menyamar sebagai JPG/PNG/WebP, dan memakai
     `App\Support\ImageOptimizer::store()`; semua unggahan gambar (Mitra termasuk, yang sebelumnya masih
     `FileUpload` biasa) melewati pemeriksaan ini. **Gambar lebih lebar dari 1920 px diperkecil otomatis** ke
@@ -427,7 +428,7 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Ku
     PortfolioResourceTest, PlacementResourceTest, CategoryResourceTest). **Total akhir: 288 lulus
     (2.497 assertion).** `pint --test` bersih.
   - **Masalah ditemukan & diperbaiki selama 7B**: (1) saat menulis ulang model, satu skrip edit sempat
-    memotong berkas model menjadi 0 byte — dipulihkan dari cadangan `/d/tools/backup-models-7b/` lalu ditulis
+    memotong berkas model menjadi 0 byte — dipulihkan dari cadangan model di luar proyek lalu ditulis
     ulang dengan benar dan seluruh tes dijalankan ulang; (2) `LogsActivity` memanggil event `forceDeleted`/
     `restored` lewat `static::…()` sehingga muncul `LogicException: … may not be called on model … while it is
     being booted` pada model tanpa SoftDeletes (Pengaturan) — diperbaiki memakai
@@ -442,34 +443,58 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A & 7B — Pengguna, Hak Akses, Ku
     `kategori-uji-7b`) → hapus masuk Sampah → filter Sampah → **Pulihkan** → muncul lagi di daftar normal →
     hapus lagi → **Hapus permanen** → hilang; `/admin/log` mencatat 6 perubahan dan tidak memuat kata sandi;
     `/sitemap.xml` memuat 22 URL (termasuk `/portofolio` dan `/en/`); halaman `/tidak-ada…` mengembalikan 404
-    bergaya website. **Data uji dibersihkan**: database dikembalikan dari snapshot bersih
-    `/d/tools/site-siap-7.sqlite` (isi: 1 pengguna, 58 settings, 8 halaman, 17 bagian, 13 menu, 12 mitra,
-    8 orang, 10 penempatan, 4 sertifikat, 5 layanan, 1 portofolio, 2 tulisan, 0 kategori, 0 log, 43 berkas
-    unggahan), lalu disimpan sebagai `/d/tools/site-final-7b.sqlite`. Screenshot:
+    bergaya website. **Data uji dibersihkan**: database dikembalikan dari snapshot bersih di luar proyek
+    (isi: 1 pengguna, 58 settings, 8 halaman, 17 bagian, 13 menu, 12 mitra, 8 orang, 10 penempatan,
+    4 sertifikat, 5 layanan, 1 portofolio, 2 tulisan, 0 kategori, 0 log, 43 berkas unggahan), lalu snapshot
+    final disimpan di luar proyek. Screenshot:
     `admin-dashboard-7b-1440.png`, `admin-dashboard-7b-berisi-1440.png`, `admin-log-7b-1440.png`,
     `admin-kategori-{7b,tambah-7b,sampah-7b,hapus-permanen-7b}-1440.png`, `halaman-404-7b-1440.png`.
 
+- **Tahap 7C (Pindah & Rapikan — belum deploy)** —
+  - **Pindah**: seluruh folder CMS disalin ke `D:\Octa tirta Invesment\octa-cms` (robocopy `/E`);
+    salinan website lama (`Images/`, `blog`, `favicon.ico`, semua `.html`) ditaruh di `legacy/`; tes di
+    lokasi baru tetap **288 lulus (2.497 assertion)**. Git repo baru di `octa-cms` dengan commit
+    `sebelum dirapikan` (`cee6d89`).
+  - **Perapian**: `prompt-opencode.md` dipindah ke `docs/prompt-opencode.md`; `AGENTS.md` dan `README.md`
+    tetap di root; rujukan diperbarui. `App\Support\LegacyMedia` kini hanya membaca `legacy/` (fallback
+    folder induk dihapus) dan `config/octa.php` disesuaikan. File yang dihapus: `.npmrc`, `package.json`,
+    `vite.config.js`, `resources/css/app.css`, `resources/js/app.js`, `resources/views/welcome.blade.php`
+    (scaffold Vite/welcome tidak dipakai) dan file cache/log sementara (`bootstrap/cache/pacE3D6.tmp`,
+    `storage/logs/laravel.log`, `.phpunit.result.cache`). `public/favicon.ico` yang semula 0 byte diganti
+    favicon asli dari `legacy/favicon.ico` agar browser tidak mendapat 404 saat meminta `/favicon.ico`.
+  - **Dokumen**: MariaDB minimal **10.3** (bukan 10.6) di `README.md`, `docs/database.md`, `docs/progress.md`;
+    `README.md` memuat cara menjalankan Windows (`jalankan.bat`, PHP `D:\tools\php83\php.exe`, cek MySQL)
+    dan daftar lengkap menu admin; `docs/audit-legacy.md` dan `docs/perbedaan-tampilan.md` diberi catatan
+    kondisi terbaru; `docs/teks-website.md` menyebut Tahap 7B.
+  - **`jalankan.bat`**: memakai `D:\tools\php83\php.exe`, memeriksa koneksi MySQL lewat Laravel (pesan
+    jelas bila MySQL mati/database belum siap), menjalankan server di `http://localhost:8000` dengan router
+    Laravel (agar `/sitemap.xml` dan aset Livewire tidak 404), membuka browser ke `/admin`, dan tidak
+    menjalankan migrate/seed. Jalur gagal (MySQL/database belum siap) sudah diuji.
+  - **Verifikasi**: `php artisan test` **288 lulus (2.497 assertion)**; `pint --test` bersih. Browser check
+    (Playwright) semua halaman publik utama (`/`, `/en`, `/tentang-kami`, `/manajemen`, `/tim-ahli`,
+    `/layanan`, `/portofolio`, `/blog`, `/hubungi-kami`, `/sitemap.xml`) dan halaman admin utama (`/admin`,
+    `/admin/mitra`, `/admin/halaman`, `/admin/artikel`, `/admin/pengguna`) status 200, 0 error console/404.
+  - **Catatan**: database kerja MySQL `octa_cms` belum dibuat/di-migrate di MySQL (status saat ini: MySQL
+    XAMPP menyala tetapi database belum ada); verifikasi browser memakai database SQLite sementara di
+    `storage/app` yang sudah dihapus lagi. Data `public/uploads` tidak diubah (43 berkas).
+
 ## Tertahan / perlu tindakan pemilik
 
-**A. Folder `legacy/` masih kosong.** Isinya hanya `BACA-SAYA.txt`; website lama ada di root repo.
-**Dijalankan dengan pilihan 3** (tanpa mengubah `legacy/`): `App\Support\LegacyMedia` membaca
-`legacy/` kalau di situ ada `index.html`, kalau tidak membaca folder induk proyek (root repo). Jadi kalau
-pemilik nanti mengisi `legacy/`, seeder otomatis memakai folder itu — tidak perlu ubah kode.
-Bisa juga diatur lewat `LEGACY_PATH` di `.env`.
+**A. (Selesai di Tahap 7C) Folder `legacy/` sudah terisi.** Salinan website lama (`Images/`, `blog`,
+`favicon.ico`, semua `.html`) sudah ada di `legacy/`; `App\Support\LegacyMedia` hanya membaca `legacy/`
+(tidak lagi mencari folder induk) dan `LEGACY_PATH` tidak dipakai lagi.
 
 **B. `docs/keputusan.md` no. 2–7 belum dijawab** (YouTube, jabatan Wisnu Salman, nama & jabatan pemilik
 `Images/9.PNG`, fungsi audio, nama mitra tak bernama, pertanyaan audit lainnya). Tidak menghalangi Tahap 1.
 
-**C. PHP di mesin ini 8.2.0 (XAMPP), padahal Laravel 13 butuh PHP 8.3+.** Saya memasang PHP 8.3.37 portable
-di `D:\tools\php83\php.exe` (di luar proyek, tidak mengubah XAMPP) khusus untuk memasang Laravel dan
-menjalankan tes. Agar `php artisan …` di terminal memakai 8.3, taruh `D:\tools\php83` di depan PATH, atau
-panggil langsung `D:/tools/php83/php.exe artisan …`. Ini juga menjawab pertanyaan terbuka `prd.md` §9 no. 2
-(versi PHP di cPanel): pastikan cPanel bisa 8.3+ sebelum Tahap 8.
+**C. PHP di mesin ini 8.2.0 (XAMPP), padahal Laravel 13 butuh PHP 8.3+.** Gunakan PHP 8.3.37 portable
+di `D:\tools\php83\php.exe` (di luar proyek, tidak mengubah XAMPP) seperti yang dipakai `jalankan.bat`,
+atau taruh `D:\tools\php83` di depan PATH. Pastikan cPanel bisa 8.3+ sebelum Tahap 8.
 
-**D. Belum dijalankan terhadap MySQL.** `php artisan migrate --seed` ke database `octa_cms` belum dijalankan
-karena MySQL/MariaDB XAMPP tidak menyala. Versi yang terpasang MariaDB **10.4.27**, sedangkan
-`docs/database.md` meminta **10.6+**. Langkah pemilik: nyalakan MySQL di XAMPP, buat database kosong
-`octa_cms`, lalu jalankan `php artisan migrate --seed`.
+**D. Database kerja MySQL belum dibuat.** MySQL XAMPP sudah menyala (MariaDB **10.4.27**, memenuhi minimal
+**10.3**), tetapi database `octa_cms` belum ada. Langkah pemilik: buat database kosong `octa_cms` lewat
+phpMyAdmin, lalu dari folder proyek jalankan sekali `D:\tools\php83\php.exe artisan migrate --seed`.
+Jangan memakai `migrate:fresh` atau `db:wipe` bila data sudah terisi.
 
 **E. `laravel/boost` sudah terpasang (dev), `boost:install` belum dijalankan** — dijalankan pemilik.
 
@@ -659,12 +684,12 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      teks "Mengunggah" saja.
 ## Catatan lingkungan
 
-- Root proyek (Laravel): `octa-cms-dokumen/` (berisi `AGENTS.md`, `docs/`, `legacy/`, `README.md`,
-  `prompt-opencode.md`, plus `app/`, `config/`, `database/`, `public/`, `routes/`). Website lama ada satu
-  tingkat di atasnya (root repo).
+- Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
+  `legacy/`, plus `app/`, `config/`, `database/`, `public/`, `routes/`). `docs/prompt-opencode.md` ada di
+  dalam `docs/`. Website lama hanya ada di `legacy/` (folder lama di luar proyek tidak dipakai).
 - Versi terpasang: Laravel 13.48.0, Filament 5.12.6, PHP 8.3.37 portable (`D:\tools\php83\php.exe`),
   Composer 2.9.5, `laravel/boost` ^2.11 (dev).
-- `.env` dan `vendor/` diabaikan oleh `octa-cms-dokumen/.gitignore`; jangan pernah di-commit.
+- `.env` dan `vendor/` diabaikan oleh `.gitignore` di root proyek; jangan pernah di-commit.
 - Konfigurasi terpasang: DB `mysql`/`octa_cms`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`,
   timezone `Asia/Jakarta`, `MAIL_MAILER=log`, `QUEUE_CONNECTION=sync`, disk `uploads` =
   `env('UPLOADS_ROOT', public_path('uploads'))` dengan URL `APP_URL/uploads` dan visibilitas `public`.

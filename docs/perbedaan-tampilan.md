@@ -6,8 +6,9 @@ File gambar ada di `docs/screenshot/`.
 ## Cara pengambilan
 
 - Playwright + Chromium headless, lebar **1920×1080** dan **390×844**, screenshot **halaman penuh**.
-- Website lama: `http://127.0.0.1:8001/index.html` — dilayani dari **root repo** (`php -S`), karena
-  `legacy/` masih kosong (hanya `BACA-SAYA.txt`).
+- Website lama: `http://127.0.0.1:8001/index.html` — saat Tahap 3 dilayani dari salinan sementara
+  di root repo (`php -S`); sekarang salinan website lama sudah ada di `legacy/` dan bisa dilayani
+  dengan `php -S 127.0.0.1:8001 -t legacy`.
 - Website baru: `http://127.0.0.1:8000/` (ID) dan `http://127.0.0.1:8000/en` (EN), Laravel + SQLite berisi
   data seeder Tahap 2.
 - Kedua halaman diperlakukan sama sebelum dipotret: interval slider hero dimatikan, halaman digulir sampai

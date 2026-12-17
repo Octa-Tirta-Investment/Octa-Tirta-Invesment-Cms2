@@ -16,7 +16,7 @@ class LegacyMedia
     private const EKSTENSI_MEDIA = ['png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'gif', 'mp4', 'mp3', 'm4a', 'mpeg'];
 
     /**
-     * Folder sumber website lama.
+     * Folder sumber website lama: selalu folder legacy/ di dalam proyek.
      */
     public static function root(): string
     {
@@ -26,16 +26,10 @@ class LegacyMedia
             return $configured;
         }
 
-        $induk = dirname(base_path());
-
-        if (is_file($induk.'/index.html')) {
-            return $induk;
-        }
-
         throw new RuntimeException(
-            'Folder website lama tidak ditemukan. Isi folder legacy/ dengan file website lama '
-            .'(minimal index.html dan Images/), atau isi LEGACY_PATH di .env. '
-            ."Dicari di: {$configured} dan {$induk}"
+            'Folder website lama tidak ditemukan di legacy/. Isi folder legacy/ dengan file website lama '
+            .'(minimal index.html dan Images/). '
+            ."Dicari di: {$configured}"
         );
     }
 

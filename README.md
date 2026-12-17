@@ -2,14 +2,14 @@
 
 Website perusahaan dengan dashboard admin untuk mengelola semua konten tanpa mengubah kode.
 
-> Perintah di bawah berlaku **setelah proyek dibangun** dengan `prompt-opencode.md`.
+> Proyek CMS sudah jadi. Panduan ini untuk menjalankan di komputer (Windows) dan deploy ke cPanel.
 
 ## Teknologi
 | Bagian | Pilihan |
 |---|---|
 | Backend | Laravel 13 (PHP 8.3+) |
 | Admin | Filament 5 |
-| Database | MySQL 8 / MariaDB 10.6+ |
+| Database | MySQL 8 / MariaDB 10.3+ |
 | Tampilan publik | Blade + CSS/JS website lama |
 | Hosting | cPanel / shared hosting |
 
@@ -21,7 +21,9 @@ Website perusahaan dengan dashboard admin untuk mengelola semua konten tanpa men
 | `docs/design-brief.md` | Warna, tata letak, prinsip UX |
 | `docs/user-flow.md` | Alur admin dan pengunjung |
 | `docs/database.md` | Struktur database dan data awal |
-| `prompt-opencode.md` | Prompt bertahap untuk OpenCode |
+| `docs/teks-website.md` | Daftar teks website dan menu admin pengubahnya |
+| `docs/progress.md` | Catatan kemajuan tiap tahap |
+| `docs/prompt-opencode.md` | Prompt bertahap untuk OpenCode |
 | `AGENTS.md` | Aturan tetap untuk OpenCode |
 
 ## Struktur Proyek
@@ -29,7 +31,8 @@ Website perusahaan dengan dashboard admin untuk mengelola semua konten tanpa men
 octa-cms/
 ├── AGENTS.md
 ├── README.md
-├── docs/
+├── jalankan.bat          # menjalankan server lokal di Windows
+├── docs/                 # dokumen proyek (termasuk prompt-opencode.md)
 ├── legacy/               # salinan website lama (jangan diubah)
 ├── app/
 │   ├── Filament/         # halaman admin
@@ -41,19 +44,34 @@ octa-cms/
 └── routes/web.php
 ```
 
-## Instalasi di Komputer (Windows)
-Butuh PHP 8.3+, Composer, Node.js LTS, MySQL (misalnya lewat Laragon). Cek dengan `php -v`.
+## Menjalankan di Komputer (Windows)
 
-```bash
-composer install
-npm install && npm run build
-copy .env.example .env
-php artisan key:generate
+Yang dibutuhkan: **PHP 8.3+** (di komputer ini: `D:\tools\php83\php.exe`), Composer, dan
+MySQL/MariaDB minimal **10.3** (misalnya lewat XAMPP atau Laragon). Node.js **tidak** dibutuhkan.
+
+1. Nyalakan MySQL di XAMPP/Laragon.
+2. Database memakai nama `octa_cms`. Jika database belum ada, buat database kosong `octa_cms`
+   lewat phpMyAdmin, lalu jalankan **sekali saja** dari folder proyek:
+   ```bat
+   D:\tools\php83\php.exe artisan migrate --seed
+   ```
+   Jangan jalankan `migrate:fresh` atau `db:wipe` pada database yang sudah berisi data.
+3. Klik dua kali **`jalankan.bat`**. Batch ini memakai `D:\tools\php83\php.exe`, memeriksa
+   apakah MySQL sudah menyala (kalau belum, muncul pesan jelas), menjalankan server di
+   `http://localhost:8000`, lalu membuka browser ke `http://localhost:8000/admin`.
+   `jalankan.bat` **tidak** menjalankan migrate atau seed.
+
+Jika ingin menjalankan manual (tanpa `jalankan.bat`):
+```bat
+D:\tools\php83\php.exe artisan serve --host=localhost --port=8000
 ```
+Website: http://localhost:8000 · Admin: http://localhost:8000/admin
 
-Atur `.env`:
+Untuk salinan baru di komputer lain, siapkan `.env` dari `.env.example` lalu isi:
 ```
 APP_URL=http://localhost:8000
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
 DB_DATABASE=octa_cms
 DB_USERNAME=root
 DB_PASSWORD=
@@ -61,11 +79,32 @@ ADMIN_EMAIL=admin@contoh.com
 ADMIN_PASSWORD=ganti-password-kuat
 ```
 
-```bash
-php artisan migrate --seed
-php artisan serve
-```
-Website: http://localhost:8000 · Admin: http://localhost:8000/admin
+## Daftar Menu Admin
+Semua menu ada di `/admin`. Menu bertanda **(Super Admin)** hanya bisa dibuka Super Admin;
+Editor hanya mengelola konten.
+
+| Grup | Menu | Alamat | Isi |
+|---|---|---|---|
+| Atas | Dashboard | `/admin` | Jumlah mitra, orang, artikel terbit/draf, dan perubahan terakhir (Super Admin) |
+| Perusahaan | Manajemen | `/admin/manajemen` | Orang di bagian Manajemen (tingkat, urutan, jabatan, tampil) |
+| Perusahaan | Tim Ahli | `/admin/tim-ahli` | Orang di bagian Tim Ahli |
+| Perusahaan | Bersertifikat | `/admin/bersertifikat` | Orang di bagian Bersertifikat |
+| Perusahaan | Sertifikat | `/admin/sertifikat` | Sertifikat (judul, kategori, gambar, urutan) |
+| Perusahaan | Data Orang | `/admin/data-orang` | Data induk orang (nama, foto, pendidikan, bio) |
+| Perusahaan | Mitra | `/admin/mitra` | Logo, nama, tautan website, urutan mitra |
+| Pengaturan | Menu **(Super Admin)** | `/admin/menu` | Label menu header/footer, tautan, submenu, urutan |
+| Pengaturan | Umum & Kontak **(Super Admin)** | `/admin/pengaturan-umum` | Nama, logo, favicon, kontak, WhatsApp, YouTube, audio |
+| Pengaturan | Teks Website **(Super Admin)** | `/admin/teks-website` | 45 label antarmuka dwibahasa |
+| Pengaturan | Pengguna **(Super Admin)** | `/admin/pengguna` | Akun admin, peran, aktif/nonaktif, password |
+| Pengaturan | Log Aktivitas **(Super Admin)** | `/admin/log` | Riwayat perubahan admin (hanya baca) |
+| Konten | Halaman | `/admin/halaman` | Halaman bawaan & halaman baru, bagian-bagian halaman, meta SEO |
+| Konten | Artikel & Blog | `/admin/artikel` | Tulisan artikel/blog, sampul, isi, status, jadwal terbit |
+| Konten | Kategori | `/admin/kategori` | Kategori filter tulisan |
+| Konten | Layanan | `/admin/layanan` | Layanan, poin fitur, gambar, tampil di footer |
+| Konten | Portofolio | `/admin/portofolio` | Proyek, blok konten, galeri foto |
+
+Semua modul konten memiliki filter **Sampah** (Pulihkan / Hapus permanen). Editor tidak bisa
+menghapus permanen; hapus permanen hanya untuk Super Admin.
 
 ## Cara Memakai Admin
 | Ingin | Langkah |
@@ -76,8 +115,17 @@ Website: http://localhost:8000 · Admin: http://localhost:8000/admin
 | Ganti jabatan | Manajemen > Edit > Jabatan |
 | Pindah ke baris atas/bawah | Manajemen > tombol Naik tingkat / Turun tingkat |
 | Menambah artikel/blog | Artikel & Blog > Tambah > pilih tipe > Terbit |
-| Ubah teks halaman | Halaman > pilih halaman > pilih bagian |
-| Ubah kontak/logo | Umum & Kontak |
+| Menulis artikel dan gambar di dalamnya | Artikel & Blog > Tambah/Ubah > editor isi (gambar lewat tombol lampirkan) |
+| Mengatur halaman | Halaman > Ubah > Bagian halaman (Tambah bagian, Naik/Turun, Tampil) |
+| Membuat halaman baru | Halaman > Tambah halaman > isi bagian Teks/Teks + Gambar > Terbitkan |
+| Mengubah layanan | Layanan > Tambah/Ubah > poin fitur dan gambar |
+| Mengubah proyek portofolio | Portofolio > Ubah proyek > Blok konten / Galeri |
+| Mengubah kontak/logo | Umum & Kontak |
+| Mengubah label tombol/pesan | Teks Website |
+| Mengatur menu header/footer | Menu > Tambah/Ubah item |
+| Mengelola akun admin | Pengguna (Super Admin) |
+| Melihat riwayat perubahan | Log Aktivitas (Super Admin) |
+| Mengganti password sendiri | Klik nama di kanan atas > Profil |
 | Mengembalikan yang terhapus | Filter "Sampah" > Pulihkan |
 
 ## Deploy ke cPanel
@@ -87,7 +135,6 @@ Website: http://localhost:8000 · Admin: http://localhost:8000/admin
 1. Di komputer:
    ```bash
    composer install --no-dev --optimize-autoloader
-   npm run build
    php artisan filament:assets
    ```
 2. Buat database dan user MySQL di cPanel.

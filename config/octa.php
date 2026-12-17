@@ -7,12 +7,11 @@ return [
     | Folder website lama (sumber teks dan media seeder)
     |--------------------------------------------------------------------------
     |
-    | Standarnya folder legacy/ di dalam proyek. Jika legacy/ belum diisi
-    | (hanya berisi BACA-SAYA.txt), LegacyMedia akan mencari website lama di
-    | folder induk proyek (root repo) yang berisi index.html.
+    | Selalu folder legacy/ di dalam proyek. LegacyMedia tidak mencari ke
+    | folder induk proyek.
     |
     */
 
-    'legacy_path' => env('LEGACY_PATH', base_path('legacy')),
+    'legacy_path' => base_path('legacy'),
 
 ];

@@ -1,6 +1,6 @@
 # Database: CMS Octa Tirta
 
-Mesin: MySQL 8 / MariaDB 10.6+ · InnoDB · `utf8mb4_unicode_ci`
+Mesin: MySQL 8 / MariaDB 10.3+ · InnoDB · `utf8mb4_unicode_ci`
 
 ## 1. Konvensi
 - Semua tabel punya `id` BIGINT UNSIGNED, `created_at`, `updated_at`, kecuali disebut lain.
@@ -22,7 +22,7 @@ erDiagram
     USERS ||--o{ ACTIVITY_LOGS : melakukan
     PORTFOLIOS ||--o{ PORTFOLIO_IMAGES : galeri
 ```
-Tabel mandiri: `partners`, `services`, `settings`.
+Tabel puncak tanpa foreign key ke tabel lain: `partners`, `services`, `settings`, `categories`, `pages`, `portfolios`.
 
 ## 3. Tabel
 
@@ -228,7 +228,7 @@ Teks panjang disalin dari folder `legacy/`, tidak ditulis ulang. `docs/keputusan
 
 **Aturan nama dan jabatan:** satu orang satu baris di `people`, namanya mengikuti halaman Manajemen. Jabatan tiap penempatan mengikuti halaman asalnya. Teks di dalam artikel lama tidak diubah.
 
-**Jumlah yang diharapkan:** partners 12 · people 8 · person_placements 10 (5 manajemen, 3 ahli, 2 bersertifikat) · certificates 4 · services 5 · portfolios 1 · posts 1 · pages 8 · categories 0.
+**Jumlah yang diharapkan:** partners 12 · people 8 · person_placements 10 (5 manajemen, 3 ahli, 2 bersertifikat) · certificates 4 · services 5 · portfolios 1 · posts 2 (dua artikel dari `blog.html`; catatan lama menyebut 1) · pages 8 · categories 0.
 
 **Settings:** semua kunci pada tabel `settings` diisi dari header, footer, dan halaman Hubungi Kami.
 

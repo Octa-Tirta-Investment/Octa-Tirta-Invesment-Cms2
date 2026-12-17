@@ -2,8 +2,8 @@
 
 ## Persiapan (sekali saja)
 
-1. Pasang PHP 8.3+, Composer, Node.js LTS, MySQL (misalnya Laragon), Git, dan OpenCode.
-2. Susun folder `octa-cms/` berisi `AGENTS.md`, `README.md`, `prompt-opencode.md`, `docs/`, dan `legacy/`.
+1. Pasang PHP 8.3+, Composer, MySQL/MariaDB minimal 10.3 (misalnya Laragon/XAMPP), Git, dan OpenCode.
+2. Susun folder `octa-cms/` berisi `AGENTS.md`, `README.md`, `docs/` (termasuk `docs/prompt-opencode.md`), dan `legacy/`.
 3. Isi `legacy/` dengan **semua** isi `public_html` website lama (cPanel > File Manager > Compress > Download).
 4. Buat database kosong `octa_cms`.
 5. Di folder `octa-cms` jalankan `git init`, `git add -A`, `git commit -m "awal"`, lalu `opencode`.
@@ -75,7 +75,7 @@ Baca: @docs/scope.md @docs/database.md @docs/design-brief.md @docs/keputusan.md
 Kerjakan:
 1. Pasang Laravel 13. Folder ini tidak kosong: buat di folder sementara lalu
    pindahkan (termasuk file tersembunyi), tanpa menimpa AGENTS.md, README.md,
-   prompt-opencode.md, docs/, legacy/, .git/.
+   docs/, legacy/, .git/.
 2. Pasang Filament 5 dengan panel di /admin.
 3. Konfigurasi MySQL, locale id, timezone Asia/Jakarta.
 4. Disk "uploads": root env('UPLOADS_ROOT', public_path('uploads')), url

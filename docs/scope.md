@@ -43,7 +43,7 @@
 ## 5. Asumsi
 - Source code website lama (HTML, CSS, JS, gambar) tersedia.
 - Hosting cPanel mendukung PHP 8.3+ beserta ekstensi `intl`, `mbstring`, `pdo_mysql`, `fileinfo`, `gd`, `zip`.
-- Komputer pengembang punya PHP, Composer, Node.js, dan MySQL.
+- Komputer pengembang punya PHP, Composer, dan MySQL (Node.js tidak dibutuhkan).
 
 ## 6. Risiko
 | Risiko | Penanganan |

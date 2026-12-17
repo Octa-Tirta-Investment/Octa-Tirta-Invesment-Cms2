@@ -1,5 +1,9 @@
 # Audit Legacy: Website PT. Octa Tirta Investment
 
+> **Catatan arsip:** dokumen ini adalah laporan Tahap 0. Pada saat audit, folder `legacy/` masih
+> kosong dan salinan website lama ada di root repo. Sekarang salinan website lama sudah ada di
+> folder `legacy/` proyek `octa-cms/`; temuan di bawah dipertahankan sebagai catatan sejarah.
+
 Hasil Tahap 0 · disusun dari pembacaan file HTML/CSS/JS dan pemeriksaan daftar file `Images/`.
 Tidak ada file `legacy/` yang diubah.
 
@@ -10,7 +14,7 @@ Tidak ada file `legacy/` yang diubah.
   `tentang.html`, `Manajemen.html`, `tim_ahli.html`, `portofolio.html`, `layanan.html`, `blog.html`,
   `hubungi.html`, `blog` (tanpa ekstensi), `Images/`, `favicon.ico`, `CNAME`, `LICENSE`.
 - Semua temuan di bawah diambil dari root repo + `Images/`.
-- `docs/` berada di `octa-cms-dokumen/docs/`. Saat audit, `docs/keputusan.md` dan `docs/progress.md` belum ada.
+- Saat audit, `docs/` berada di folder proyek sementara (sekarang `octa-cms/docs/`). `docs/keputusan.md` dan `docs/progress.md` belum ada saat itu.
 - Tidak ada `<meta name="description">` di satu halaman pun.
 - Semua rujukan gambar diverifikasi dengan pencocokan **case-sensitive** terhadap isi folder.
 

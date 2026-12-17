@@ -1,7 +1,7 @@
 # Daftar Teks & Gambar Website — Diubah dari Menu Admin
 
 Semua teks dan gambar yang tampil di website bisa diubah sendiri lewat `/admin` tanpa menyentuh kode.
-Dokumen ini memetakan **setiap teks/gambar di website** ke menu admin tempat mengubahnya (Tahap 6B–6C).
+Dokumen ini memetakan **setiap teks/gambar di website** ke menu admin tempat mengubahnya (Tahap 6B–6C, 7B).
 
 Bahasa: setiap teks yang bisa diubah punya dua kolom — **Indonesia** dan **English**. Bila kolom English
 dikosongkan, website bahasa Inggris otomatis memakai teks Indonesia.
