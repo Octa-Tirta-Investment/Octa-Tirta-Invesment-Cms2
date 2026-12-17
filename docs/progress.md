@@ -816,6 +816,24 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
    - **Tindak lanjut pemilik**: ganti password & email admin `admin@contoh.com`; commit/push perubahan
      belum di-commit bila ingin GitHub autodeploy; backup database/uploads rutin.
 
+16. **Rapikan repo, GitHub, dan workspace VS Code (17 Desember 2026)**:
+   - Folder sumber `legacy/` (47 MB) dihapus dari proyek setelah `LegacyMedia::copy()` diubah membaca
+     sumber dari `public/uploads/legacy/` (42 file runtime tetap ada dan ikut di repo). `config/octa.php`
+     dihapus karena tidak lagi dipakai. Tes lengkap: **295 passed, 2657 assertions**.
+   - Proyek di-commit dan di-push ke repo GitHub baru
+     `https://github.com/Octa-Tirta-Investment/Octa-Tirta-Invesment-Cms` (branch `main`, commit
+     `9318fd9` lalu merge `300def6` dengan initial commit repo). Semua perubahan sudah tersimpan di GitHub.
+   - **Koneksi sumber Railway ke GitHub belum berhasil**: `railway service source connect` ditolak
+     `User does not have access to the repo` karena Railway GitHub App belum diberi akses ke repo/org
+     `Octa-Tirta-Investment`. Deploy live masih memakai upload CLI (`railway up`); perlu authorize repo
+     di Railway dashboard/GitHub App agar push otomatis deploy.
+   - **Workspace VS Code** `Octatirtainvestment/Octa-Tirta.code-workspace` dibuat dan dibuka: berisi
+     folder `CMS Laravel + Website (octa-cms)` (`../octa-cms`) dan `Website Lama (GitHub Pages)`.
+     Salinan lama `octa-cms-dokumen` (295 MB) disembunyikan dari Explorer/search, tidak dihapus.
+   - **Custom domain** `octatirtainvestment.com` sudah terdaftar di Railway tetapi status
+     `Verified: no`, sertifikat masih `VALIDATING_OWNERSHIP`; DNS Cloudflare masih A record GitHub Pages
+     (CNAME `@` → `uobeaw2i.up.railway.app` dan TXT `_railway-verify` belum diisi pemilik).
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
