@@ -1,3 +1,18 @@
+# Tahap 1: vendor Composer, dipakai tahap aset (theme.css mengimpor CSS dari vendor/filament).
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader --ignore-platform-reqs
+
+# Tahap 2: bangun aset Vite (tema admin) agar public/build/manifest.json ada di image.
+FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+COPY --from=vendor /app/vendor ./vendor
+RUN npm run build
+
 FROM php:8.3.27-apache-bookworm
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
@@ -35,6 +50,8 @@ COPY docker/php.ini /usr/local/etc/php/conf.d/99-octa.ini
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 
 COPY . /var/www/html
+
+COPY --from=assets /app/public/build /var/www/html/public/build
 
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress \
     && php artisan filament:assets --no-interaction \

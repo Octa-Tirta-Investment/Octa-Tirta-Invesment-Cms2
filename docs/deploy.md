@@ -431,3 +431,17 @@ website lama masih utuh di backup):
 - [ ] Password admin sudah diganti dan email admin sudah diubah ke email perusahaan.
 - [ ] File `octa_cms.sql` dan zip paket sudah dihapus dari server.
 - [ ] Backup rutin dijadwalkan.
+
+## 13. Catatan: build aset admin untuk Docker/Railway
+
+Panel admin memakai `viteTheme()` (`resources/css/filament/admin/theme.css`), jadi
+`public/build/manifest.json` wajib ada. Folder `public/build` tidak di-commit ke Git
+(diabaikan `.gitignore`), karena itu `Dockerfile` membangunnya otomatis saat image dibuat:
+
+1. Tahap `vendor` — `composer install` untuk mendapatkan CSS Filament di `vendor/`.
+2. Tahap `assets` — `npm ci` + `npm run build` memakai `vendor/` dari tahap `vendor`.
+3. Tahap PHP — menyalin hasil `public/build` dari tahap `assets` ke `/var/www/html/public/build`.
+
+Tanpa tahap ini halaman `/admin` (termasuk `/admin/login`) akan gagal dengan error 500
+"Vite manifest not found". Untuk deploy ke cPanel biasa (tanpa Docker), jalankan
+`npm run build` di komputer lalu ikut unggah folder `public/build/`.
