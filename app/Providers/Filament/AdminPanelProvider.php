@@ -14,6 +14,7 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -69,6 +70,11 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
             ])
+            // Navbar hijau khusus HP (hamburger + logo + nama perusahaan).
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn () => view('filament.partials.mobile-navbar'),
+            )
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
@@ -88,7 +94,7 @@ class AdminPanelProvider extends PanelProvider
     /**
      * Nama perusahaan untuk brand panel admin (fallback bila pengaturan belum ada).
      */
-    protected static function companyName(): string
+    public static function companyName(): string
     {
         try {
             return Setting::text('company_name') ?: 'PT. OCTA TIRTA INVESTMENT';

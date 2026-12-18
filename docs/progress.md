@@ -503,6 +503,19 @@ Terakhir diperbarui: 17 Desember 2026 (Tahap 7A–7G dan Tahap 8 persiapan deplo
     `legacy/layanan.html` (hanya ikon SVG + judul + deskripsi; ikon memakai `Service::ICON_PATHS`), sedangkan
     Perizinan punya 3 poin fitur seperti legacy. Bukan bug.
 
+- **Navbar hijau mode HP (admin)** —
+  - **Yang dibuat**: partial `resources/views/filament/partials/mobile-navbar.blade.php` dirender lewat
+    hook `PanelsRenderHook::BODY_START` di `AdminPanelProvider`; hanya tampil di bawah 1024px. Isinya:
+    tombol hamburger (membuka sidebar Filament lewat `$store.sidebar.open()`), logo putih, dan nama
+    perusahaan dari pengaturan `company_name`. Di halaman login (auth) navbar tampil tanpa hamburger.
+  - **CSS** (`theme.css`): navbar `position: fixed` tinggi 56px, warna `--octa-forest` (#1E4B33), teks
+    putih, `body.fi-body` diberi `padding-top: 56px`; tombol toggle bawaan Filament
+    (`.fi-layout-sidebar-toggle-btn-ctn`) disembunyikan di HP. Desktop tidak berubah (navbar `display: none`).
+  - **Verifikasi**: `npm run build` sukses; dicek di browser 390x844 (dasbor, daftar Mitra, form Umum &
+    Kontak, ubah Halaman, halaman login): navbar hijau tampil, hamburger membuka sidebar, 0 overflow
+    horizontal; desktop 1280x800 tetap seperti sebelumnya. `pint --test` bersih; tes terkait admin/auth
+    lulus; seluruh tes PHPUnit lulus.
+
 ## Tertahan / perlu tindakan pemilik
 
 **A. (Selesai di Tahap 7C) Folder `legacy/` sudah terisi.** Salinan website lama (`Images/`, `blog`,
