@@ -11,6 +11,11 @@ class ListPages extends ListRecords
 {
     protected static string $resource = PageResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Halaman website yang tampil di menu utama dan tautan publik.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

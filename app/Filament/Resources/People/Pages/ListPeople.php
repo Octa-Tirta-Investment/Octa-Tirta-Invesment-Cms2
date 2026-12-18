@@ -11,6 +11,11 @@ class ListPeople extends ListRecords
 {
     protected static string $resource = PersonResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Data seluruh orang untuk penempatan Manajemen, Tim Ahli, dan Bersertifikat.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

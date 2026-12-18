@@ -50,6 +50,11 @@ class TeksWebsite extends Page
         return auth()->user()?->can('viewAny', Setting::class) ?? false;
     }
 
+    public function getSubheading(): ?string
+    {
+        return 'Teks antarmuka yang tampil di halaman publik website.';
+    }
+
     public function mount(): void
     {
         abort_unless(static::canAccess(), 403);

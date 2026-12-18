@@ -11,6 +11,11 @@ class ListCertificates extends ListRecords
 {
     protected static string $resource = CertificateResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Sertifikat dan penghargaan yang tampil di halaman Tentang Kami.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

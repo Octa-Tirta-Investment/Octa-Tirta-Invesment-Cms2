@@ -37,11 +37,16 @@ class UmumKontak extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function canAccess(): bool
     {
         return auth()->user()?->can('viewAny', Setting::class) ?? false;
+    }
+
+    public function getSubheading(): ?string
+    {
+        return 'Nama perusahaan, kontak, alamat, dan media sosial yang tampil di seluruh website.';
     }
 
     public function mount(): void

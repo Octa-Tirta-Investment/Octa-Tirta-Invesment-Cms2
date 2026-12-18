@@ -29,7 +29,7 @@ class CertifiedPlacementResource extends BasePlacementResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function group(): string
     {

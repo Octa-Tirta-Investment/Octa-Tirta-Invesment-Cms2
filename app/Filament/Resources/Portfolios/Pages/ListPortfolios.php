@@ -11,6 +11,11 @@ class ListPortfolios extends ListRecords
 {
     protected static string $resource = PortfolioResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Proyek dan pekerjaan yang tampil di halaman Portofolio.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

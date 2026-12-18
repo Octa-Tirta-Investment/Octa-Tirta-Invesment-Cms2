@@ -4,10 +4,13 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
 use App\Models\Setting;
+use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -36,13 +39,26 @@ class AdminPanelProvider extends PanelProvider
                 view('filament.partials.brand', ['companyName' => self::companyName()])->render()
             ))
             ->brandLogoHeight('2.6rem')
+            ->darkMode(false)
+            ->defaultThemeMode(ThemeMode::Light)
+            ->font('Poppins', provider: LocalFontProvider::class)
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->sidebarWidth('248px')
+            ->topbar(false)
+            ->breadcrumbs(false)
             ->login()
             ->passwordReset()
             ->profile()
             ->colors([
                 'primary' => Color::hex('#1E4B33'),
-                'danger' => Color::hex('#B91C1C'),
+                'danger' => Color::hex('#B42318'),
                 'warning' => Color::hex('#B45309'),
+                'success' => Color::hex('#1E4B33'),
+            ])
+            ->navigationGroups([
+                NavigationGroup::make()->label('Isi website'),
+                NavigationGroup::make()->label('Perusahaan'),
+                NavigationGroup::make()->label('Pengaturan'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

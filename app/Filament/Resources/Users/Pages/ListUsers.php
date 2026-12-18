@@ -11,6 +11,11 @@ class ListUsers extends ListRecords
 {
     protected static string $resource = UserResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Akun yang dapat masuk ke dashboard admin.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

@@ -11,6 +11,11 @@ class ListPosts extends ListRecords
 {
     protected static string $resource = PostResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Tulisan yang tampil di halaman Blog & Artikel.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

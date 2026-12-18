@@ -11,6 +11,11 @@ class ListPartners extends ListRecords
 {
     protected static string $resource = PartnerResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Logo dan nama mitra yang tampil di beranda.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

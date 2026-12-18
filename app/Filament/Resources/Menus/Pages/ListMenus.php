@@ -11,6 +11,11 @@ class ListMenus extends ListRecords
 {
     protected static string $resource = MenuResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Menu navigasi yang tampil di bagian atas website.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

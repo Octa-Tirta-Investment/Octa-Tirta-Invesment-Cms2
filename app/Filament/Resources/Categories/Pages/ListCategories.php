@@ -11,6 +11,11 @@ class ListCategories extends ListRecords
 {
     protected static string $resource = CategoryResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return 'Kategori untuk mengelompokkan artikel di halaman Blog & Artikel.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

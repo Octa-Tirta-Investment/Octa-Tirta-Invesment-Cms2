@@ -29,7 +29,7 @@ class ManagementPlacementResource extends BasePlacementResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function group(): string
     {

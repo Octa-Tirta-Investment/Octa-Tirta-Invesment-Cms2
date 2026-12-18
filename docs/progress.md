@@ -848,6 +848,41 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
    - Domain Railway yang tersisa hanya `https://octa-cms-production.up.railway.app`; `APP_URL` sudah
      menunjuk ke domain Railway tersebut. DNS Cloudflare tidak diubah (tetap A record GitHub Pages).
 
+19. **Tahap 9A — Tema, kerangka, sidebar, header, login admin (18 Desember 2026, menunggu persetujuan)**:
+   - Tema Filament khusus di `resources/css/filament/admin/theme.css`, build Vite/Tailwind
+     (`package.json`, `vite.config.js`, `npm run build` → `public/build`), font Poppins lokal
+     di `public/fonts/` (diekstrak dari mockup; tanpa CDN).
+   - `AdminPanelProvider`: `viteTheme`, `darkMode(false)`, `defaultThemeMode(Light)`, font Poppins
+     lokal, sidebar 248 px, topbar dan breadcrumb dimatikan; grup navigasi `Isi website`,
+     `Perusahaan`, `Pengaturan`; urutan menu disesuaikan mockup. Resource/Page hanya diubah
+     label, grup, urutan, dan subjudul tampilan (tanpa ubah model, logika, rute, atau policy).
+   - Brand putih di sidebar/login, header halaman forest + garis aksen sage, tombol/tab pil,
+     kartu radius 14 px, mode terang saja, fokus keyboard, dan laci sidebar di HP.
+   - Verifikasi: `npm run build` sukses; screenshot 1440/390 di
+     `docs/screenshot/admin/tahap-a-*.png`; ukuran/warna utama sama dengan mockup (sidebar 248 px
+     `#1E4B33`, judul 26 px `#1E4B33`, subjudul 14 px `#66726B`, kartu radius 14 px, tidak ada
+     overflow horizontal); console bersih; tes AdminPages/Dashboard/Authorization 11 lulus
+     (182 assertion); Pint bersih.
+   - Belum dikerjakan: Tahap 9B (dasbor), 9C (halaman daftar), 9D (form, keadaan kosong, HP,
+     `public/build` di docs/deploy.md) — menunggu persetujuan.
+
+20. **Tahap 9B — Dasbor admin (18 Desember 2026, menunggu persetujuan)**:
+   - `app/Filament/Pages/Dashboard.php` + `resources/views/filament/pages/dashboard.blade.php`: sapaan
+     sesuai waktu + tanggal Indonesia, tombol “Lihat website”, aksi cepat (Tulis artikel, Tambah
+     mitra, Tambah orang, Ubah kontak) yang hanya tampil sesuai policy yang sudah ada, satu kartu
+     ringkasan berisi empat angka (Mitra, Data orang, Tulisan terbit, Draf), dua kolom “Perubahan
+     terbaru” (khusus Super Admin, kalimat + waktu) dan “Ubah isi website” (Halaman, Layanan,
+     Portofolio, Teks website khusus Super Admin).
+   - Nama modul log di tampilan dasbor mengikuti menu: `PersonPlacement` dipetakan ke
+     Manajemen/Tim Ahli/Bersertifikat (bukan “Penempatan Orang”), `PageSection` → Halaman,
+     `PortfolioImage` → Portofolio; dilakukan di Dashboard tanpa mengubah model `ActivityLog`.
+   - `tests/Feature/Admin/DashboardTest.php` disesuaikan dengan teks/markup baru; perilaku hak
+     akses tetap diuji (Super Admin melihat log, Editor tidak melihat log/menu Super Admin).
+   - Verifikasi: `npm run build` sukses; screenshot `docs/screenshot/admin/tahap-b-dasbor-1440.png`
+     dan `tahap-b-dasbor-390.png`; token warna/ukuran sesuai mockup; tidak ada overflow horizontal;
+     console bersih; `DashboardTest` + `AdminPagesTest` 6 lulus (158 assertion); Pint bersih.
+   - Belum dikerjakan: Tahap 9C (halaman daftar), 9D (form, keadaan kosong, HP, deploy).
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
