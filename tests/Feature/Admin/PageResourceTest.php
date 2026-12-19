@@ -6,6 +6,8 @@ use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Pages\RelationManagers\SectionsRelationManager;
+use App\Filament\Support\ImageUpload;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\User;
@@ -291,8 +293,10 @@ class PageResourceTest extends TestCase
         $home = $this->halaman('home');
         $awal = $home->sections()->where('type', 'hero')->count();
 
-        // Batas sementara Livewire 60 MB (61440 KB); video tetap ditolak oleh aturan form di 20 MB.
-        $this->assertSame(['required', 'file', 'max:61440'], config('livewire.temporary_file_upload.rules'));
+        // Batas sementara Livewire mengikuti batas unggah PHP server; video tetap ditolak oleh aturan form di 20 MB.
+        $batasServer = ImageUpload::batasServerKb();
+        $this->assertSame(['required', 'file', 'max:'.$batasServer], config('livewire.temporary_file_upload.rules'));
+        $this->assertGreaterThan(20480, ImageUpload::maxKb());
 
         $videoBesar = $this->bagian($home, [
             'type' => PageSection::TYPE_HERO,
@@ -403,5 +407,75 @@ class PageResourceTest extends TestCase
 
         $this->assertNull($section->fresh()->deleted_at);
         $this->get('/tentang-kami')->assertOk()->assertSee('TENTANG KAMI</p>', false);
+    }
+
+    public function test_halaman_baru_otomatis_dibuatkan_menu_header_lalu_bisa_dimatikan(): void
+    {
+        Livewire::test(CreatePage::class)
+            ->fillForm([
+                'title.id' => 'Karier',
+                'title.en' => 'Careers',
+                'is_published' => true,
+                'menu_header' => true,
+                'menu_footer' => false,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $page = Page::query()->where('slug', 'karier')->firstOrFail();
+
+        $menu = MenuItem::query()
+            ->where('page_id', $page->id)
+            ->where('location', MenuItem::LOCATION_HEADER)
+            ->first();
+
+        $this->assertNotNull($menu);
+        $this->assertSame('Karier', $menu->t('label', 'id'));
+        $this->assertTrue($menu->is_visible);
+        $this->assertSame(0, MenuItem::query()->where('page_id', $page->id)->where('location', MenuItem::LOCATION_FOOTER)->count());
+
+        // Halaman baru langsung tampil di navigasi atas website.
+        $this->get('/')->assertOk()->assertSee('Karier');
+
+        // Matikan centang menu header -> item menu disembunyikan (tidak dihapus).
+        Livewire::test(EditPage::class, ['record' => $page->getKey()])
+            ->fillForm(['menu_header' => false, 'menu_footer' => true])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertFalse($menu->fresh()->is_visible);
+
+        $footer = MenuItem::query()
+            ->where('page_id', $page->id)
+            ->where('location', MenuItem::LOCATION_FOOTER)
+            ->first();
+
+        $this->assertNotNull($footer);
+        $this->assertTrue($footer->is_visible);
+    }
+
+    public function test_menu_halaman_belum_terbit_atau_dihapus_tidak_tampil_di_website(): void
+    {
+        Livewire::test(CreatePage::class)
+            ->fillForm([
+                'title.id' => 'Program Baru',
+                'is_published' => false,
+                'menu_header' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $page = Page::query()->where('slug', 'program-baru')->firstOrFail();
+        $menu = MenuItem::query()->where('page_id', $page->id)->where('location', MenuItem::LOCATION_HEADER)->firstOrFail();
+
+        $this->assertTrue($menu->is_visible);
+        // Halaman belum terbit -> menunya ikut disembunyikan di website.
+        $this->get('/')->assertOk()->assertDontSee('Program Baru');
+
+        $page->update(['is_published' => true]);
+        $this->get('/')->assertOk()->assertSee('Program Baru');
+
+        $page->delete();
+        $this->get('/')->assertOk()->assertDontSee('Program Baru');
     }
 }

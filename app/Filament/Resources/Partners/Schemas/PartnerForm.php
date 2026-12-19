@@ -26,7 +26,7 @@ class PartnerForm
 
                 ImageUpload::plain('logo_path', 'Logo', 'partners')
                     ->required()
-                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Lebar 400 px, PNG transparan. Untuk mengganti, klik Hapus pada logo lama lalu unggah yang baru.'),
+                    ->helperText(ImageUpload::petunjuk('Lebar 400 px, PNG transparan. Untuk mengganti, unggah gambar baru; gambar lama otomatis terganti.')),
 
                 TextInput::make('website_url')
                     ->label('URL website (opsional)')

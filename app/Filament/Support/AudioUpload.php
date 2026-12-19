@@ -28,7 +28,7 @@ class AudioUpload
             ->disk('uploads')
             ->directory('audio')
             ->maxSize(self::MAX_KB)
-            ->helperText('Format MP3, M4A, atau MPEG, maksimal 10 MB. Untuk mengganti audio, klik × pada berkas lama dulu lalu unggah yang baru.')
+            ->helperText('Format MP3, M4A, atau MPEG, maksimal 10 MB. Untuk mengganti, unggah berkas audio baru; audio lama otomatis terganti.')
             ->validationMessages(self::messages());
     }
 

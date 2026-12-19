@@ -666,12 +666,13 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
    - **Menu**: `MenuItem::parentOptions()`, `siblingQuery()`, `moveUp/moveDown`, `renumber()`, `sort_order`
      otomatis per kelompok (lokasi + induk), `LOCATION_LABELS`; `MenuItemsTable` memakai
      `reorderable('sort_order', condition: ...)` yang aktif hanya bila filter `location` **dan** `induk` terisi.
-   - **Mengganti berkas lama (batasan Filament 5 + Livewire 4)**: memilih berkas baru langsung pada field yang
-     sudah berisi berkas **tidak memulai unggahan** (berkas lama terhapus dari pratinjau, berkas baru tidak
-     terkirim). Berlaku di semua unggahan yang sudah ada berkasnya (logo/favicon/audio di Pengaturan, logo
-     Mitra, sampul Artikel, foto orang). **Jalan keluar: klik × (Hapus) pada berkas lama dulu, baru unggah
-     berkas baru.** Teks bantuan di Umum & Kontak sudah menyebutkan ini. Tes Livewire memakai
-     `->set('data.<field>', [])` sebelum `fillForm()` untuk hal yang sama.
+   - **Mengganti berkas lama (sudah diperbaiki 19 Des 2026)**: dulu (Filament 5.12.6 + Livewire 4) memilih
+     berkas baru langsung pada field yang sudah berisi berkas **tidak memulai unggahan** (berkas lama terhapus
+     dari pratinjau, berkas baru tidak terkirim). Penyebabnya bug Filament yang diperbaiki di v5.12.7
+     (“preserve queued FileUpload replacements”, PR #21427). Proyek sekarang memakai Filament v5.12.7, jadi
+     unggah berkas baru langsung menggantikan berkas lama di semua field (logo/favicon/audio di Pengaturan,
+     logo Mitra, sampul Artikel, foto orang, gambar halaman); teks bantuan sudah disesuaikan. Klik × (Hapus)
+     tetap berfungsi untuk mengosongkan gambar.
    - **Menu HP**: tombol submenu memakai kelas `.mobile-sub-toggle` + `.mobile-sub-arrow`, panel `.mobile-sub`;
      JS di `layouts/partials/js-mobile` mengikat semua toggle dan memperbesar tinggi `#menu-mobile` saat submenu
      dibuka.
@@ -896,12 +897,53 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      console bersih; `DashboardTest` + `AdminPagesTest` 6 lulus (158 assertion); Pint bersih.
    - Belum dikerjakan: Tahap 9C (halaman daftar), 9D (form, keadaan kosong, HP, deploy).
 
+21. **Perbaikan dasbor, log aktivitas, halaman, dan unggahan gambar (19 Desember 2026)**:
+   - **Bug log aktivitas**: kolom JSON `changes` pada model `ActivityLog` tertimpa properti internal
+     Eloquent `$changes` (selalu kosong), sehingga kolom “Perubahan” di menu Log Aktivitas selalu “-”
+     dan judul data yang sudah dihapus tampil “#9”. Diganti lewat `getAttribute('changes')`
+     (`dataPerubahan()`), ditambah nama orang untuk penempatan orang, nama modul mengikuti menu
+     (Manajemen/Tim Ahli/Bersertifikat), label kolom Indonesia, dan ringkasan dipendekkan agar tabel
+     log muat tanpa geser ke samping.
+   - **Dasbor**: kartu “Perubahan terbaru” dihapus (riwayat tetap ada di menu Log Aktivitas) dan diganti
+     kartu “Menunggu terbit” berisi artikel draf/terjadwal dan halaman tambahan yang belum terbit,
+     lengkap dengan tombol Ubah. Kartu “Ubah isi website” jadi kisi 2 kolom (Artikel & Blog, Halaman,
+     Layanan, Portofolio, plus Menu & Teks website untuk Super Admin) supaya tampilan seimbang.
+   - **Halaman bisa tampil di menu**: formulir halaman punya bagian “Tampilkan di menu navigasi”
+     (centang Menu header/Footer). `PageForm::simpanMenu()` membuat/menampilkan item menu untuk halaman
+     itu, atau menyembunyikannya saat centang dimatikan. `SiteChrome::menu()` juga menyembunyikan menu
+     yang menunjuk halaman belum terbit/di Sampah. Tabel Halaman mendapat kolom “Di menu”.
+   - **Unggahan gambar**: semua field gambar memakai `imageEditor()` (potong, putar, ubah lebar/tinggi
+     px) lewat `ImageUpload::plain()`. Batas ukuran tetap 50 MB dihapus: `ImageUpload::maxKb()` dan
+     aturan unggah sementara Livewire mengikuti batas PHP server (mis. 64 MB → 62 MB), pesan dan teks
+     bantuan memakai angka itu. `ImageOptimizer` tetap mengecilkan gambar > 1920 px.
+   - **Ganti gambar di halaman Ubah**: bug Filament 5.12.6 membuat unggahan baru terhapus saat field sudah
+     berisi gambar. Diperbaiki dengan upgrade `filament/filament` 5.12.6 → **5.12.7** (aset Filament
+     dipublikasikan ulang; `composer.lock` ikut berubah). Sekalian `guzzlehttp/guzzle` 8.8.0 → 8.8.1
+     (penutup temuan keamanan `composer audit`; sekarang 0 advisory).
+   - **Lain-lain**: `config/livewire.php` batas unggah sementara dinamis; `AudioUpload` teks bantuan
+     ganti-berkas disesuaikan; `ActivityLogsTable` waktu tanpa detik agar kolom muat.
+   - Tes: `DashboardTest`, `ActivityLogTest`, `PageResourceTest` diperbarui/ditambah (menu halaman,
+     judul & ringkasan log). `npm run build` sukses, Pint bersih, seluruh tes SQLite + MariaDB lulus.
+   - Catatan uji manual: unggah gambar 43,8 MB berhasil (tersimpan 1920×1440, 838 KB), editor ukuran
+     memotong 800×600 → 400×600, halaman baru “Karier QA” tampil di menu header & footer serta di
+     `/halaman/karier-qa`; data uji dihapus kembali.
+   - **Unggahan gagal di komputer sendiri (19 Des 2026)**: pesan “Berkas gagal diunggah…” muncul walau
+     berkas cuma 128 KB. Penyebabnya folder sementara PHP saat server dijalankan dari `jalankan.bat`
+     ternyata `C:\WINDOWS` (tidak bisa ditulis), sehingga PHP tidak bisa menyimpan berkas unggahan
+     sementara (error upload 6). Perbaikan: (a) `jalankan.bat` membuat `storage\app\php-tmp`, mengisi
+     `TEMP`/`TMP`, dan menjalankan PHP dengan `-d upload_tmp_dir=… -d sys_temp_dir=…`; (b)
+     `D:\tools\php83\php.ini` diberi `upload_tmp_dir` + `sys_temp_dir` = `D:\tools\php83\tmp` (cadangan
+     bila server dijalankan lewat `php artisan serve`); (c) pesan `validation.uploaded` di `lang/id.json`
+     kini menyebut “mulai ulang server lewat jalankan.bat”, dan batas di pesan `validation.max.file`
+     diperbarui ke 62 MB. Diuji: unggah PNG 472 KB bernama “Cuplikan layar 2026-12-19 091500.png”
+     berhasil lewat server dari `jalankan.bat` maupun `php artisan serve`.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
   `legacy/`, plus `app/`, `config/`, `database/`, `public/`, `routes/`). `docs/prompt-opencode.md` ada di
   dalam `docs/`. Website lama hanya ada di `legacy/` (folder lama di luar proyek tidak dipakai).
-- Versi terpasang: Laravel 13.48.0, Filament 5.12.6, PHP 8.3.37 portable (`D:\tools\php83\php.exe`),
+- Versi terpasang: Laravel 13.48.0, Filament 5.12.7 (19 Des 2026; sebelumnya 5.12.6), PHP 8.3.37 portable (`D:\tools\php83\php.exe`),
   Composer 2.9.5, `laravel/boost` ^2.11 (dev).
 - `.env` dan `vendor/` diabaikan oleh `.gitignore` di root proyek; jangan pernah di-commit.
 - Konfigurasi terpasang: DB `mysql`/`octa_cms`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`,

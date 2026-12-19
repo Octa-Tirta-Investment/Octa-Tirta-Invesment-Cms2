@@ -4,6 +4,9 @@ namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Models\ActivityLog;
+use App\Models\Page;
+use App\Models\Person;
+use App\Models\PersonPlacement;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
@@ -120,5 +123,54 @@ class ActivityLogTest extends TestCase
         Livewire::test(ListActivityLogs::class)
             ->filterTable('action', 'updated')
             ->assertCanSeeTableRecords([$log]);
+    }
+
+    public function test_nama_data_dan_ringkasan_perubahan_tampil_benar_walau_data_dihapus(): void
+    {
+        $admin = User::factory()->superAdmin()->create(['name' => 'Admin Log']);
+        $this->actingAs($admin);
+
+        $page = Page::factory()->create([
+            'title' => ['id' => 'Halaman Log', 'en' => 'Log Page'],
+            'is_published' => true,
+        ]);
+
+        $log = ActivityLog::query()->latest('id')->firstOrFail();
+
+        // Kolom JSON `changes` harus terbaca (bukan properti internal Eloquent).
+        $this->assertSame('Halaman Log', $log->subjectTitle());
+        $this->assertStringContainsString('Judul: Halaman Log', $log->changesSummary());
+        $this->assertStringContainsString('Terbit: Ya', $log->changesSummary());
+
+        // Setelah data dihapus permanen, judul tetap diambil dari snapshot log.
+        $page->forceDelete();
+        $log->refresh();
+
+        $this->assertSame('Halaman Log', $log->subjectTitle());
+        $this->assertNotSame('#'.$log->subject_id, $log->subjectTitle());
+        $this->assertNotSame('-', $log->changesSummary());
+    }
+
+    public function test_nama_modul_dan_judul_penempatan_orang_mengikuti_menu_admin(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+        $this->actingAs($admin);
+
+        $orang = Person::factory()->create(['name' => 'Budi Santoso']);
+
+        $penempatan = PersonPlacement::factory()->create([
+            'person_id' => $orang->id,
+            'group' => PersonPlacement::GROUP_CERTIFIED,
+            'position_title' => ['id' => 'Ahli Lingkungan', 'en' => 'Environmental Expert'],
+        ]);
+
+        $log = ActivityLog::query()
+            ->where('subject_type', PersonPlacement::class)
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame('Bersertifikat', $log->moduleLabel());
+        $this->assertSame('Budi Santoso', $log->subjectTitle());
+        $this->assertNotSame('-', $log->changesSummary());
     }
 }

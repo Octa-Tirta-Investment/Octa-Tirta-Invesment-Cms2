@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Support\Bilingual;
+use App\Models\MenuItem;
 use App\Models\Page;
 use Closure;
 use Filament\Forms\Components\Hidden;
@@ -16,8 +17,9 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 /**
- * Form halaman (Tahap 6B): judul, slug, status terbit, dan meta SEO (SET-3).
- * Isi halaman (bagian/blok) diatur di tabel "Bagian halaman" pada halaman Ubah.
+ * Form halaman (Tahap 6B): judul, slug, status terbit, posisi di menu
+ * navigasi, dan meta SEO (SET-3). Isi halaman (bagian/blok) diatur di tabel
+ * "Bagian halaman" pada halaman Ubah.
  */
 class PageForm
 {
@@ -62,6 +64,24 @@ class PageForm
                                     ->label('Terbitkan halaman')
                                     ->default(false)
                                     ->helperText('Matikan untuk menyembunyikan halaman dari pengunjung (alamatnya menjadi 404).'),
+                            ]),
+                    ]),
+
+                Section::make('Tampilkan di menu navigasi')
+                    ->description('Centang supaya halaman ini muncul di menu atas (header) atau footer website. Halaman baru belum tampil di menu sebelum salah satu dicentang.')
+                    ->visible(fn (?Page $record): bool => ! ($record?->isFixed() ?? false))
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                Toggle::make('menu_header')
+                                    ->label('Menu header (navigasi atas)')
+                                    ->default(true)
+                                    ->helperText('Tampil di deretan menu atas, setelah menu yang sudah ada. Urutannya bisa diubah di menu Menu.'),
+
+                                Toggle::make('menu_footer')
+                                    ->label('Menu footer (tautan bawah)')
+                                    ->default(false)
+                                    ->helperText('Tampil di daftar tautan footer.'),
                             ]),
                     ]),
 
@@ -121,5 +141,67 @@ class PageForm
         }
 
         return $data;
+    }
+
+    /**
+     * Apakah halaman ini sedang tampil di menu pada lokasi tertentu.
+     */
+    public static function adaDiMenu(Page $page, string $location): bool
+    {
+        return MenuItem::query()
+            ->where('page_id', $page->getKey())
+            ->where('location', $location)
+            ->where('is_visible', true)
+            ->exists();
+    }
+
+    /**
+     * Simpan pilihan menu header/footer sebuah halaman:
+     * centang aktif -> buat item menu (atau tampilkan lagi yang pernah ada),
+     * centang mati -> sembunyikan item menu (tidak dihapus supaya urutannya tetap).
+     */
+    public static function simpanMenu(Page $page, bool $header, bool $footer): void
+    {
+        if ($page->isFixed()) {
+            return;
+        }
+
+        foreach ([MenuItem::LOCATION_HEADER => $header, MenuItem::LOCATION_FOOTER => $footer] as $location => $aktif) {
+            $menu = MenuItem::withTrashed()
+                ->where('page_id', $page->getKey())
+                ->where('location', $location)
+                ->orderBy('id')
+                ->first();
+
+            if ($aktif) {
+                if ($menu === null) {
+                    MenuItem::create([
+                        'location' => $location,
+                        'page_id' => $page->getKey(),
+                        'label' => [
+                            'id' => $page->t('title') ?: $page->slug,
+                            'en' => $page->t('title', 'en') ?: null,
+                        ],
+                        'is_visible' => true,
+                    ]);
+
+                    continue;
+                }
+
+                if ($menu->trashed()) {
+                    $menu->restore();
+                }
+
+                if (! $menu->is_visible) {
+                    $menu->update(['is_visible' => true]);
+                }
+
+                continue;
+            }
+
+            if ($menu !== null && ! $menu->trashed() && $menu->is_visible) {
+                $menu->update(['is_visible' => false]);
+            }
+        }
     }
 }

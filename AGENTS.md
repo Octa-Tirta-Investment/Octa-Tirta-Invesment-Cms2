@@ -28,7 +28,7 @@ Jika perbaikan yang sama gagal dua kali, berhenti dan jelaskan pilihannya.
 5. Semua label admin berbahasa Indonesia.
 6. Kolom dwibahasa: JSON `{"id","en"}` dengan fallback ke `id`.
 7. Unggahan memakai disk `uploads` (visibility public), tidak memakai `storage:link`. Root: `env('UPLOADS_ROOT', public_path('uploads'))`.
-8. Batas unggah: gambar JPG/PNG/WebP 50 MB, video MP4 20 MB, audio MP3/M4A/MPEG 10 MB. Server PHP perlu `upload_max_filesize=64M` dan `post_max_size=80M` (sudah diatur di `jalankan.bat` dan php.ini lokal). Tolak SVG dan PHP dari form admin (SVG lama hanya disalin seeder). Nama file acak. Gambar diperkecil maks lebar 1920 px. Foto orang langsung diunggah (tanpa potong paksa); alat potong hanya opsional lewat `ImageUpload::cropped()`.
+8. Batas unggah: gambar JPG/PNG/WebP 50 MB, video MP4 20 MB, audio MP3/M4A/MPEG 10 MB. Server PHP perlu `upload_max_filesize=64M`, `post_max_size=80M`, dan folder sementara yang bisa ditulis (`upload_tmp_dir`/`sys_temp_dir`, diatur di `jalankan.bat` ke `storage/app/php-tmp` dan di php.ini lokal; tanpa itu di Windows folder sementara jadi `C:\WINDOWS` dan semua unggahan gagal). Tolak SVG dan PHP dari form admin (SVG lama hanya disalin seeder). Nama file acak. Gambar diperkecil maks lebar 1920 px. Foto orang langsung diunggah (tanpa potong paksa); alat potong hanya opsional lewat `ImageUpload::cropped()`.
 9. Sanitasi HTML dari editor saat ditampilkan.
 10. Hak akses diterapkan lewat Policy, bukan hanya menyembunyikan menu.
 11. Model `User` mengimplementasikan `FilamentUser`; akun nonaktif ditolak.

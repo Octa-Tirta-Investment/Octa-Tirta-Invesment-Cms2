@@ -28,6 +28,10 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SectionsRelationManager extends RelationManager
 {
+    // Langsung tampil saat halaman dibuka (tanpa kotak "Memuat..." yang
+    // baru terisi setelah tabel digulir ke layar).
+    protected static ?bool $isLazyLoaded = false;
+
     protected static string $relationship = 'sections';
 
     protected static ?string $title = 'Bagian halaman';

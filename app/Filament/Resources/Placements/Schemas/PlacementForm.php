@@ -82,7 +82,7 @@ class PlacementForm
 
                 ImageUpload::cropped('person_photo', 'Foto orang', 'people')
                     ->visible(fn (Get $get): bool => filled($get('person_id')))
-                    ->helperText('Berlaku di semua bagian. JPG, PNG, atau WebP, maksimal 50 MB. Foto langsung diunggah; klik ikon pensil bila ingin memotong. Untuk mengganti, klik Hapus pada foto lama lalu unggah yang baru.'),
+                    ->helperText(ImageUpload::petunjuk('Berlaku di semua bagian. Untuk mengganti, unggah foto baru; foto lama otomatis terganti.')),
 
                 Bilingual::tabs('position_title', fn (string $locale) => TextInput::make("position_title.{$locale}")
                     ->label('Jabatan')
@@ -101,7 +101,7 @@ class PlacementForm
                     ->helperText('Tingkat 1 paling atas. Orang di tingkat yang sama tampil dalam satu baris.'),
 
                 ImageUpload::cropped('photo_override_path', 'Foto khusus (opsional)', 'people')
-                    ->helperText('Kalau diisi, foto ini hanya dipakai di bagian ini. JPG, PNG, atau WebP, maksimal 50 MB. Kosongkan untuk memakai foto orang.'),
+                    ->helperText(ImageUpload::petunjuk('Kalau diisi, foto ini hanya dipakai di bagian ini. Kosongkan untuk memakai foto orang.')),
             ]);
     }
 

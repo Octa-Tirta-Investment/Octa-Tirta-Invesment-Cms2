@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Filament\Resources\People\Pages\CreatePerson;
 use App\Filament\Resources\People\Pages\EditPerson;
 use App\Filament\Resources\People\Pages\ListPeople;
+use App\Filament\Support\ImageUpload;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Person;
@@ -130,7 +131,7 @@ class PersonResourceTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['photo_path']);
 
-        $besar = UploadedFile::fake()->image('besar.png', 400, 500)->size(52000);
+        $besar = UploadedFile::fake()->image('besar.png', 400, 500)->size(ImageUpload::maxKb() + 512);
 
         Livewire::test(CreatePerson::class)
             ->fillForm(['name' => 'Orang Besar', 'photo_path' => $besar])

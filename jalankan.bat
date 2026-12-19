@@ -27,8 +27,16 @@ if errorlevel 1 (
   exit /b 1
 )
 
+REM Folder sementara untuk berkas unggahan (harus bisa ditulis).
+REM Tanpa ini, Windows kadang memakai C:\WINDOWS yang tidak bisa ditulis,
+REM sehingga semua unggahan gambar gagal ("Berkas gagal diunggah").
+set "TMPAPP=%~dp0storage\app\php-tmp"
+if not exist "%TMPAPP%" mkdir "%TMPAPP%"
+set "TEMP=%TMPAPP%"
+set "TMP=%TMPAPP%"
+
 pushd "%~dp0public"
-start "Octa CMS - Server" "%PHP%" -d upload_max_filesize=64M -d post_max_size=80M -d max_execution_time=180 -d memory_limit=512M -S localhost:8000 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
+start "Octa CMS - Server" "%PHP%" -d upload_tmp_dir="%TMPAPP%" -d sys_temp_dir="%TMPAPP%" -d upload_max_filesize=64M -d post_max_size=80M -d max_execution_time=180 -d memory_limit=512M -S localhost:8000 "..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php"
 popd
 timeout /t 2 /nobreak >nul
 start "" "%ADMIN%"

@@ -27,7 +27,7 @@ class PersonForm
                     ]),
 
                 ImageUpload::cropped('photo_path', 'Foto', 'people')
-                    ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Foto langsung diunggah; klik ikon pensil bila ingin memotong. Disarankan foto tegak 4:5 (800 × 1000 px). Foto ini dipakai di semua bagian. Untuk mengganti, klik Hapus pada foto lama lalu unggah yang baru.'),
+                    ->helperText(ImageUpload::petunjuk('Disarankan foto tegak 4:5 (800 × 1000 px). Foto ini dipakai di semua bagian. Untuk mengganti, unggah foto baru; foto lama otomatis terganti.')),
 
                 Select::make('photo_position')
                     ->label('Posisi potong foto')

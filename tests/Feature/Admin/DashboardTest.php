@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Person;
 use App\Models\Post;
@@ -24,7 +25,7 @@ class DashboardTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }
 
-    public function test_dashboard_super_admin_menampilkan_ringkasan_dan_log_terbaru(): void
+    public function test_dashboard_super_admin_menampilkan_ringkasan_dan_daftar_menunggu_terbit(): void
     {
         $admin = User::factory()->superAdmin()->create(['name' => 'Admin Dashboard']);
         $this->actingAs($admin);
@@ -32,11 +33,13 @@ class DashboardTest extends TestCase
         Partner::factory()->count(7)->create();
         Person::factory()->count(4)->create();
         Post::factory()->published()->count(3)->create();
-        Post::factory()->create(['status' => Post::STATUS_DRAFT]);
-
-        $terakhir = Post::factory()->create([
-            'title' => ['id' => 'Judul Log Terbaru', 'en' => 'Latest Log Title'],
+        $draf = Post::factory()->create([
+            'title' => ['id' => 'Draf Menunggu Terbit', 'en' => 'Draft Waiting'],
             'status' => Post::STATUS_DRAFT,
+        ]);
+        $halaman = Page::factory()->create([
+            'title' => ['id' => 'Halaman Belum Terbit', 'en' => 'Hidden Page'],
+            'is_published' => false,
         ]);
 
         $this->get('/admin')
@@ -51,18 +54,21 @@ class DashboardTest extends TestCase
             ->assertSee('Mitra')
             ->assertSee('Data orang')
             ->assertSee('Tulisan terbit')
-            ->assertSee('Perubahan terbaru')
+            ->assertSee('Menunggu terbit')
             ->assertSee('Ubah isi website')
             ->assertSee('<strong class="dash-value">7</strong>', false)
             ->assertSee('<strong class="dash-value">4</strong>', false)
             ->assertSee('<strong class="dash-value">3</strong>', false)
-            ->assertSee('Judul Log Terbaru')
-            ->assertSee('Admin Dashboard')
-            ->assertSee('Lihat semua')
-            ->assertSee('href="'.url('/admin/log').'"', false);
+            ->assertSee('Draf Menunggu Terbit')
+            ->assertSee('Halaman Belum Terbit')
+            ->assertSee('/admin/artikel/'.$draf->id.'/edit', false)
+            ->assertSee('/admin/halaman/'.$halaman->id.'/edit', false)
+            // Riwayat perubahan tidak lagi tampil di dasbor; ada di menu Log Aktivitas.
+            ->assertDontSee('Perubahan terbaru')
+            ->assertDontSee('Lihat semua');
     }
 
-    public function test_dashboard_editor_tanpa_tautan_log_dan_tanpa_menu_super_admin(): void
+    public function test_dashboard_editor_tampil_tanpa_menu_super_admin(): void
     {
         $editor = User::factory()->create(['name' => 'Editor Dashboard']);
         $this->actingAs($editor);
@@ -77,6 +83,7 @@ class DashboardTest extends TestCase
             ->assertSee('Tulis artikel')
             ->assertSee('Tambah mitra')
             ->assertSee('Tambah orang')
+            ->assertSee('Menunggu terbit')
             ->assertSee('Ubah isi website')
             ->assertDontSee('Perubahan terbaru')
             ->assertDontSee('Ubah kontak')
@@ -84,5 +91,16 @@ class DashboardTest extends TestCase
             ->assertDontSee('/admin/pengguna', false)
             ->assertDontSee('/admin/pengaturan-umum', false)
             ->assertDontSee('/admin/teks-website', false);
+    }
+
+    public function test_dashboard_menunggu_terbit_kosong_menampilkan_pesan(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+        $this->actingAs($admin);
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('Menunggu terbit')
+            ->assertSee('Tidak ada yang menunggu. Semua tulisan sudah terbit.');
     }
 }

@@ -123,7 +123,7 @@ class PostForm
                 Grid::make(3)
                     ->schema([
                         ImageUpload::plain('cover_path', 'Gambar sampul', 'posts')
-                            ->helperText('JPG, PNG, atau WebP, maksimal 50 MB. Disarankan 1200 × 675 px (16:9). Tampil di kartu daftar blog dan di atas isi tulisan. Untuk mengganti, klik Hapus pada gambar lama lalu unggah yang baru.'),
+                            ->helperText(ImageUpload::petunjuk('Disarankan 1200 × 675 px (16:9). Tampil di kartu daftar blog dan di atas isi tulisan. Untuk mengganti, unggah gambar baru; gambar lama otomatis terganti.')),
 
                         Select::make('status')
                             ->label('Status')
@@ -174,7 +174,7 @@ class PostForm
     /**
      * Isi tulisan: editor teks kaya dengan judul (H2/H3), daftar, tautan,
      * tabel, dan gambar. Gambar disimpan di disk "uploads" folder "posts",
-     * nama acak, JPG/PNG/WebP maks 50 MB; alamatnya disimpan relatif
+     * nama acak, JPG/PNG/WebP sampai batas unggah server; alamatnya disimpan relatif
      * ("/uploads/posts/...") supaya tidak rusak saat domain berubah.
      */
     protected static function editor(string $locale): RichEditor
@@ -185,7 +185,7 @@ class PostForm
             ->fileAttachmentsDirectory('posts')
             ->fileAttachmentsVisibility('public')
             ->fileAttachmentsAcceptedFileTypes(ImageUpload::TYPES)
-            ->fileAttachmentsMaxSize(ImageUpload::MAX_KB)
+            ->fileAttachmentsMaxSize(ImageUpload::maxKb())
             ->getFileAttachmentUrlUsing(fn (mixed $file): string => '/uploads/'.ltrim((string) $file, '/'))
             ->toolbarButtons([
                 ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
@@ -196,7 +196,7 @@ class PostForm
             ])
             ->minHeight('260px')
             ->helperText($locale === 'id'
-                ? 'Tersedia judul (H2/H3), daftar, tautan, tabel, dan gambar. Gambar di dalam isi: JPG/PNG/WebP, maksimal 50 MB.'
+                ? 'Tersedia judul (H2/H3), daftar, tautan, tabel, dan gambar. Gambar di dalam isi: JPG/PNG/WebP, maksimal '.ImageUpload::maxMb().' MB.'
                 : null)
             ->validationMessages([
                 'max' => 'Isi tulisan terlalu panjang.',

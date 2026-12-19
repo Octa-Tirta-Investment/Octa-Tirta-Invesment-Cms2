@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\Certificates\Pages\CreateCertificate;
 use App\Filament\Resources\Certificates\Pages\ListCertificates;
+use App\Filament\Support\ImageUpload;
 use App\Models\Certificate;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -116,7 +117,7 @@ class CertificateResourceTest extends TestCase
         $this->assertDatabaseCount('certificates', 0);
     }
 
-    public function test_gambar_berformat_salah_dan_lebih_dari_50mb_ditolak(): void
+    public function test_gambar_berformat_salah_dan_lebih_dari_batas_ditolak(): void
     {
         $svg = UploadedFile::fake()->createWithContent(
             'sertifikat.svg',
@@ -132,7 +133,7 @@ class CertificateResourceTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['image_path']);
 
-        $besar = UploadedFile::fake()->image('besar.png', 800, 600)->size(52000);
+        $besar = UploadedFile::fake()->image('besar.png', 800, 600)->size(ImageUpload::maxKb() + 512);
 
         Livewire::test(CreateCertificate::class)
             ->fillForm([

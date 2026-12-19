@@ -79,10 +79,46 @@ class ActivityLog extends Model
         };
     }
 
+    /**
+     * Data perubahan (snapshot lama/baru) dalam bentuk array.
+     *
+     * Harus lewat getAttribute(): Eloquent punya properti internal protected
+     * $changes sendiri, jadi `$this->changes` di dalam model ini menunjuk
+     * properti itu (selalu kosong), bukan kolom JSON-nya.
+     *
+     * @return array<string, mixed>
+     */
+    protected function dataPerubahan(): array
+    {
+        $changes = $this->getAttribute('changes');
+
+        return is_array($changes) ? $changes : [];
+    }
+
+    /**
+     * Nama modul untuk tampilan admin. Mengikuti nama menu di admin:
+     * person placement memakai nama grupnya (Manajemen/Tim Ahli/Bersertifikat),
+     * bagian halaman masuk ke Halaman, galeri ke Portofolio.
+     */
     public function moduleLabel(): string
     {
-        return self::MODULE_LABELS[$this->subject_type]
-            ?? class_basename((string) $this->subject_type);
+        if ($this->subject_type === PersonPlacement::class) {
+            $changes = $this->dataPerubahan();
+            $group = $changes['new']['group'] ?? $changes['old']['group'] ?? null;
+
+            if (! is_string($group) || $group === '') {
+                $group = PersonPlacement::withTrashed()->whereKey($this->subject_id)->value('group');
+            }
+
+            return PersonPlacement::GROUP_LABELS[$group] ?? 'Data Orang';
+        }
+
+        return match ($this->subject_type) {
+            PageSection::class => 'Halaman',
+            PortfolioImage::class => 'Portofolio',
+            default => self::MODULE_LABELS[$this->subject_type]
+                ?? class_basename((string) $this->subject_type),
+        };
     }
 
     /**
@@ -100,7 +136,7 @@ class ActivityLog extends Model
             }
         }
 
-        $changes = $this->changes ?? [];
+        $changes = $this->dataPerubahan();
 
         foreach (['new', 'old'] as $bagian) {
             $judul = static::judulDariArray($changes[$bagian] ?? []);
@@ -136,6 +172,22 @@ class ActivityLog extends Model
             return $model->key;
         }
 
+        if ($model instanceof Page) {
+            return $model->t('title') ?: $model->slug;
+        }
+
+        if ($model instanceof PageSection) {
+            $judul = $model->t('heading');
+
+            return filled($judul) ? (string) $judul : $model->typeLabel();
+        }
+
+        if ($model instanceof PersonPlacement) {
+            $nama = $model->person()->withTrashed()->value('name');
+
+            return filled($nama) ? (string) $nama : ($model->t('position_title') ?: null);
+        }
+
         foreach (['title', 'name', 'label', 'position_title', 'heading'] as $kolom) {
             if (! array_key_exists($kolom, $model->getAttributes())) {
                 continue;
@@ -168,14 +220,6 @@ class ActivityLog extends Model
             return $model->t('caption') ?: basename((string) $model->image_path);
         }
 
-        if ($model instanceof Page) {
-            return $model->t('title') ?: $model->slug;
-        }
-
-        if ($model instanceof PageSection) {
-            return $model->typeLabel();
-        }
-
         return null;
     }
 
@@ -184,6 +228,15 @@ class ActivityLog extends Model
      */
     protected static function judulDariArray(array $data): ?string
     {
+        // Snapshot penempatan orang: pakai nama orangnya bila datanya masih ada.
+        if (filled($data['person_id'] ?? null)) {
+            $nama = Person::withTrashed()->whereKey($data['person_id'])->value('name');
+
+            if (filled($nama)) {
+                return (string) $nama;
+            }
+        }
+
         foreach (['name', 'title', 'label', 'key', 'position_title', 'heading', 'caption'] as $kolom) {
             $nilai = $data[$kolom] ?? null;
 
@@ -206,7 +259,7 @@ class ActivityLog extends Model
      */
     public function changesSummary(): string
     {
-        $changes = $this->changes ?? [];
+        $changes = $this->dataPerubahan();
         $lama = is_array($changes['old'] ?? null) ? $changes['old'] : [];
         $baru = is_array($changes['new'] ?? null) ? $changes['new'] : [];
 
@@ -216,9 +269,24 @@ class ActivityLog extends Model
             return '-';
         }
 
+        // Kolom penting (judul/nama/status) ditampilkan lebih dulu.
+        usort($kunci, static function (string $a, string $b): int {
+            $posisi = static function (string $kolom): int {
+                $i = array_search($kolom, self::FIELD_ORDER, true);
+
+                return $i === false ? PHP_INT_MAX : (int) $i;
+            };
+
+            return $posisi($a) <=> $posisi($b);
+        });
+
         $bagian = [];
 
         foreach ($kunci as $kolom) {
+            if (static::kolomDiabaikan((string) $kolom)) {
+                continue;
+            }
+
             $teksLama = static::formatNilai($lama[$kolom] ?? null);
             $teksBaru = static::formatNilai($baru[$kolom] ?? null);
 
@@ -226,14 +294,113 @@ class ActivityLog extends Model
                 continue;
             }
 
+            $label = static::labelKolom((string) $kolom);
+
+            // Kolom berkas (logo, foto, gambar): cukup tulis "diisi/diganti/dihapus",
+            // bukan nama berkas acak yang panjang.
+            if (str_ends_with((string) $kolom, '_path')) {
+                $bagian[] = match (true) {
+                    $teksBaru === '' => "{$label}: dihapus",
+                    $teksLama === '' => "{$label}: diisi",
+                    default => "{$label}: diganti",
+                };
+
+                continue;
+            }
+
             $bagian[] = $teksLama === ''
-                ? Str::limit("{$kolom}: {$teksBaru}", 90)
+                ? "{$label}: {$teksBaru}"
                 : ($teksBaru === ''
-                    ? Str::limit("{$kolom}: {$teksLama}", 90)
-                    : Str::limit("{$kolom}: {$teksLama} → {$teksBaru}", 90));
+                    ? "{$label}: {$teksLama}"
+                    : "{$label}: {$teksLama} → {$teksBaru}");
         }
 
-        return $bagian === [] ? '-' : Str::limit(implode('; ', $bagian), 400);
+        if ($bagian === []) {
+            return $this->action === 'created' ? 'Data baru' : '-';
+        }
+
+        $tampil = array_slice($bagian, 0, 3);
+        $sisa = count($bagian) - count($tampil);
+
+        return Str::limit(implode('; ', $tampil).($sisa > 0 ? " (+{$sisa} lainnya)" : ''), 160);
+    }
+
+    /**
+     * Urutan kolom yang ditampilkan lebih dulu di ringkasan perubahan.
+     *
+     * @var array<int, string>
+     */
+    public const FIELD_ORDER = [
+        'title', 'name', 'label', 'heading', 'position_title',
+        'is_published', 'status', 'is_visible', 'is_active', 'slug',
+    ];
+
+    /**
+     * Label kolom yang enak dibaca di tabel log.
+     *
+     * @var array<string, string>
+     */
+    public const FIELD_LABELS = [
+        'title' => 'Judul',
+        'name' => 'Nama',
+        'slug' => 'Slug',
+        'label' => 'Label',
+        'heading' => 'Judul',
+        'eyebrow' => 'Teks kecil',
+        'body' => 'Isi',
+        'summary' => 'Ringkasan',
+        'description' => 'Deskripsi',
+        'content' => 'Isi tulisan',
+        'url' => 'Tautan',
+        'link' => 'Tautan',
+        'image_path' => 'Gambar',
+        'logo_path' => 'Logo',
+        'photo_path' => 'Foto',
+        'photo_position' => 'Posisi foto',
+        'photo_override_path' => 'Foto khusus',
+        'cover_path' => 'Gambar sampul',
+        'media_path' => 'Gambar',
+        'favicon_path' => 'Favicon',
+        'audio_path' => 'Audio',
+        'is_published' => 'Terbit',
+        'is_visible' => 'Tampil',
+        'is_active' => 'Aktif',
+        'show_in_footer' => 'Tampil di footer',
+        'featured' => 'Unggulan',
+        'position' => 'Posisi',
+        'position_title' => 'Jabatan',
+        'education' => 'Pendidikan',
+        'bio' => 'Bio',
+        'level' => 'Tingkat',
+        'group' => 'Bagian',
+        'sort_order' => 'Urutan',
+        'location' => 'Lokasi',
+        'role' => 'Peran',
+        'email' => 'Email',
+        'type' => 'Jenis',
+        'category' => 'Kategori',
+        'status' => 'Status',
+        'published_at' => 'Tanggal terbit',
+        'meta_title' => 'Meta title',
+        'meta_description' => 'Meta description',
+        'keterangan' => 'Keterangan',
+    ];
+
+    protected static function labelKolom(string $kolom): string
+    {
+        return self::FIELD_LABELS[$kolom] ?? str_replace('_', ' ', $kolom);
+    }
+
+    /**
+     * Kolom teknis yang tidak perlu ditampilkan di ringkasan perubahan.
+     */
+    protected static function kolomDiabaikan(string $kolom): bool
+    {
+        return in_array(ltrim($kolom, '_'), [
+            'id', 'user_id', 'person_id', 'page_id', 'parent_id', 'subject_id',
+            'sections_count', 'placements_count', 'created_at', 'updated_at',
+            'deleted_at', 'last_login_at', 'remember_token',
+        ], true);
     }
 
     protected static function formatNilai(mixed $nilai): string
@@ -248,12 +415,12 @@ class ActivityLog extends Model
 
         if (is_array($nilai)) {
             if (array_key_exists('id', $nilai) || array_key_exists('en', $nilai)) {
-                return trim((string) ($nilai['id'] ?? $nilai['en'] ?? ''));
+                return Str::limit(trim((string) ($nilai['id'] ?? $nilai['en'] ?? '')), 45);
             }
 
-            return Str::limit((string) json_encode($nilai, JSON_UNESCAPED_UNICODE), 80);
+            return Str::limit(count($nilai).' item', 45);
         }
 
-        return Str::limit((string) $nilai, 80);
+        return Str::limit((string) $nilai, 45);
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\Services\Pages\ListServices;
+use App\Filament\Support\ImageUpload;
 use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\PageSeeder;
@@ -124,13 +125,13 @@ class ServiceResourceTest extends TestCase
         $this->assertSame(['layanan-uji', 'layanan-uji-2'], $slug);
     }
 
-    public function test_gambar_lebih_dari_50mb_dan_selain_jpg_png_webp_ditolak(): void
+    public function test_gambar_lebih_dari_batas_dan_selain_jpg_png_webp_ditolak(): void
     {
         Livewire::test(CreateService::class)
             ->fillForm([
                 'title' => ['id' => 'Gambar Kegedean'],
                 'summary' => ['id' => 'Deskripsi'],
-                'image_path' => UploadedFile::fake()->image('besar.png', 1200, 675)->size(52000),
+                'image_path' => UploadedFile::fake()->image('besar.png', 1200, 675)->size(ImageUpload::maxKb() + 512),
             ])
             ->call('create')
             ->assertHasFormErrors(['image_path']);

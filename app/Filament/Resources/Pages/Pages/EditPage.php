@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages\Pages;
 
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Schemas\PageForm;
+use App\Models\MenuItem;
 use App\Models\Page;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -13,6 +14,10 @@ use Filament\Support\Icons\Heroicon;
 class EditPage extends EditRecord
 {
     protected static string $resource = PageResource::class;
+
+    protected bool $menuHeader = false;
+
+    protected bool $menuFooter = false;
 
     public function getTitle(): string
     {
@@ -24,6 +29,11 @@ class EditPage extends EditRecord
         // Slug halaman yang sudah ada tidak ikut berubah saat judulnya diganti.
         $data['slug_auto'] = false;
 
+        /** @var Page $page */
+        $page = $this->getRecord();
+        $data['menu_header'] = PageForm::adaDiMenu($page, MenuItem::LOCATION_HEADER);
+        $data['menu_footer'] = PageForm::adaDiMenu($page, MenuItem::LOCATION_FOOTER);
+
         return $data;
     }
 
@@ -32,7 +42,17 @@ class EditPage extends EditRecord
         $data = PageForm::siapkanSlug($data, $this->getRecord());
         unset($data['slug_auto']);
 
+        // Pilihan tampil di menu disimpan sebagai item menu, bukan kolom halaman.
+        $this->menuHeader = (bool) ($data['menu_header'] ?? false);
+        $this->menuFooter = (bool) ($data['menu_footer'] ?? false);
+        unset($data['menu_header'], $data['menu_footer']);
+
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        PageForm::simpanMenu($this->getRecord(), $this->menuHeader, $this->menuFooter);
     }
 
     protected function getHeaderActions(): array

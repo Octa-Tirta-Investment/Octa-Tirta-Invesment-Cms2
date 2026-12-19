@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\Pages\ListPosts;
+use App\Filament\Support\ImageUpload;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
@@ -245,10 +246,10 @@ class PostResourceTest extends TestCase
         $this->assertTrue(Storage::disk('uploads')->exists($post->cover_path));
     }
 
-    public function test_sampul_lebih_dari_50mb_svg_dan_php_ditolak(): void
+    public function test_sampul_lebih_dari_batas_svg_dan_php_ditolak(): void
     {
         Livewire::test(CreatePost::class)
-            ->fillForm($this->isian(['cover_path' => UploadedFile::fake()->image('besar.png')->size(52000)]))
+            ->fillForm($this->isian(['cover_path' => UploadedFile::fake()->image('besar.png')->size(ImageUpload::maxKb() + 512)]))
             ->call('create')
             ->assertHasFormErrors(['cover_path']);
 

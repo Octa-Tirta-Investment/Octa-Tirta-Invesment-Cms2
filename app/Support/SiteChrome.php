@@ -5,7 +5,9 @@ namespace App\Support;
 use App\Models\MenuItem;
 use App\Models\Service;
 use App\Models\Setting;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Data bersama untuk layout publik: header, menu, footer, pengaturan situs.
@@ -46,13 +48,29 @@ class SiteChrome
         return MenuItem::query()
             ->with([
                 'page',
-                'children' => fn ($q) => $q->where('is_visible', true)->with('page'),
+                'children' => fn ($q) => self::hanyaHalamanTayang($q)
+                    ->where('is_visible', true)
+                    ->with('page'),
             ])
             ->where('location', $location)
             ->whereNull('parent_id')
             ->where('is_visible', true)
+            ->tap(fn ($query) => self::hanyaHalamanTayang($query))
             ->orderBy('sort_order')
             ->get();
+    }
+
+    /**
+     * Menu yang menunjuk halaman belum terbit / di Sampah tidak ditampilkan
+     * supaya pengunjung tidak mendarat di halaman 404. Menu dengan URL bebas
+     * (page_id kosong) tetap tampil.
+     */
+    protected static function hanyaHalamanTayang(Builder|Relation $query): Builder|Relation
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereNull('page_id')
+                ->orWhereHas('page', fn (Builder $page): Builder => $page->where('is_published', true));
+        });
     }
 
     /**

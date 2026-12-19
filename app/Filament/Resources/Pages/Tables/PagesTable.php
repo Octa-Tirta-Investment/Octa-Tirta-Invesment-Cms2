@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Tables;
 
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Support\Urls;
 use Filament\Actions\Action;
@@ -48,6 +49,22 @@ class PagesTable
                     ->label('Bagian')
                     ->badge()
                     ->color('gray'),
+
+                TextColumn::make('menu')
+                    ->label('Di menu')
+                    ->badge()
+                    ->state(function (Page $record): string {
+                        $lokasi = $record->menuItems
+                            ->where('is_visible', true)
+                            ->pluck('location')
+                            ->unique()
+                            ->map(fn (string $lokasi): string => MenuItem::LOCATION_LABELS[$lokasi] ?? $lokasi)
+                            ->values()
+                            ->all();
+
+                        return $lokasi === [] ? 'Tidak di menu' : implode(', ', $lokasi);
+                    })
+                    ->color(fn (string $state): string => $state === 'Tidak di menu' ? 'gray' : 'success'),
 
                 ToggleColumn::make('is_published')
                     ->label('Terbit'),
@@ -98,7 +115,9 @@ class PagesTable
                 ForceDeleteAction::make()
                     ->visible(fn (Page $record): bool => ! $record->isFixed()),
             ])
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('sections'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->withCount('sections')
+                ->with(['menuItems' => fn ($menu) => $menu->where('is_visible', true)]))
             ->emptyStateIcon(Heroicon::OutlinedDocumentText)
             ->emptyStateHeading('Belum ada halaman')
             ->emptyStateDescription('Tambahkan halaman baru lewat tombol di bawah ini.')

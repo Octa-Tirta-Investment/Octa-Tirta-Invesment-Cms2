@@ -13,7 +13,7 @@ class ListPages extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Halaman website yang tampil di menu utama dan tautan publik.';
+        return 'Halaman bawaan situs dan halaman tambahan (alamat /halaman/…). Halaman tambahan tampil di menu atas/footer bila dicentang di formulirnya.';
     }
 
     protected function getHeaderActions(): array

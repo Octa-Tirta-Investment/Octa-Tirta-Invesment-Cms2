@@ -34,6 +34,14 @@ class Page extends Model
     }
 
     /**
+     * Item menu (header/footer) yang menunjuk ke halaman ini.
+     */
+    public function menuItems(): HasMany
+    {
+        return $this->hasMany(MenuItem::class);
+    }
+
+    /**
      * Halaman bawaan situs (beranda, tentang kami, dst.) tidak bisa dihapus
      * dan alamatnya terkunci.
      */

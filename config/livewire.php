@@ -1,5 +1,43 @@
 <?php
 
+/*
+|---------------------------------------------------------------------------
+| Batas unggah sementara Livewire
+|---------------------------------------------------------------------------
+| Mengikuti batas unggah PHP server (upload_max_filesize & post_max_size),
+| jadi admin tidak dibatasi angka tetap. Rincian per jenis berkas tetap diatur
+| di form masing-masing (lihat App\Filament\Support\ImageUpload).
+*/
+$octaBatasUnggahKb = (static function (): int {
+    $keKb = static function (string $nilai): ?int {
+        $nilai = trim($nilai);
+
+        if ($nilai === '' || $nilai === '0' || $nilai === '-1') {
+            return null;
+        }
+
+        if (! preg_match('/^(\d+(?:\.\d+)?)\s*([KMG]?)/i', $nilai, $cocok)) {
+            return null;
+        }
+
+        $angka = (float) $cocok[1];
+
+        return (int) round(match (strtoupper($cocok[2] ?? '')) {
+            'G' => $angka * 1024 * 1024,
+            'M' => $angka * 1024,
+            'K' => $angka,
+            default => $angka / 1024,
+        });
+    };
+
+    $kandidat = array_filter([
+        $keKb((string) ini_get('upload_max_filesize')),
+        $keKb((string) ini_get('post_max_size')),
+    ], fn (?int $nilai): bool => $nilai !== null && $nilai > 0);
+
+    return $kandidat === [] ? 102400 : (int) min($kandidat);
+})();
+
 return [
 
     /*
@@ -130,9 +168,9 @@ return [
 
     'temporary_file_upload' => [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'), // Example: 'local', 's3'             | Default: 'default'
-        // Batas sementara 60 MB (61440 KB): gambar admin boleh sampai 50 MB
-        // (foto HP/kamera besar), video hero tetap dibatasi 20 MB di form.
-        'rules' => ['required', 'file', 'max:61440'],
+        // Batas sementara mengikuti batas unggah PHP server (mis. 64 MB).
+        // Batas per jenis berkas tetap diatur di form (gambar 62 MB, video 20 MB).
+        'rules' => ['required', 'file', 'max:'.$octaBatasUnggahKb],
         'directory' => null,                                  // Example: 'tmp'                     | Default: 'livewire-tmp'
         'middleware' => null,                                 // Example: 'throttle:5,1'            | Default: 'throttle:60,1'
         'preview_mimes' => [                                  // Supported file types for temporary pre-signed file URLs...
