@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Partners\Schemas;
 
+use App\Filament\Support\Bilingual;
 use App\Filament\Support\ImageUpload;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -27,6 +29,16 @@ class PartnerForm
                 ImageUpload::plain('logo_path', 'Logo', 'partners')
                     ->required()
                     ->helperText(ImageUpload::petunjuk('Lebar 400 px, PNG transparan. Untuk mengganti, unggah gambar baru; gambar lama otomatis terganti.')),
+
+                Bilingual::tabs('caption', fn (string $locale) => Textarea::make("caption.{$locale}")
+                    ->label('Keterangan di samping logo (opsional)')
+                    ->rows(3)
+                    ->maxLength(120)
+                    ->placeholder("Badan\nIntelijen\nStrategis")
+                    ->helperText('Tampil kecil di samping logo, mis. singkatan kepanjangan. Tekan Enter untuk memecah baris. Kosongkan bila tidak perlu.')
+                    ->validationMessages([
+                        'max' => 'Keterangan maksimal 120 huruf.',
+                    ])),
 
                 TextInput::make('website_url')
                     ->label('URL website (opsional)')

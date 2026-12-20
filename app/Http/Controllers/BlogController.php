@@ -30,13 +30,17 @@ class BlogController extends Controller
 
         $cari = $this->cari($request);
 
+        // Urutan mengikuti website lama (blog.html): tulisan yang lebih dulu dibuat
+        // tampil lebih atas, bukan yang terbaru. Agar tampilan /blog sama dengan
+        // https://octatirtainvestment.com.
         $posts = Post::query()
             ->published()
             ->with('category')
             ->ofType($tipe)
             ->inCategorySlug($kategoriSlug)
             ->search($cari)
-            ->latestPublished()
+            ->orderBy('published_at')
+            ->orderBy('id')
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
 

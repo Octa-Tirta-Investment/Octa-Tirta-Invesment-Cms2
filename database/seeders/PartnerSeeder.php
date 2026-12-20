@@ -30,6 +30,7 @@ class PartnerSeeder extends Seeder
                 ['name' => $item['name']],
                 [
                     'logo_path' => LegacyMedia::copy($item['media']),
+                    'caption' => $item['caption'] ?? null,
                     'website_url' => $item['website_url'],
                     'sort_order' => $item['sort_order'],
                     'is_visible' => $item['is_visible'],

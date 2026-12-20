@@ -56,7 +56,6 @@ class TeksWebsiteTest extends TestCase
                 'footer_tautan_cepat' => ['id' => 'Menu Cepat', 'en' => 'Quick Menu'],
                 'umum_bahasa' => ['id' => 'Basa:', 'en' => 'Lang:'],
                 'blog_baca_selengkapnya' => ['id' => 'Selengkapnya', 'en' => 'Read more'],
-                'blog_semua' => ['id' => 'Semua Tulisan', 'en' => 'All Posts'],
             ])
             ->call('save')
             ->assertHasNoFormErrors()
@@ -74,9 +73,9 @@ class TeksWebsiteTest extends TestCase
             ->assertSee('Basa:')
             ->assertDontSee('Tautan Cepat');
 
-        $this->get('/blog')
+        // Label "Baca selengkapnya" masih dipakai di kartu artikel terkait pada halaman detail.
+        $this->get('/blog/artikel-pembahasan-holistik')
             ->assertOk()
-            ->assertSee('Semua Tulisan')
             ->assertSee('Selengkapnya');
     }
 
@@ -106,7 +105,7 @@ class TeksWebsiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Hubungi Kami');
 
         // Versi Inggris juga memakai teks bawaan saat belum diubah.
-        $this->get('/en/blog')->assertOk()->assertSee('Search posts')->assertSee('Read more');
+        $this->get('/en/blog')->assertOk()->assertSee('BLOG & ARTICLES');
     }
 
     public function test_semua_kunci_teks_punya_label_admin(): void

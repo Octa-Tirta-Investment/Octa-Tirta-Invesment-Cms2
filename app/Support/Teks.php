@@ -34,16 +34,10 @@ class Teks
         'beranda.gambar_1' => ['id' => 'Gambar 1', 'en' => 'Image 1'],
         'beranda.gambar_2' => ['id' => 'Gambar 2', 'en' => 'Image 2'],
 
-        // Blog & artikel
-        'blog.semua' => ['id' => 'Semua', 'en' => 'All'],
+        // Blog & artikel (halaman /blog memakai tampilan blog.html lama, jadi tidak ada
+        // label tab/pencarian; yang tersisa hanya label tipe untuk halaman detail).
         'blog.artikel' => ['id' => 'Artikel', 'en' => 'Article'],
         'blog.blog' => ['id' => 'Blog', 'en' => 'Blog'],
-        'blog.cari' => ['id' => 'Cari', 'en' => 'Search'],
-        'blog.cari_placeholder' => ['id' => 'Cari tulisan…', 'en' => 'Search posts…'],
-        'blog.cari_label' => ['id' => 'Cari tulisan', 'en' => 'Search posts'],
-        'blog.pilih_tipe' => ['id' => 'Pilih tipe tulisan', 'en' => 'Choose post type'],
-        'blog.filter_kategori' => ['id' => 'Filter kategori', 'en' => 'Filter by category'],
-        'blog.semua_kategori' => ['id' => 'Semua Kategori', 'en' => 'All Categories'],
         'blog.baca_selengkapnya' => ['id' => 'Baca selengkapnya', 'en' => 'Read more'],
         'blog.kosong_judul' => ['id' => 'Belum ada tulisan', 'en' => 'No posts yet'],
         'blog.kosong_teks' => [
@@ -107,16 +101,9 @@ class Teks
         'footer.kontak' => 'Judul kolom "Hubungi Kami" di footer',
         'beranda.gambar_1' => 'Tombol "Gambar 1" di jendela pratinjau sertifikat',
         'beranda.gambar_2' => 'Tombol "Gambar 2" di jendela pratinjau sertifikat',
-        'blog.semua' => 'Tab "Semua" di halaman Blog',
-        'blog.artikel' => 'Tab & label tipe "Artikel"',
-        'blog.blog' => 'Tab & label tipe "Blog"',
-        'blog.cari' => 'Tombol "Cari" di halaman Blog',
-        'blog.cari_placeholder' => 'Teks contoh di kotak pencarian Blog',
-        'blog.cari_label' => 'Keterangan kotak pencarian Blog (untuk pembaca layar)',
-        'blog.pilih_tipe' => 'Keterangan kelompok tab Blog (untuk pembaca layar)',
-        'blog.filter_kategori' => 'Keterangan kelompok filter kategori (untuk pembaca layar)',
-        'blog.semua_kategori' => 'Tombol "Semua Kategori" di halaman Blog',
-        'blog.baca_selengkapnya' => 'Tautan "Baca selengkapnya" di kartu tulisan',
+        'blog.artikel' => 'Label tipe "Artikel" (kartu artikel terkait & halaman detail)',
+        'blog.blog' => 'Label tipe "Blog" (kartu artikel terkait & halaman detail)',
+        'blog.baca_selengkapnya' => 'Tautan "Baca selengkapnya" di kartu artikel terkait',
         'blog.kosong_judul' => 'Judul saat belum ada tulisan terbit',
         'blog.kosong_teks' => 'Penjelasan saat belum ada tulisan terbit',
         'blog.tidak_ditemukan_judul' => 'Judul saat pencarian/filter tidak menemukan tulisan',

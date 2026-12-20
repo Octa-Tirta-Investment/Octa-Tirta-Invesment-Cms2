@@ -104,7 +104,7 @@ class SeederTest extends TestCase
             'pages' => 8,
             'page_sections' => 17,
             'menu_items' => 13,    // 7 header + 2 submenu + 4 footer
-            'settings' => 58,      // 13 pengaturan umum + 45 teks website (Tahap 6B + 6C + 7B)
+            'settings' => 51,      // 13 pengaturan umum + 38 teks website (halaman Blog kembali ke tampilan blog.html lama)
         ], $this->jumlahSekarang());
     }
 

@@ -168,6 +168,37 @@ class PartnerResourceTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Nama Baru');
     }
 
+    public function test_keterangan_di_samping_logo_tampil_bertingkat_di_beranda(): void
+    {
+        Storage::disk('uploads')->put(
+            'legacy/contoh-mitra.png',
+            UploadedFile::fake()->image('contoh.png', 20, 20)->get(),
+        );
+
+        $partner = Partner::factory()->create(['name' => 'BAIS', 'sort_order' => 1]);
+
+        Livewire::test(EditPartner::class, ['record' => $partner->getRouteKey()])
+            ->fillForm([
+                'caption' => [
+                    'id' => "Badan\nIntelijen\nStrategis",
+                    'en' => "State\nIntelligence\nAgency",
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame("Badan\nIntelijen\nStrategis", $partner->fresh()->caption['id']);
+
+        // Tampil tiga baris di samping logo, seperti index.html lama.
+        $this->get('/')->assertOk()
+            ->assertSee('Badan<br />', false)
+            ->assertSee('Intelijen<br />', false)
+            ->assertSee('Strategis', false);
+
+        // Versi Inggris memakai terjemahannya.
+        $this->get('/en')->assertOk()->assertSee('Intelligence<br />', false);
+    }
+
     public function test_toggle_tampil_menyembunyikan_mitra_dari_beranda(): void
     {
         $partner = Partner::factory()->create(['name' => 'Mitra Toggle', 'is_visible' => true]);

@@ -88,18 +88,6 @@ class PublicBlogTest extends TestCase
         ], $ganti));
     }
 
-    /**
-     * Jumlah pada tab Semua / Artikel / Blog.
-     *
-     * @return array<int, int>
-     */
-    private function jumlahTab(string $html): array
-    {
-        preg_match_all('/blog-tab-count">(\d+)</', $html, $cocok);
-
-        return array_map('intval', $cocok[1]);
-    }
-
     private function jumlahKartu(string $html): int
     {
         return substr_count($html, '<article class="blog-card');
@@ -135,9 +123,8 @@ class PublicBlogTest extends TestCase
             ->assertDontSee('Tulisan Dijadwalkan')
             ->getContent();
 
+        // Hanya tulisan terbit yang tampil (satu kartu).
         $this->assertSame(1, $this->jumlahKartu($html));
-        // Tab Semua / Artikel / Blog hanya menghitung tulisan terbit.
-        $this->assertSame([1, 1, 0], $this->jumlahTab($html));
 
         $this->assertTrue($terbit->isPublished());
         $this->assertTrue($draf->isDraft());
@@ -240,7 +227,6 @@ class PublicBlogTest extends TestCase
 
         $this->get('/blog?kategori=kesehatan-air')
             ->assertOk()
-            ->assertSee('Kesehatan Air')
             ->assertSee('Tulisan Kesehatan')
             ->assertDontSee('Tulisan Limbah');
 
@@ -522,8 +508,10 @@ class PublicBlogTest extends TestCase
             ->assertSee('Bahaya Timbal &amp; Klorin dalam Air terhadap Kesehatan', false)
             ->getContent();
 
+        // Halaman daftar sekarang menampilkan isi penuh seperti blog.html lama
+        // (https://octatirtainvestment.com/blog.html), bukan ringkasan lagi.
         $this->assertSame(2, $this->jumlahKartu($daftar));
-        $this->assertStringNotContainsString('Hidroterapi telah diabaikan oleh pengobatan era modern', $daftar);
+        $this->assertStringContainsString('Hidroterapi telah diabaikan oleh pengobatan era modern', $daftar);
 
         // Detail artikel pertama: gambar sampul + 10 paragraf utuh, kata demi kata.
         $html = $this->get('/blog/artikel-pembahasan-holistik')
@@ -579,9 +567,7 @@ class PublicBlogTest extends TestCase
             ->assertOk()
             ->assertSee('BLOG & ARTICLES')
             ->assertSee('Articles &amp; Holistic Discussions', false)
-            ->assertSee('Water Quality Matters')
-            ->assertSee('All')
-            ->assertSee('Search posts…');
+            ->assertSee('Water Quality Matters');
 
         $this->get('/en/blog/'.$post->slug)
             ->assertOk()

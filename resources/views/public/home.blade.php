@@ -200,6 +200,9 @@
           @foreach ($partners as $partner)
             <div class="mitra-item animate-on-scroll">
               <img src="{{ \App\Support\Urls::media($partner->logo_path) }}" alt="{{ $partner->name }}" loading="lazy">
+              @if ($partner->t('caption'))
+                <span class="ml-2 text-[10px] leading-[1.35] text-gray-700">{!! nl2br(e($partner->t('caption'))) !!}</span>
+              @endif
             </div>
           @endforeach
         </div>

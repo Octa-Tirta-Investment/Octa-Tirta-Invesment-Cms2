@@ -938,6 +938,40 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      diperbarui ke 62 MB. Diuji: unggah PNG 472 KB bernama “Cuplikan layar 2026-12-19 091500.png”
      berhasil lewat server dari `jalankan.bat` maupun `php artisan serve`.
 
+22. **Tampilan website lokal disamakan dengan `https://octatirtainvestment.com` (20 Des 2026)**:
+   - **Cara membandingkan**: 8 halaman `.com` (`index, tentang, Manajemen, tim_ahli, layanan,
+     portofolio, blog, hubungi`) diunduh, lalu dibandingkan dengan halaman lokal lewat (a) teks
+     terlihat (DOM tanpa script/style), (b) isi blok `<style>`, dan (c) screenshot Edge headless
+     1440 px. Simpan bukti di `.freepi/screenshots/banding/`.
+   - **Halaman Blog kembali ke tampilan `blog.html` lama**: `resources/views/public/blog.blade.php`
+     ditulis ulang — artikel panjang penuh di dalam kartu putih (`section.max-w-4xl` + `article.blog-card`),
+     tanpa tab Semua/Artikel/Blog, tanpa kotak cari, tanpa tanggal dan tanpa tautan “Baca selengkapnya”.
+     Judul artikel tidak diulang bila sama dengan judul halaman (persis seperti blog.html lama).
+     Keadaan kosong, paginasi, dan tulisan “Halaman x dari y” tetap ada.
+   - **Urutan tulisan** di `/blog` sekarang mengikuti website lama: `orderBy('published_at')` lalu
+     `orderBy('id')` (tulisan yang lebih dulu dibuat tampil di atas), bukan terbaru dulu. Diubah di
+     `BlogController::index()`.
+   - **Keterangan logo mitra**: migrasi `2026_12_20_000019_add_caption_to_partners_table` menambah kolom
+     JSON `caption` di `partners`; `Partner` memakai `HasTranslations` + cast `array`; `PartnerForm`
+     mendapat tab dwibahasa “Keterangan di samping logo (opsional)” (`Textarea`, maks 120 huruf, Enter =
+     baris baru); `home.blade.php` menampilkan `<span class="ml-2 text-[10px] leading-[1.35] text-gray-700">`
+     dengan `nl2br()`. Data lama: BAIS = “Badan / Intelijen / Strategis” (dari `index.html` lama),
+     ditambahkan ke `database/seeders/data/partners.json` dan diisi ke database kerja.
+   - **Teks Website dirapikan**: 7 label yang tidak terpakai lagi (`blog.semua`, `blog.cari`,
+     `blog.cari_placeholder`, `blog.cari_label`, `blog.pilih_tipe`, `blog.filter_kategori`,
+     `blog.semua_kategori`) dihapus dari `Teks::DEFAULTS`/`LABELS` beserta 7 baris `settings` di database
+     kerja. `blog.artikel`, `blog.blog`, `blog.baca_selengkapnya` tetap dipakai kartu artikel terkait di
+     halaman detail. Total teks website 45 → **38**; total settings 58 → **51**.
+   - **Tes**: `PublicBlogTest` disesuaikan (hapus pemeriksaan tab, daftar `/blog` kini memuat isi penuh,
+     label bahasa Inggris tanpa “Search posts”), `TeksWebsiteTest` 2 tes disesuaikan, `SeederTest`
+     jumlah settings 51, dan tes baru `PartnerResourceTest::test_keterangan_di_samping_logo_tampil_bertingkat_di_beranda`.
+     Hasil: **301 lulus (2.699 assertion)** di SQLite in-memory dan **301 lulus (2.699 assertion)** di
+     MariaDB `octa_cms_test`; `pint --test` bersih.
+   - **Sisa perbedaan yang disengaja (menunggu keputusan pemilik)**: menu “Tentang Kami” (lokasi) vs
+     “Tentang” (`.com`, hanya di 6 halaman dalam), label menu HP “Blog & Artikel” vs “Blog&Artikel”,
+     “Board of Director” vs “Board Of Director”, “STP, WWTP” vs “STP,WWTP”, dan © 2026 otomatis vs
+     © 2025 statis di `.com`.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,
