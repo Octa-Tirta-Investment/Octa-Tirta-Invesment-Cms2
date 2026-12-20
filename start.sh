@@ -31,6 +31,11 @@ if [ ! -e public/storage ]; then
     php artisan storage:link --no-interaction || true
 fi
 
+# Jalankan migrasi yang belum dijalankan (aman & berulang: tabel yang sudah ada dilewati
+# karena tercatat di tabel `migrations`). Tanpa ini kolom baru dari kode terbaru tidak
+# akan ada di database produksi dan form admin bisa gagal saat menyimpan.
+php artisan migrate --force --no-interaction
+
 # Cache konfigurasi, rute, dan tampilan sesuai environment Railway.
 php artisan config:cache
 php artisan route:cache
