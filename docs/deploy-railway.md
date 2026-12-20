@@ -4,15 +4,15 @@ Panduan ini untuk deploy aplikasi Laravel `octa-cms` (PHP 8.3 + Filament 5 + MyS
 ke Railway sampai bisa diakses publik. Project tidak memakai Node/`package.json`;
 aset admin Filament dihasilkan otomatis di dalam Docker saat build.
 
-> **Status live saat ini:** https://octa-cms-production.up.railway.app (project `octa-cms`,
-> service web `octa-cms`, MySQL `MySQL`, volume `octa-cms-volume` di `/var/www/html/public/uploads`,
-> source GitHub `Octa-Tirta-Investment/Octa-Tirta-Invesment-Cms2` branch `main`;
-> repo lama `Octa-Tirta-Invesment-Cms` sudah tidak ada, jadi sambungkan ulang service Railway
-> ke repo baru ini bila auto-deploy belum jalan).
+> **Status live saat ini (21 Des 2026):** https://octa-cms-production-fe2ac0ac.up.railway.app
+> (project `octa-cms` dibuat ulang, service web `octa-cms`, MySQL `MySQL`, volume
+> `octa-cms-volume` di `/var/www/html/public/uploads`). Project lama sudah dihapus; database dan
+> unggahan dipindahkan dari project lama (backup lokal: `../railway-backup-2026-12-21/`).
+> Migrasi `000019` (kolom `caption` Mitra) berjalan otomatis lewat `start.sh`.
+> Source GitHub `Octa-Tirta-Investment/Octa-Tirta-Invesment-Cms2` branch `main`.
 > **Custom domain `octatirtainvestment.com` sengaja dilepas dari Railway** dan tetap dilayani
-> website statis GitHub Pages; Railway dipakai untuk admin/staging dulu. Database `octa_cms.sql`
-> sudah diimpor; login admin memakai akun `admin@contoh.com` dari dump (segera ganti password
-> setelah login pertama).
+> website statis GitHub Pages; Railway dipakai untuk admin/staging dulu. Login admin memakai akun
+> dari dump `octa_cms.sql` (segera ganti password setelah login pertama).
 
 ## 1. File deploy yang sudah disiapkan
 
