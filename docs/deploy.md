@@ -3,6 +3,13 @@
 Panduan ini ditulis untuk pemilik website (bukan programmer). Ikuti berurutan. Jangan menghapus
 website lama sebelum website baru terbukti jalan.
 
+> **Pembaruan 21 Desember 2026:** Paket terbaru `octa-cms-siap-deploy.zip` (kode terbaru + aset
+> admin `public/build` + seluruh unggahan) dan dump database terbaru `octa_cms.sql` (23 tabel,
+> 2 akun admin, 8 halaman, 58 settings, 12 mitra) sudah disiapkan di `D:\Octa tirta Invesment\`.
+> Saat ini `octatirtainvestment.com` masih dilayani GitHub Pages; uji dulu di hosting cPanel sebelum
+> memindahkan DNS. Langkah pindah DNS dari Cloudflare ada di **Bagian 13**. Jangan pernah mengunggah
+> file `.env` dari komputer ke hosting.
+
 ## 0. Tiga pertanyaan yang perlu dijawab dulu
 
 Sebelum mulai, siapkan jawaban dari penyedia hosting / cPanel:
@@ -38,6 +45,12 @@ bisa login, **segera ganti password admin** (Bagian 8).
 
 ## 2. Wajib: BACKUP website lama sebelum menyentuh apa pun
 
+> **Catatan (21 Des 2026):** Saat ini `octatirtainvestment.com` dilayani **GitHub Pages** (DNS
+> Cloudflare mengarah ke IP GitHub `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+> `185.199.111.153`). Folder `public_html` di cPanel mungkin kosong atau berisi website lama.
+> Tetap backup `public_html` lama, dan **catat pengaturan DNS Cloudflare** sebelum diubah nanti
+> (lihat Bagian 13 untuk rollback).
+
 1. Login ke cPanel.
 2. Buka **File Manager**.
 3. Buka folder `public_html` (atau folder document root domain Anda).
@@ -70,7 +83,8 @@ Jangan lanjut sebelum backup selesai dan tersimpan di komputer.
 
    Klik **Apply** / **Save**. Ini wajib supaya admin bisa mengunggah foto sampai 50 MB dan video 20 MB.
 4. Pastikan ekstensi PHP berikut aktif (biasanya sudah aktif; centang bila ada menu ekstensi):
-   `intl`, `mbstring`, `pdo_mysql`, `fileinfo`, `gd`, `zip`, `openssl`, `curl`, `dom`, `xml`.
+   `intl`, `mbstring`, `pdo_mysql`, `fileinfo`, `gd`, `zip`, `openssl`, `curl`, `dom`, `xml`,
+   `bcmath`, `exif`, `opcache`.
 
 Jika hosting tidak menyediakan PHP 8.3, minta hosting menaikkan versi PHP atau pindah ke paket yang
 mendukung PHP 8.3+. Jangan paksakan di PHP 8.2 — aplikasi akan error.
@@ -106,7 +120,9 @@ Jangan memakai database lama untuk CMS baru. Buat database baru supaya website l
    `person_placements`, `portfolio_images`, `portfolios`, `posts`, `services`, `settings`, `users`
    (total 23 tabel termasuk tabel sistem Laravel).
 8. Cek data cepat: klik tabel `settings` → seharusnya ada 58 baris; tabel `pages` → 8 baris;
-   tabel `users` → 1 baris (`admin@contoh.com`).
+   tabel `partners` → 12 baris; tabel `users` → 2 baris (`admin@contoh.com` dan
+   `Kholiq@gmail.com`). Tabel `migrations` harus memuat
+   `2026_12_20_000019_add_caption_to_partners_table`.
 
 **Jangan** mengimpor `octa_cms.sql` ke database yang sudah berisi tabel lain (akan muncul error
 "table already exists"). Jika terjadi error, kosongkan database baru itu (drop semua tabelnya) lalu
@@ -329,10 +345,9 @@ chmod -R 775 public/uploads
    - Tidak ada pesan error.
 2. Buka `https://octatirtainvestment.com/admin`.
    - Halaman login harus menampilkan logo hijau + nama lengkap **PT. OCTA TIRTA INVESTMENT**.
-3. Login dengan akun dari database lokal:
-   - Email: `admin@contoh.com`
-   - Password: password admin terakhir di komputer lokal (lihat `.env` lokal pada baris `ADMIN_PASSWORD`
-     atau tanyakan pengelola proyek; jangan ditulis di dokumen ini).
+3. Login memakai akun admin yang ada di database (salah satu dari dua akun:
+   `admin@contoh.com` atau `Kholiq@gmail.com`) dengan password yang sudah Anda gunakan
+   sebelumnya. Jika lupa password, minta bantuan pengelola proyek.
 4. **Segera ganti password dan email admin**: klik nama di kanan atas → **Profil** → ubah password
    menjadi kuat dan ganti email ke email perusahaan → **Simpan**.
 5. Uji admin sebentar:
@@ -431,8 +446,50 @@ website lama masih utuh di backup):
 - [ ] Password admin sudah diganti dan email admin sudah diubah ke email perusahaan.
 - [ ] File `octa_cms.sql` dan zip paket sudah dihapus dari server.
 - [ ] Backup rutin dijadwalkan.
+- [ ] DNS Cloudflare dicatat sebelum diubah; setelah cutover, domain mengarah ke IP hosting cPanel
+      dan AutoSSL/HTTPS aktif.
+- [ ] Perubahan dari admin terbukti tampil di `https://octatirtainvestment.com`.
+- [ ] GitHub Pages dibiarkan utuh untuk rollback minimal 1–2 minggu; Railway tidak diperpanjang
+      setelah hosting cPanel stabil.
 
-## 13. Catatan: build aset admin untuk Docker/Railway
+## 13. Pindah domain dari GitHub Pages ke cPanel (cutover DNS)
+
+Lakukan ini **setelah** aplikasi di cPanel lolos uji (Bagian 8), bukan sebelumnya. DNS diatur di
+**Cloudflare** (domain `octatirtainvestment.com`). Jangan mengubah record MX, TXT, atau email.
+
+1. **Catat DNS lama** (untuk rollback): di Cloudflare → DNS → Records, catat/cuplik layar:
+   - A record `@` / `octatirtainvestment.com` → 4 IP GitHub Pages: `185.199.108.153`,
+     `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+   - CNAME record `www` (biasanya ke `octatir-...github.io` atau GitHub Pages).
+2. **Siapkan IP hosting cPanel**: di cPanel buka **Server Information** / **Domains** dan salin
+   *Shared IP Address* (alamat IP server hosting Anda).
+3. **Tes lewat subdomain sementara (disarankan)**: di cPanel buat subdomain
+   `cms.octatirtainvestment.com` dengan document root yang sama seperti aplikasi (Opsi A:
+   `/home/USER/octa-cms/public`). Di Cloudflare tambahkan A record `cms` → IP hosting dengan
+   Proxy **DNS only** (awan abu-abu). Tunggu beberapa menit, buka `https://cms.octatirtainvestment.com`.
+   Untuk tes, isi sementara `APP_URL=https://cms.octatirtainvestment.com` di `.env` lalu jalankan
+   `php artisan optimize` (jika ada Terminal). Uji halaman publik, login admin, dan satu perubahan.
+   Setelah lolos, ubah `APP_URL` kembali ke `https://octatirtainvestment.com` dan jalankan
+   `php artisan optimize` lagi. (Pengguna Opsi B bisa melewati tes subdomain dan langsung ke langkah 4
+   dengan memastikan backup sudah aman.)
+4. **Ganti DNS utama**: di Cloudflare, ubah A record `@` (dan `www` bila perlu) agar mengarah ke
+   IP hosting cPanel. Hapus empat A record GitHub Pages untuk root domain. Set **Proxy status =
+   DNS only (awan abu-abu)** dulu agar validasi SSL cPanel/AutoSSL mudah.
+5. **Aktifkan HTTPS**: di cPanel buka **SSL/TLS Status** → **Run AutoSSL** untuk
+   `octatirtainvestment.com` dan `www`. Tunggu sampai status SSL aktif. Pastikan `.env` berisi
+   `APP_URL=https://octatirtainvestment.com` dan `APP_ENV=production`, lalu jalankan
+   `php artisan optimize` (atau minta support hosting bila tidak ada Terminal). Setelah SSL aktif,
+   Anda boleh menyalakan proxy Cloudflare (awan oranye) dengan SSL/TLS mode **Full (strict)**.
+6. **Uji akhir**: buka `https://octatirtainvestment.com` dan `https://www.octatirtainvestment.com`
+   di mode Incognito; pastikan halaman publik, `/admin`, login, simpan data, dan unggah foto
+   berjalan. Cek `https://octatirtainvestment.com/up` bila perlu.
+7. **Rollback cepat bila bermasalah**: di Cloudflare kembalikan A record `@` ke empat IP GitHub
+   Pages di atas (dan CNAME `www` seperti semula). Tunggu beberapa menit; website statis GitHub
+   Pages akan tampil lagi selama file di GitHub Pages tidak dihapus. Jangan hapus data cPanel.
+8. **Setelah stabil**: biarkan GitHub Pages utuh 1–2 minggu sebagai cadangan, lalu hentikan
+   perpanjangan Railway (tidak perlu bayar lagi). Simpan backup `octa_cms.sql` dan folder uploads.
+
+## 14. Catatan: build aset admin untuk Docker/Railway
 
 Panel admin memakai `viteTheme()` (`resources/css/filament/admin/theme.css`), jadi
 `public/build/manifest.json` wajib ada. Folder `public/build` tidak di-commit ke Git
@@ -445,3 +502,7 @@ Panel admin memakai `viteTheme()` (`resources/css/filament/admin/theme.css`), ja
 Tanpa tahap ini halaman `/admin` (termasuk `/admin/login`) akan gagal dengan error 500
 "Vite manifest not found". Untuk deploy ke cPanel biasa (tanpa Docker), jalankan
 `npm run build` di komputer lalu ikut unggah folder `public/build/`.
+
+**Catatan paket 21 Des 2026:** `octa-cms-siap-deploy.zip` yang disiapkan sudah berisi folder
+`public/build/`, sehingga siap langsung diunggah ke cPanel. Jalankan `npm run build` hanya bila
+Anda mengubah CSS/JS tema admin di komputer sebelum membuat paket baru.
