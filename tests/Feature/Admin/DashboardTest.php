@@ -65,7 +65,22 @@ class DashboardTest extends TestCase
             ->assertSee('/admin/halaman/'.$halaman->id.'/edit', false)
             // Riwayat perubahan tidak lagi tampil di dasbor; ada di menu Log Aktivitas.
             ->assertDontSee('Perubahan terbaru')
-            ->assertDontSee('Lihat semua');
+            ->assertDontSee('Lihat semua')
+            ->assertDontSee('id="octa-welcome"', false);
+    }
+
+    public function test_dasbor_menampilkan_animasi_sambutan_setelah_login(): void
+    {
+        $admin = User::factory()->superAdmin()->create(['name' => 'Admin Sambutan']);
+
+        $this->actingAs($admin)
+            ->withSession(['octa_welcome' => true])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('id="octa-welcome"', false)
+            ->assertSee('Login Berhasil')
+            ->assertSee('Selamat Datang, Admin Sambutan!')
+            ->assertSee('octa-dash--welcome', false);
     }
 
     public function test_dashboard_editor_tampil_tanpa_menu_super_admin(): void

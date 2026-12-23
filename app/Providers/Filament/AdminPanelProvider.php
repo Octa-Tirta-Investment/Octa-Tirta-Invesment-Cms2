@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Pages\Login;
 use App\Filament\Pages\Dashboard;
 use App\Models\Setting;
 use Filament\Enums\ThemeMode;
@@ -40,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
                 view('filament.partials.brand', ['companyName' => self::companyName()])->render()
             ))
             ->brandLogoHeight('2.6rem')
+            ->favicon(fn (): string => asset('images/logo-octa.png'))
             ->darkMode(false)
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Poppins', provider: LocalFontProvider::class)
@@ -47,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('248px')
             ->topbar(false)
             ->breadcrumbs(false)
-            ->login()
+            ->login(Login::class)
             ->passwordReset()
             ->profile()
             ->colors([

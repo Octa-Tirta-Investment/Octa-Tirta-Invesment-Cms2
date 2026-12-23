@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Filament\Auth\Pages\Login;
 use App\Models\Setting;
 use App\Models\User;
-use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -32,6 +32,7 @@ class AdminAccessTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login_at, 'last_login_at harus terisi setelah login.');
+        $this->assertTrue(session()->has('octa_welcome'), 'Login berhasil harus menandai sesi untuk animasi sambutan dasbor.');
     }
 
     public function test_akun_nonaktif_ditolak_saat_login(): void
@@ -76,7 +77,17 @@ class AdminAccessTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('PT. OCTA TIRTA INVESTMENT')
-            ->assertSee('images/logo-octa.png', false);
+            ->assertSee('images/logo-octa.png', false)
+            ->assertSee('octa-auth-brand', false)
+            ->assertSee('octa-auth-card', false)
+            ->assertSee('Selamat Datang Kembali')
+            ->assertSee('Water Engineering')
+            ->assertDontSee('Daftar sekarang')
+            ->assertDontSee('Sistem Aktif')
+            ->assertDontSee('Koneksi aman')
+            ->assertDontSee('Koneksi terenkripsi')
+            ->assertDontSee('Sistem CMS internal')
+            ->assertDontSee('Panel Admin CMS');
 
         $user = User::factory()->superAdmin()->create();
 
@@ -98,6 +109,11 @@ class AdminAccessTest extends TestCase
         $user = User::factory()->inactive()->create();
 
         $this->actingAs($user)->get('/admin')->assertForbidden();
+    }
+
+    public function test_halaman_register_tidak_tersedia(): void
+    {
+        $this->get('/admin/register')->assertNotFound();
     }
 
     public function test_logout_mengakhiri_sesi(): void

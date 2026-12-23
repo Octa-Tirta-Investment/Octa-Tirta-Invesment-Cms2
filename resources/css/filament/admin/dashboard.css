@@ -1,0 +1,549 @@
+/* =========================================================
+   Animasi sambutan setelah login + animasi masuk dasbor
+   ========================================================= */
+
+.octa-welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(circle at 82% 8%, rgba(124, 163, 119, 0.38), transparent 36%),
+        radial-gradient(circle at 12% 92%, rgba(84, 165, 137, 0.28), transparent 42%),
+        linear-gradient(155deg, #071e13 0%, #0e3220 32%, #1a452e 66%, #275a3d 100%);
+    animation:
+        octa-welcome-in 0.5s cubic-bezier(0.19, 1, 0.22, 1) both,
+        octa-welcome-out 0.85s cubic-bezier(0.65, 0, 0.35, 1) 2.1s forwards;
+}
+
+.octa-welcome *,
+.octa-welcome *::before,
+.octa-welcome *::after {
+    box-sizing: border-box;
+}
+
+.octa-welcome-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.octa-welcome-orb {
+    position: absolute;
+    border-radius: 9999px;
+}
+
+.octa-welcome-orb--one {
+    top: -180px;
+    right: -140px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle at 40% 40%, rgba(150, 205, 146, 0.45), rgba(124, 163, 119, 0.06) 62%, transparent 72%);
+    animation: octa-welcome-drift 9s ease-in-out infinite alternate;
+}
+
+.octa-welcome-orb--two {
+    bottom: -200px;
+    left: -160px;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle at 50% 50%, rgba(84, 165, 137, 0.32), transparent 66%);
+    animation: octa-welcome-drift 11s ease-in-out -3s infinite alternate-reverse;
+}
+
+.octa-welcome-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.9), transparent 72%);
+    mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.9), transparent 72%);
+}
+
+.octa-welcome-wave {
+    position: absolute;
+    left: -15%;
+    bottom: -30%;
+    width: 130%;
+    height: 55%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 35%, rgba(124, 163, 119, 0.24), transparent 65%);
+    animation: octa-welcome-wave 7s ease-in-out infinite alternate;
+}
+
+.octa-welcome-wave::before,
+.octa-welcome-wave::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    animation: octa-welcome-ripple 4.5s ease-out infinite;
+}
+
+.octa-welcome-wave::after {
+    animation-delay: 2.2s;
+}
+
+.octa-welcome-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 580px;
+    text-align: center;
+}
+
+.octa-welcome-logo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 128px;
+    height: 128px;
+    margin-bottom: 26px;
+    animation: octa-welcome-logo-in 0.8s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+.octa-welcome-logo-tile {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 30px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 22px 46px rgba(3, 15, 9, 0.38);
+    backdrop-filter: blur(8px);
+    animation: octa-welcome-float 4.5s ease-in-out 1.1s infinite alternate;
+}
+
+.octa-welcome-logo-tile img {
+    display: block;
+    width: 62px;
+    height: auto;
+    filter: brightness(0) invert(1) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+}
+
+.octa-welcome-logo-tile::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: 32px;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0 18%,
+        rgba(210, 244, 206, 0.9) 30%,
+        transparent 44% 68%,
+        rgba(210, 244, 206, 0.5) 82%,
+        transparent 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: octa-welcome-spin 4s linear infinite;
+    pointer-events: none;
+}
+
+.octa-welcome-pulse {
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgba(198, 238, 194, 0.55);
+    border-radius: 40px;
+    opacity: 0;
+    animation: octa-welcome-pulse 2.5s ease-out 0.35s infinite;
+    pointer-events: none;
+}
+
+.octa-welcome-pulse--delay {
+    animation-delay: 1.6s;
+}
+
+.octa-spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 4;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 9999px;
+    background: #d3f4cf;
+    box-shadow: 0 0 14px rgba(198, 238, 194, 0.9);
+    opacity: 0;
+    animation: octa-spark 1.35s ease-out var(--delay) both;
+    pointer-events: none;
+}
+
+.octa-welcome-check {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 3px solid #0e3220;
+    border-radius: 9999px;
+    background: linear-gradient(145deg, #8fd08a, #2b7a4b);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    animation: octa-check-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both;
+}
+
+.octa-welcome-check svg {
+    width: 22px;
+    height: 22px;
+}
+
+.octa-welcome-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #d9efd6;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+    animation: octa-welcome-rise 0.65s ease 0.42s both;
+}
+
+.octa-welcome-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #9fe09a;
+    box-shadow: 0 0 0 4px rgba(159, 224, 154, 0.16);
+    animation: octa-welcome-dot 2.2s ease-in-out infinite;
+}
+
+.octa-welcome-title {
+    margin: 16px 0 0;
+    color: #fff;
+    font-size: clamp(25px, 3.4vw, 38px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    animation: octa-welcome-rise 0.7s ease 0.5s both;
+}
+
+.octa-welcome-sub {
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 13px;
+    line-height: 1.65;
+    animation: octa-welcome-rise 0.7s ease 0.58s both;
+}
+
+.octa-welcome-progress {
+    width: min(240px, 62vw);
+    height: 5px;
+    margin-top: 26px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    animation: octa-welcome-rise 0.6s ease 0.64s both;
+}
+
+.octa-welcome-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #9fd39a, #ffffff, #9fd39a);
+    background-size: 200% 100%;
+    animation:
+        octa-welcome-progress 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.58s forwards,
+        octa-welcome-shine 1.2s linear infinite;
+}
+
+.octa-welcome-note {
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    animation: octa-welcome-rise 0.6s ease 0.72s both;
+}
+
+/* ---------- Animasi masuk isi dasbor ---------- */
+.octa-dash > * {
+    --octa-di: 0;
+    animation: octa-dash-rise 0.6s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation-delay: calc(0.05s + var(--octa-di) * 0.09s);
+}
+
+.octa-dash > :nth-child(2) {
+    --octa-di: 1;
+}
+
+.octa-dash > :nth-child(3) {
+    --octa-di: 2;
+}
+
+.octa-dash > :nth-child(4) {
+    --octa-di: 3;
+}
+
+.octa-dash > :nth-child(5) {
+    --octa-di: 4;
+}
+
+.octa-dash > :nth-child(n + 6) {
+    --octa-di: 5;
+}
+
+.octa-dash--welcome > * {
+    animation-duration: 0.7s;
+    animation-delay: calc(2.32s + var(--octa-di) * 0.11s);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes octa-welcome-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes octa-welcome-out {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(1.035);
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: scale(1.07) translateY(-14px);
+    }
+}
+
+@keyframes octa-welcome-drift {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(26px, -20px, 0) scale(1.08);
+    }
+}
+
+@keyframes octa-welcome-wave {
+    from {
+        transform: translateX(-2%) translateY(0);
+    }
+    to {
+        transform: translateX(2%) translateY(-12px);
+    }
+}
+
+@keyframes octa-welcome-ripple {
+    0% {
+        opacity: 0.5;
+        transform: scale(0.92);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.12);
+    }
+}
+
+@keyframes octa-welcome-logo-in {
+    from {
+        opacity: 0;
+        transform: scale(0.55) translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes octa-welcome-float {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes octa-welcome-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes octa-welcome-pulse {
+    0% {
+        opacity: 0.65;
+        transform: scale(0.86);
+    }
+    75%,
+    100% {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+
+@keyframes octa-spark {
+    0% {
+        opacity: 0;
+        transform: rotate(var(--a)) translateY(-28px) scale(0.4);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(var(--a)) translateY(calc(-34px - var(--d))) scale(1);
+    }
+}
+
+@keyframes octa-check-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.3) rotate(-25deg);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes octa-welcome-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes octa-welcome-dot {
+    0%,
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 0 4px rgba(159, 224, 154, 0.16);
+    }
+    50% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 7px rgba(159, 224, 154, 0.06);
+    }
+}
+
+@keyframes octa-welcome-progress {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes octa-welcome-shine {
+    from {
+        background-position: 0% 50%;
+    }
+    to {
+        background-position: 200% 50%;
+    }
+}
+
+@keyframes octa-dash-rise {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- Penyesuaian HP ---------- */
+@media (max-width: 640px) {
+    .octa-welcome {
+        padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .octa-welcome-logo {
+        width: 108px;
+        height: 108px;
+        margin-bottom: 22px;
+    }
+
+    .octa-welcome-logo-tile {
+        width: 86px;
+        height: 86px;
+        border-radius: 26px;
+    }
+
+    .octa-welcome-logo-tile::before {
+        border-radius: 28px;
+    }
+
+    .octa-welcome-logo-tile img {
+        width: 52px;
+    }
+
+    .octa-welcome-check {
+        width: 36px;
+        height: 36px;
+        border-width: 2.5px;
+    }
+
+    .octa-welcome-check svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .octa-welcome-title {
+        font-size: 25px;
+    }
+
+    .octa-welcome-sub {
+        font-size: 12.5px;
+    }
+
+    .octa-welcome-progress {
+        margin-top: 22px;
+    }
+
+    .octa-dash--welcome > * {
+        animation-delay: calc(2.28s + var(--octa-di) * 0.1s);
+    }
+}

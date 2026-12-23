@@ -972,6 +972,68 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      “Board of Director” vs “Board Of Director”, “STP, WWTP” vs “STP,WWTP”, dan © 2026 otomatis vs
      © 2025 statis di `.com`.
 
+23. **Halaman login & daftar dibuat lebih hidup dan beranimasi (23 Des 2026)**:
+   - Panel kiri kini menjadi panggung brand: logo Octa dalam bingkai kaca dengan dua cincin
+     denyut, nama perusahaan + label “Panel Manajemen Konten”, pil “Sistem Aktif”, judul dua baris
+     dengan efek kilau gradasi, subjudul “Water Engineering & Environmental Solution”, deskripsi,
+     kisi 6 modul (Konten Website, Artikel & Blog, Media & Unggahan, Mitra & Tim Ahli, Akses
+     Terkontrol, Log Aktivitas), ticker modul berjalan, dan footer “Koneksi terenkripsi”.
+   - Latar panel kiri beranimasi: aurora bergerak, sorot cahaya menyapu, gelembung air naik,
+     tiga lapis gelombang berjalan, dan watermark logo besar yang bergerak halus mengikuti kursor.
+   - Panel kanan: kartu login dengan garis aksen gradasi berjalan, efek kaca, latar titik + cincin
+     dekoratif, kolom email/kata sandi berikon (amplop & gembok) dan placeholder berbahasa Indonesia,
+     tombol “Masuk” dengan kilau saat disentuh kursor. Semua animasi berhenti bila pengguna memilih
+     “kurangi gerakan” (prefers-reduced-motion).
+   - Berkas: `app/Filament/Auth/Pages/Login.php`, `resources/views/filament/auth/layout.blade.php`,
+     `resources/views/filament/partials/auth-brand-panel.blade.php`,
+     `resources/css/filament/admin/auth.css` (diimpor dari `theme.css`), `public/build` diperbarui.
+   - Verifikasi: `npm run build` sukses; screenshot Edge headless 1440x900, 1024x768, 768x1024,
+     390x844 (login dan daftar) tanpa overflow horizontal dan tanpa elemen terpotong; tes
+     `AdminAccessTest` 11 lulus (56 assertion) di SQLite dan MariaDB, seluruh tes SQLite
+     304 lulus (2.723 assertion); Pint bersih.
+   - **Penyederhanaan (23 Des 2026)**: pendaftaran mandiri dihapus seluruhnya (`Register.php`,
+     `register.blade.php`, `PendingRegistrationResponse.php`, `->registration(...)` di panel) dan
+     tautan “Daftar sekarang” hilang; `/admin/register` mengembalikan 404. Teks “Sistem Aktif”, “Panel Admin CMS”, “Sistem CMS internal · akses terbatas”, dan
+     “Koneksi terenkripsi” di
+     panel kiri dan “Koneksi aman” di kartu login dihapus. Tes `AdminAccessTest` kini 9 lulus
+     (40 assertion); `npm run build` sukses dan screenshot 1440x900 serta 390x844 bersih.
+   - **Poles akhir (23 Des 2026)**: cincin cahaya berputar di sekeliling logo, sorotan kursor pada
+     kartu login, kartu sedikit terangkat saat disentuh kursor, font kolom 16px di HP (mencegah
+     zoom otomatis Safari iOS), jarak aman layar berlekuk, kontras placeholder & tagline dinaikkan,
+     serta favicon panel memakai logo Octa. `npm run build` sukses; tes `AdminAccessTest` 9 lulus.
+   - **Polesan UX login (23 Des 2026)**: kartu bergetar halus saat login gagal, peringatan
+     “Caps Lock sedang aktif” muncul di bawah kolom kata sandi, kartu meredup dengan indikator
+     tombol saat memeriksa kredensial (transisi halus sebelum masuk dasbor), dan fokus keyboard
+     pada tautan/tombol/kotak centang diperjelas. Semua animasi tetap berhenti bila pengguna
+     memilih kurangi gerakan. Diuji lewat emulasi browser: status memeriksa aktif lalu kembali
+     normal + bergetar saat gagal, peringatan Caps Lock tampil.
+
+24. **Animasi sambutan setelah login berhasil di dasbor (23 Des 2026)**:
+   - `Login::authenticate()` mengisi flash sesi `octa_welcome` saat login berhasil. Dasbor membaca
+     flash itu dan menampilkan overlay layar penuh: logo Octa dalam bingkai kaca dengan cincin
+     cahaya berputar, percikan cahaya, centang hijau, pil “Login Berhasil”, sapaan nama pengguna,
+     progress bar berjalan, dan latar aurora/gelombang. Overlay memudar sendiri setelah ±3 detik.
+   - Setelah overlay hilang, isi dasbor masuk bergantian (judul, tombol aksi, kartu ringkasan,
+     kartu daftar) dan angka ringkasan berhitung naik dari 0 ke nilai aslinya. Berlaku di desktop
+     dan HP; animasi nonaktif bila pengguna memilih kurangi gerakan.
+   - Berkas: `app/Filament/Auth/Pages/Login.php`, `resources/views/filament/pages/dashboard.blade.php`,
+     `resources/css/filament/admin/dashboard.css` (diimpor dari `theme.css`), `public/build` diperbarui.
+   - Verifikasi: alur login nyata lewat browser headless pada 1440x900 dan 390x844 — overlay tampil,
+     teks lengkap dan tidak terpotong, hilang setelah ±3 detik, dasbor tampil normal, angka berhitung
+     naik; `AdminAccessTest` + `DashboardTest` 13 lulus (89 assertion); Pint bersih.
+
+25. **Penyempurnaan UI/UX dasbor (23 Des 2026)**:
+   - Kartu ringkasan (Mitra, Data orang, Tulisan terbit, Draf) kini punya ikon dan aksen warna
+     lembut masing-masing, garis aksen bawah saat disentuh kursor, dan ikon sedikit membesar.
+   - Kartu “Menunggu terbit” mendapat badge jumlah item dan keadaan kosong berikon centang.
+   - Baris tanggal di kepala dasbor menampilkan “Login terakhir” (dari `users.last_login_at`);
+     di layar sempit turun ke baris sendiri tanpa tanda pemisah menggantung.
+   - Interaksi halus: tombol aksi sedikit terangkat saat disentuh kursor, kartu menampilkan bayangan
+     lembut saat hover, dan panah pada daftar “Ubah isi website” bergeser ke kanan.
+   - Ukuran ikon & angka kartu ringkasan disesuaikan di HP agar tetap muat dua kolom.
+   - Verifikasi: screenshot login nyata 1440x900 dan 390x844 bersih tanpa overflow; tes
+     `DashboardTest` + `AdminAccessTest` 13 lulus (89 assertion); `npm run build` sukses; Pint bersih.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,

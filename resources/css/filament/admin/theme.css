@@ -1,3 +1,6 @@
+@import './dashboard.css';
+@import './auth.css';
+
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
 @source '../../../../app/Filament/**/*';
@@ -628,10 +631,32 @@ body.fi-body {
 }
 
 .octa-dash-date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
     margin: 8px 0 0;
     color: var(--octa-muted);
     font-size: 14px;
     line-height: 1.55;
+}
+
+.octa-dash-date-sep {
+    opacity: 0.55;
+}
+
+.octa-dash-last-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--octa-muted);
+    font-size: 12.5px;
+}
+
+.octa-dash-last-login svg {
+    width: 14px;
+    height: 14px;
+    color: var(--octa-sage);
 }
 
 .octa-dash-btn {
@@ -646,7 +671,11 @@ body.fi-body {
     line-height: 1.4;
     white-space: nowrap;
     text-decoration: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.octa-dash-btn:hover {
+    transform: translateY(-1px);
 }
 
 .octa-dash-btn svg {
@@ -688,6 +717,14 @@ body.fi-body {
     border: 1px solid var(--octa-line);
     border-radius: 14px;
     overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (hover: hover) {
+    .octa-dash-card:not(.octa-dash-strip):hover {
+        border-color: #cfdccc;
+        box-shadow: 0 10px 26px rgba(30, 75, 51, 0.07);
+    }
 }
 
 .octa-dash-strip {
@@ -696,11 +733,27 @@ body.fi-body {
 }
 
 .octa-dash-strip a {
-    display: block;
-    padding: 18px 22px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
     border-left: 1px solid var(--octa-line);
     text-decoration: none;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.2s ease;
+}
+
+.octa-dash-strip a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--octa-sage), var(--octa-forest));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 .octa-dash-strip a:first-child {
@@ -708,7 +761,63 @@ body.fi-body {
 }
 
 .octa-dash-strip a:hover {
-    background: #FAFBF9;
+    background: #fafbf9;
+}
+
+.octa-dash-strip a:hover::after {
+    transform: scaleX(1);
+}
+
+.octa-dash-stat {
+    --stat-bg: var(--octa-soft);
+    --stat-ink: var(--octa-forest);
+}
+
+.octa-dash-stat--mitra {
+    --stat-bg: #e8efe6;
+    --stat-ink: #1e4b33;
+}
+
+.octa-dash-stat--orang {
+    --stat-bg: #e6f0f4;
+    --stat-ink: #2c6a88;
+}
+
+.octa-dash-stat--terbit {
+    --stat-bg: #eaf2e4;
+    --stat-ink: #3b6b3f;
+}
+
+.octa-dash-stat--draf {
+    --stat-bg: #fbf1e2;
+    --stat-ink: #a65a12;
+}
+
+.octa-dash-strip .octa-dash-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--stat-bg);
+    color: var(--stat-ink);
+    transition: transform 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.octa-dash-strip .octa-dash-stat-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.octa-dash-strip a:hover .octa-dash-stat-icon {
+    transform: scale(1.08) rotate(-3deg);
+}
+
+.octa-dash-stat-text {
+    display: block;
+    min-width: 0;
 }
 
 .octa-dash-strip strong {
@@ -716,12 +825,15 @@ body.fi-body {
     color: var(--octa-forest);
     font-size: 28px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.1;
 }
 
-.octa-dash-strip span {
+.octa-dash-strip .octa-dash-stat-text > span {
+    display: block;
+    margin-top: 2px;
     color: var(--octa-muted);
     font-size: 13px;
+    line-height: 1.35;
 }
 
 
@@ -735,10 +847,33 @@ body.fi-body {
 }
 
 .octa-dash-card-head h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     margin: 0;
     color: var(--octa-forest);
     font-size: 15px;
     font-weight: 600;
+}
+
+.octa-dash-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--octa-soft);
+    color: var(--octa-forest);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.octa-dash-badge.is-zero {
+    background: #f1f4f0;
+    color: var(--octa-muted);
 }
 
 .octa-dash-link {
@@ -754,6 +889,35 @@ body.fi-body {
     padding: 16px 22px;
     color: var(--octa-muted);
     font-size: 13px;
+}
+
+.octa-dash-empty-state {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+}
+
+.octa-dash-empty-state .octa-dash-empty {
+    padding: 0;
+    line-height: 1.55;
+}
+
+.octa-dash-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--octa-soft);
+    color: var(--octa-forest);
+}
+
+.octa-dash-empty-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
 .octa-dash-feed,
@@ -890,6 +1054,14 @@ body.fi-body {
     flex: none;
 }
 
+.octa-dash-go a > svg:last-child {
+    transition: transform 0.22s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.octa-dash-go a:hover > svg:last-child {
+    transform: translateX(4px);
+}
+
 .octa-dash-go p {
     flex: 1;
     min-width: 0;
@@ -975,6 +1147,39 @@ body.fi-body {
     }
 
     .octa-dash-strip a {
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .octa-dash-strip .octa-dash-stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+    }
+
+    .octa-dash-strip .octa-dash-stat-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .octa-dash-strip strong {
+        font-size: 24px;
+    }
+
+    .octa-dash-empty-state {
         padding: 16px;
+    }
+}
+
+
+@media (max-width: 700px) {
+    .octa-dash-date {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+
+    .octa-dash-date-sep {
+        display: none;
     }
 }

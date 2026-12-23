@@ -2,8 +2,10 @@
 @php
     $octaCompanyName = \App\Providers\Filament\AdminPanelProvider::companyName();
     $octaIsAuthPage = request()->routeIs('filament.admin.auth.*');
+    $octaIsCustomAuth = request()->routeIs('filament.admin.auth.login');
 @endphp
 
+@unless ($octaIsCustomAuth)
 <header class="octa-mnav">
     @unless ($octaIsAuthPage)
         <button
@@ -25,3 +27,4 @@
         @include('filament.partials.brand', ['companyName' => $octaCompanyName])
     </a>
 </header>
+@endunless

@@ -79,6 +79,7 @@ class Dashboard extends BaseDashboard
             'sapaan' => $sapaan,
             'namaPengguna' => $user?->name ?? 'Admin',
             'tanggal' => now()->locale('id')->translatedFormat('l, j F Y'),
+            'loginTerakhir' => $user?->last_login_at?->copy()->locale('id')->translatedFormat('j M Y, H.i'),
             'tautanWebsite' => url('/'),
             'tautan' => [
                 'mitra' => PartnerResource::getUrl('index'),
