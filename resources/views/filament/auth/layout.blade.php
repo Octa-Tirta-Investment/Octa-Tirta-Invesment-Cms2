@@ -21,13 +21,6 @@
             <div class="octa-auth-card">
                 <span class="octa-auth-card-glow" aria-hidden="true"></span>
 
-                <div class="octa-auth-card-top">
-                    <span class="octa-auth-eyebrow">
-                        <span class="octa-auth-eyebrow-dot" aria-hidden="true"></span>
-                        Panel Admin
-                    </span>
-                </div>
-
                 <header class="octa-auth-head">
                     <h1 class="octa-auth-title">{{ $heading }}</h1>
                     @if (filled($subheading))
