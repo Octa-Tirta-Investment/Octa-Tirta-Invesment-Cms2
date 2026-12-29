@@ -28,57 +28,54 @@ Aktivitas** hanya bisa dibuka **Super Admin**; Editor hanya mengelola konten.
 
 ## 2. Menu **Teks Website** (`/admin/teks-website`)
 
-Label-label antarmuka (bukan isi halaman) yang dulu tertulis di berkas tampilan. Total 45 label dalam 7 kelompok
+Label-label antarmuka (bukan isi halaman) yang dulu tertulis di berkas tampilan. Total **42 label** dalam 7 kelompok
 (Umum & navigasi, Footer, Beranda, Blog & Artikel, Halaman Layanan, Halaman Portofolio, Halaman galat). Satu baris = satu kolom
-kiri (ID) dan satu kolom kanan (EN).
+kiri (ID) dan satu kolom kanan (EN); kolom EN kosong = memakai teks Indonesia.
 
-| Grup | Teks di website | Nama kolom di admin |
+| Grup | Kunci pengaturan | Nama kolom di admin |
 |---|---|---|
-| Umum & navigasi | Tulisan "Bahasa:" di menu HP | Teks "Bahasa:" di menu HP |
-| Umum & navigasi | Awalan nomor telepon (footer & kartu WhatsApp, mis. "Tel:") | Awalan nomor telepon (footer & kartu WhatsApp) |
-| Umum & navigasi | Awalan teks alternatif gambar sertifikat (mis. "Sertifikat") | Awalan teks alternatif (alt) gambar sertifikat |
-| Footer | Judul kolom "Tautan Cepat" | Judul kolom "Tautan Cepat" di footer |
-| Footer | Judul kolom "Layanan" | Judul kolom "Layanan" di footer |
-| Footer | Judul kolom "Hubungi Kami" | Judul kolom "Hubungi Kami" di footer |
-| Beranda | Tombol "Gambar 1" pada jendela pratinjau sertifikat | Tombol "Gambar 1" di jendela pratinjau sertifikat |
-| Beranda | Tombol "Gambar 2" pada jendela pratinjau sertifikat | Tombol "Gambar 2" di jendela pratinjau sertifikat |
-| Blog & Artikel | Tab "Semua" | Tab "Semua" di halaman Blog |
-| Blog & Artikel | Tab & label tipe "Artikel" | Tab & label tipe "Artikel" |
-| Blog & Artikel | Tab & label tipe "Blog" | Tab & label tipe "Blog" |
-| Blog & Artikel | Tombol "Cari" | Tombol "Cari" di halaman Blog |
-| Blog & Artikel | Teks contoh di kotak pencarian | Teks contoh di kotak pencarian Blog |
-| Blog & Artikel | Keterangan kotak pencarian (pembaca layar) | Keterangan kotak pencarian Blog (untuk pembaca layar) |
-| Blog & Artikel | Keterangan kelompok tab (pembaca layar) | Keterangan kelompok tab Blog (untuk pembaca layar) |
-| Blog & Artikel | Keterangan kelompok filter kategori (pembaca layar) | Keterangan kelompok filter kategori (untuk pembaca layar) |
-| Blog & Artikel | Tombol "Semua Kategori" | Tombol "Semua Kategori" di halaman Blog |
-| Blog & Artikel | Tautan "Baca selengkapnya" di kartu tulisan | Tautan "Baca selengkapnya" di kartu tulisan |
-| Blog & Artikel | Judul saat belum ada tulisan terbit | Judul saat belum ada tulisan terbit |
-| Blog & Artikel | Penjelasan saat belum ada tulisan terbit | Penjelasan saat belum ada tulisan terbit |
-| Blog & Artikel | Judul saat pencarian/filter tidak menemukan tulisan | Judul saat pencarian/filter tidak menemukan tulisan |
-| Blog & Artikel | Penjelasan saat pencarian/filter tidak menemukan tulisan | Penjelasan saat pencarian/filter tidak menemukan tulisan |
-| Blog & Artikel | Tombol "Hapus filter" | Tombol "Hapus filter" di halaman Blog |
-| Blog & Artikel | Keterangan navigasi halaman (pembaca layar) | Keterangan navigasi halaman (untuk pembaca layar) |
-| Blog & Artikel | Tombol "Sebelumnya" | Tombol "Sebelumnya" di paginasi Blog |
-| Blog & Artikel | Tombol "Berikutnya" | Tombol "Berikutnya" di paginasi Blog |
-| Blog & Artikel | Keterangan nomor halaman (pembaca layar) | Keterangan nomor halaman (untuk pembaca layar) |
-| Blog & Artikel | Teks "Halaman X dari Y" | Teks "Halaman X dari Y" di bawah daftar tulisan |
-| Blog & Artikel | Judul bagian "Artikel terkait" | Judul bagian "Artikel terkait" di detail tulisan |
-| Blog & Artikel | Kata "Pratinjau" di banner pratinjau admin | Kata "Pratinjau" di banner pratinjau admin |
-| Blog & Artikel | Kalimat banner pratinjau admin | Kalimat banner pratinjau admin |
-| Blog & Artikel | Kata "Status" di banner pratinjau | Kata "Status" di banner pratinjau |
-| Blog & Artikel | Tautan "ubah di admin" di banner pratinjau | Tautan "ubah di admin" di banner pratinjau |
-| Blog & Artikel | Tautan "Kembali ke daftar tulisan" | Tautan "Kembali ke daftar tulisan" di detail tulisan |
-| Blog & Artikel | Status "Draf" (banner pratinjau) | Status "Draf" di banner pratinjau |
-| Blog & Artikel | Status "Terjadwal" (banner pratinjau) | Status "Terjadwal" di banner pratinjau |
-| Blog & Artikel | Status "Terbit" (banner pratinjau) | Status "Terbit" di banner pratinjau |
-| Halaman Layanan | Pesan saat belum ada layanan tampil | Pesan saat belum ada layanan tampil di halaman Layanan |
-| Halaman Portofolio | Pesan saat belum ada proyek terbit | Pesan saat belum ada proyek tampil di halaman Portofolio |
-| Halaman Portofolio | Tautan "Kembali ke Portofolio" di detail proyek | Tautan "Kembali ke Portofolio" di halaman detail proyek |
-| Halaman galat | Judul halaman 403 (akses ditolak) | Judul halaman 403 (akses ditolak) |
-| Halaman galat | Penjelasan halaman 403 | Penjelasan halaman 403 |
-| Halaman galat | Judul halaman 404 (tidak ditemukan) | Judul halaman 404 (tidak ditemukan) |
-| Halaman galat | Penjelasan halaman 404 | Penjelasan halaman 404 |
-| Halaman galat | Tombol "Kembali ke Beranda" di halaman galat | Tombol "Kembali ke Beranda" di halaman galat |
+| Umum & navigasi | `umum.bahasa` | Teks "Bahasa:" di menu HP |
+| Umum & navigasi | `umum.bahasa_kode_id` | Tombol bahasa Indonesia di menu atas (singkat, mis. "ID") |
+| Umum & navigasi | `umum.bahasa_kode_en` | Tombol bahasa Inggris di menu atas (singkat, mis. "EN") |
+| Umum & navigasi | `umum.bahasa_nama_id` | Tombol bahasa Indonesia di menu HP (mis. "Indonesia") |
+| Umum & navigasi | `umum.bahasa_nama_en` | Tombol bahasa Inggris di menu HP (mis. "English") |
+| Umum & navigasi | `umum.telp` | Awalan nomor telepon (footer & kartu WhatsApp) |
+| Umum & navigasi | `umum.sertifikat` | Awalan teks alternatif (alt) gambar sertifikat |
+| Footer | `footer.tautan_cepat` | Judul kolom "Tautan Cepat" di footer |
+| Footer | `footer.layanan` | Judul kolom "Layanan" di footer |
+| Footer | `footer.kontak` | Judul kolom "Hubungi Kami" di footer |
+| Beranda | `beranda.gambar_1` | Tombol "Gambar 1" di jendela pratinjau sertifikat |
+| Beranda | `beranda.gambar_2` | Tombol "Gambar 2" di jendela pratinjau sertifikat |
+| Blog & Artikel | `blog.artikel` | Label tipe "Artikel" (kartu artikel terkait & halaman detail) |
+| Blog & Artikel | `blog.blog` | Label tipe "Blog" (kartu artikel terkait & halaman detail) |
+| Blog & Artikel | `blog.baca_selengkapnya` | Tautan "Baca selengkapnya" di kartu artikel terkait |
+| Blog & Artikel | `blog.kosong_judul` | Judul saat belum ada tulisan terbit |
+| Blog & Artikel | `blog.kosong_teks` | Penjelasan saat belum ada tulisan terbit |
+| Blog & Artikel | `blog.tidak_ditemukan_judul` | Judul saat pencarian/filter tidak menemukan tulisan |
+| Blog & Artikel | `blog.tidak_ditemukan_teks` | Penjelasan saat pencarian/filter tidak menemukan tulisan |
+| Blog & Artikel | `blog.hapus_filter` | Tombol "Hapus filter" di halaman Blog |
+| Blog & Artikel | `blog.navigasi_halaman` | Keterangan navigasi halaman (untuk pembaca layar) |
+| Blog & Artikel | `blog.sebelumnya` | Tombol "Sebelumnya" di paginasi Blog |
+| Blog & Artikel | `blog.berikutnya` | Tombol "Berikutnya" di paginasi Blog |
+| Blog & Artikel | `blog.halaman_nomor` | Keterangan nomor halaman (untuk pembaca layar) |
+| Blog & Artikel | `blog.halaman_ini_dari` | Teks "Halaman X dari Y" di bawah daftar tulisan |
+| Blog & Artikel | `blog.artikel_terkait` | Judul bagian "Artikel terkait" di detail tulisan |
+| Blog & Artikel | `blog.pratinjau` | Kata "Pratinjau" di banner pratinjau admin |
+| Blog & Artikel | `blog.pratinjau_teks` | Kalimat banner pratinjau admin |
+| Blog & Artikel | `blog.status` | Kata "Status" di banner pratinjau |
+| Blog & Artikel | `blog.ubah_di_admin` | Tautan "ubah di admin" di banner pratinjau |
+| Blog & Artikel | `blog.kembali` | Tautan "Kembali ke daftar tulisan" di detail tulisan |
+| Blog & Artikel | `blog.draf` | Status "Draf" di banner pratinjau |
+| Blog & Artikel | `blog.terjadwal` | Status "Terjadwal" di banner pratinjau |
+| Blog & Artikel | `blog.terbit` | Status "Terbit" di banner pratinjau |
+| Halaman Layanan | `layanan.kosong` | Pesan saat belum ada layanan tampil di halaman Layanan |
+| Halaman Portofolio | `portofolio.kosong` | Pesan saat belum ada proyek terbit di halaman Portofolio |
+| Halaman Portofolio | `portofolio.kembali` | Tautan "Kembali ke Portofolio" di halaman detail proyek |
+| Halaman Galat (403 / 404) | `galat.403_judul` | Judul halaman 403 (akses ditolak) |
+| Halaman Galat (403 / 404) | `galat.403_teks` | Penjelasan halaman 403 |
+| Halaman Galat (403 / 404) | `galat.404_judul` | Judul halaman 404 (tidak ditemukan) |
+| Halaman Galat (403 / 404) | `galat.404_teks` | Penjelasan halaman 404 |
+| Halaman Galat (403 / 404) | `galat.kembali` | Tombol "Kembali ke Beranda" di halaman galat |
 
 ## 3. Menu **Halaman** (`/admin/halaman`)
 

@@ -5,9 +5,11 @@ namespace App\Filament\Pages;
 use App\Filament\Pages\Schemas\UmumKontakForm;
 use App\Models\Setting;
 use App\Support\Contacts;
+use App\Support\Urls;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
@@ -22,6 +24,8 @@ use UnitEnum;
  */
 class UmumKontak extends Page
 {
+    use HasUnsavedDataChangesAlert;
+
     /**
      * @var array<string, mixed> | null
      */
@@ -79,7 +83,7 @@ class UmumKontak extends Page
             ->id('form')
             ->livewireSubmitHandler('save')
             ->footer([
-                Actions::make([$this->getSaveFormAction()])
+                Actions::make([$this->getSaveFormAction(), $this->getSaveAndViewFormAction()])
                     ->alignment('end')
                     ->key('form-actions'),
             ]);
@@ -91,6 +95,25 @@ class UmumKontak extends Page
             ->label('Simpan')
             ->submit('save')
             ->keyBindings(['mod+s']);
+    }
+
+    protected function getSaveAndViewFormAction(): Action
+    {
+        return Action::make('saveAndView')
+            ->label('Simpan dan Lihat Website')
+            ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+            ->color('gray')
+            ->submit('saveAndView');
+    }
+
+    /**
+     * Simpan pengaturan lalu buka halaman publik yang terpengaruh.
+     */
+    public function saveAndView(): void
+    {
+        $this->save();
+
+        $this->redirect(Urls::withLocale('/'));
     }
 
     public function save(): void
@@ -126,6 +149,7 @@ class UmumKontak extends Page
         Setting::set('audio_enabled', (bool) ($data['audio_enabled'] ?? false), 'media');
 
         $this->form->fill($this->dataHalaman());
+        $this->rememberData();
 
         Notification::make()
             ->title('Pengaturan disimpan')

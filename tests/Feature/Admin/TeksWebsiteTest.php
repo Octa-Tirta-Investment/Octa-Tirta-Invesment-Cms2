@@ -108,6 +108,42 @@ class TeksWebsiteTest extends TestCase
         $this->get('/en/blog')->assertOk()->assertSee('BLOG & ARTICLES');
     }
 
+    public function test_simpan_dan_lihat_website_menyimpan_lalu_membuka_beranda(): void
+    {
+        Livewire::test(TeksWebsite::class)
+            ->assertSee('Simpan dan Lihat Website')
+            ->fillForm(['footer_tautan_cepat' => ['id' => 'Menu Cepat', 'en' => 'Quick Menu']])
+            ->call('saveAndView')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(url('/'));
+
+        $this->assertSame(
+            ['id' => 'Menu Cepat', 'en' => 'Quick Menu'],
+            Setting::query()->where('key', Teks::settingKey('footer.tautan_cepat'))->firstOrFail()->value,
+        );
+    }
+
+    public function test_label_tombol_bahasa_bisa_diubah(): void
+    {
+        Livewire::test(TeksWebsite::class)
+            ->fillForm([
+                'umum_bahasa_kode_id' => ['id' => 'IND', 'en' => 'IND'],
+                'umum_bahasa_nama_id' => ['id' => 'Bahasa Indonesia', 'en' => 'Bahasa Indonesia'],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('IND')
+            ->assertSee('Bahasa Indonesia');
+
+        $this->get('/en')
+            ->assertOk()
+            ->assertSee('IND')
+            ->assertSee('Bahasa Indonesia');
+    }
+
     public function test_semua_kunci_teks_punya_label_admin(): void
     {
         foreach (array_keys(Teks::DEFAULTS) as $key) {

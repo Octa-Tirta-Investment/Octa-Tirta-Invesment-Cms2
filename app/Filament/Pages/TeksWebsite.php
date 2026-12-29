@@ -4,10 +4,12 @@ namespace App\Filament\Pages;
 
 use App\Models\Setting;
 use App\Support\Teks;
+use App\Support\Urls;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
@@ -28,6 +30,8 @@ use UnitEnum;
  */
 class TeksWebsite extends Page
 {
+    use HasUnsavedDataChangesAlert;
+
     /**
      * @var array<string, mixed> | null
      */
@@ -123,7 +127,7 @@ class TeksWebsite extends Page
             ->id('form')
             ->livewireSubmitHandler('save')
             ->footer([
-                Actions::make([$this->getSaveFormAction()])
+                Actions::make([$this->getSaveFormAction(), $this->getSaveAndViewFormAction()])
                     ->alignment('end')
                     ->key('form-actions'),
             ]);
@@ -135,6 +139,25 @@ class TeksWebsite extends Page
             ->label('Simpan')
             ->submit('save')
             ->keyBindings(['mod+s']);
+    }
+
+    protected function getSaveAndViewFormAction(): Action
+    {
+        return Action::make('saveAndView')
+            ->label('Simpan dan Lihat Website')
+            ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+            ->color('gray')
+            ->submit('saveAndView');
+    }
+
+    /**
+     * Simpan teks lalu buka halaman utama website.
+     */
+    public function saveAndView(): void
+    {
+        $this->save();
+
+        $this->redirect(Urls::withLocale('/'));
     }
 
     public function save(): void
@@ -154,6 +177,7 @@ class TeksWebsite extends Page
         }
 
         $this->form->fill($this->dataHalaman());
+        $this->rememberData();
 
         Notification::make()
             ->title('Teks website disimpan')

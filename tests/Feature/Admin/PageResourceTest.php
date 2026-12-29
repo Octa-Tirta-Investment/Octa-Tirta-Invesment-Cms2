@@ -631,4 +631,22 @@ class PageResourceTest extends TestCase
             ->assertDontSee($hero->t('heading', 'id'));
     }
 
+    public function test_simpan_dan_lihat_website_dari_halaman_ubah(): void
+    {
+        $page = $this->halaman('about');
+
+        Livewire::test(EditPage::class, ['record' => $page->getKey()])
+            ->assertSee('Simpan dan Lihat Website')
+            ->fillForm(['title.id' => 'Tentang Octa Baru'])
+            ->call('saveAndViewWebsite')
+            ->assertHasNoFormErrors()
+            ->assertRedirect($page->url());
+
+        $this->assertSame('Tentang Octa Baru', $page->fresh()->t('title', 'id'));
+    }
+
+    public function test_peringatan_perubahan_belum_disimpan_aktif(): void
+    {
+        $this->assertTrue(Filament::hasUnsavedChangesAlerts());
+    }
 }

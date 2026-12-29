@@ -44,6 +44,8 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(fn (): string => asset('images/logo-octa.png'))
             ->darkMode(false)
             ->defaultThemeMode(ThemeMode::Light)
+            // Ingatkan admin bila meninggalkan halaman sebelum perubahan disimpan.
+            ->unsavedChangesAlerts()
             ->font('Poppins', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarWidth('248px')

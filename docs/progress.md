@@ -3,7 +3,7 @@
 Daftar tahap sesuai `docs/scope.md` §3 dan `docs/prompt-opencode.md`. Diperbarui setiap akhir tahap
 (`AGENTS.md` langkah 5). Status: `Belum` · `Sedang jalan` · `Selesai` · `Tertahan`.
 
-Terakhir diperbarui: 17 Desember 2026 (Tahap 7A–7G dan Tahap 8 persiapan deploy selesai)
+Terakhir diperbarui: 29 Desember 2026 (Tahap 7A–7G dan Tahap 8 persiapan deploy selesai)
 
 | Tahap | Isi | Hasil yang bisa dicek | Status |
 |---|---|---|---|
@@ -1033,6 +1033,60 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
    - Ukuran ikon & angka kartu ringkasan disesuaikan di HP agar tetap muat dua kolom.
    - Verifikasi: screenshot login nyata 1440x900 dan 390x844 bersih tanpa overflow; tes
      `DashboardTest` + `AdminAccessTest` 13 lulus (89 assertion); `npm run build` sukses; Pint bersih.
+
+26. **Tahap A (sinkronisasi bagian halaman) & Tahap B (UX admin) (29 Des 2026)**:
+   - **Blok tunggal per halaman**: `PageSection` kini punya daftar `SINGLETON_BY_PAGE` (Beranda: hero, teks,
+     orang bersertifikat, mitra; Manajemen/Tim Ahli: daftar orang; Portofolio: daftar portofolio; Layanan:
+     daftar layanan; Blog: daftar artikel & kartu co-founder; Hubungi Kami: kartu kontak). Blok kedua untuk
+     jenis yang sama ditolak di model (`ValidationException`) dan di form admin (opsi dinonaktifkan + pesan
+     jelas). `displayed()` menyaring data kembar lama; `isAktifTampil()` menentukan status nyata di website.
+   - **Duplikat lama tidak dihapus**: migrasi `2026_12_29_000021_nonaktifkan_bagian_kembar.php` hanya
+     mengubah `is_visible` menjadi false untuk blok kembar (urutan `sort_order, id`), data tetap ada dan
+     bisa dilihat/dipulihkan admin. Saat blok kembar dinyalakan, blok lain sejenis disembunyikan (bukan
+     dihapus) agar yang diedit admin pasti yang tampil. `down()` sengaja tidak mengembalikan duplikat.
+   - **Beranda mengikuti urutan admin**: `resources/views/public/home.blade.php` merender bagian lewat
+     loop `$sections` sesuai `sort_order` (bukan urutan tetap hero→teks→sertifikat→mitra). Markup, kelas,
+     animasi, modal gambar, dan perilaku lama dipertahankan. `PublicPageController` dan `BlogController`
+     memakai `PageSection::displayed()`.
+   - **Admin bagian halaman**: form menonaktifkan jenis blok tunggal yang sudah dipakai, default ke jenis
+     yang tersisa, dan memberi pesan bila semua jenis sudah ada; tombol **Tambah bagian** nonaktif bila
+     semua jenis sudah ada. Tabel bagian menampilkan badge status **Tampil di website / Disembunyikan /
+     Tidak tampil (kembar) / Di sampah**. Seeder halaman tidak membuat ulang blok tunggal setelah admin
+     mengubah urutan atau menyembunyikannya.
+   - **UX admin**: panel mengaktifkan `unsavedChangesAlerts()` (peringatan bila meninggalkan halaman
+     sebelum menyimpan). Tombol **Simpan dan Lihat Website** ditambahkan pada halaman Ubah Halaman,
+     Layanan, Portofolio, Artikel, Mitra, Sertifikat, serta halaman kustom **Umum & Kontak** dan
+     **Teks Website** (menyimpan dulu, lalu membuka beranda/halaman publik; draf artikel membuka pratinjau;
+     data belum terbit hanya disimpan). Halaman kustom memakai `HasUnsavedDataChangesAlert` dan
+     mengingat ulang data setelah simpan agar peringatan hilang.
+   - **Audit teks literal Blade**: empat label tombol bahasa (ID/EN di menu atas dan Indonesia/English di
+     menu HP) dipindahkan ke **Teks Website** (`umum.bahasa_kode_id`, `umum.bahasa_kode_en`,
+     `umum.bahasa_nama_id`, `umum.bahasa_nama_en`). Total teks website 38 → **42**; total settings
+     51 → **55**. Teks lain di halaman publik sudah berasal dari database; tidak ada perubahan desain.
+   - **Berkas diubah**: `app/Models/PageSection.php`, `app/Filament/Resources/Pages/Schemas/SectionForm.php`,
+     `app/Filament/Resources/Pages/RelationManagers/SectionsRelationManager.php`,
+     `app/Filament/Concerns/HasSaveAndViewWebsite.php` (baru),
+     `app/Filament/Resources/Pages/Pages/EditPage.php`,
+     `app/Filament/Resources/Services/Pages/EditService.php`,
+     `app/Filament/Resources/Portfolios/Pages/EditPortfolio.php`,
+     `app/Filament/Resources/Posts/Pages/EditPost.php`,
+     `app/Filament/Resources/Partners/Pages/EditPartner.php`,
+     `app/Filament/Resources/Certificates/Pages/EditCertificate.php`,
+     `app/Filament/Pages/UmumKontak.php`, `app/Filament/Pages/TeksWebsite.php`,
+     `app/Providers/Filament/AdminPanelProvider.php`, `app/Support/Teks.php`,
+     `app/Http/Controllers/PublicPageController.php`, `app/Http/Controllers/BlogController.php`,
+     `resources/views/public/home.blade.php`, `resources/views/layouts/public.blade.php`,
+     `database/seeders/PageSeeder.php`,
+     `database/migrations/2026_12_29_000021_nonaktifkan_bagian_kembar.php` (baru),
+     `docs/teks-website.md`, tes terkait (`PageResourceTest`, `PublicPageTest`, `SeederTest`,
+     `UmumKontakTest`, `TeksWebsiteTest`).
+   - **Verifikasi**: `php artisan test --compact` (SQLite in-memory) **315 lulus, 2.798 assertion**;
+     `vendor/bin/phpunit -c phpunit.mariadb.xml` (MariaDB `octa_cms_test`) **315 lulus, 2.798 assertion**;
+     `vendor/bin/pint --test` bersih; `php artisan view:cache` berhasil (tidak ada Blade yang rusak).
+   - **Deploy**: tidak ada env var baru dan tidak ada perubahan skema kolom; cukup `php artisan migrate`
+     (menjalankan migrasi perapian duplikat) lalu `php artisan config:clear`. Tahap C (Render: database
+     permanen, storage permanen, backup) **belum dikerjakan** dan menunggu pilihan database/storage serta
+     info layanan Render dari pemilik.
 
 ## Catatan lingkungan
 

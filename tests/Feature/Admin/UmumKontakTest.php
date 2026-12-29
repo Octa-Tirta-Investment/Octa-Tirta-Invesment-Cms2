@@ -238,6 +238,18 @@ class UmumKontakTest extends TestCase
             ->assertHasFormErrors(['logo_path']);
     }
 
+    public function test_simpan_dan_lihat_website_menyimpan_lalu_membuka_beranda(): void
+    {
+        Livewire::test(UmumKontak::class)
+            ->assertSee('Simpan dan Lihat Website')
+            ->fillForm(['email' => 'baru@octa.test'])
+            ->call('saveAndView')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(url('/'));
+
+        $this->assertSame('baru@octa.test', Setting::get('email'));
+    }
+
     public function test_mengosongkan_berkas_tidak_menghapus_berkas_sekarang(): void
     {
         $audioAwal = Setting::get('audio_path');

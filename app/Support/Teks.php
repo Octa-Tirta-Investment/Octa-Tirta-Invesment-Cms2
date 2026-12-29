@@ -22,6 +22,10 @@ class Teks
     public const DEFAULTS = [
         // Umum & navigasi
         'umum.bahasa' => ['id' => 'Bahasa:', 'en' => 'Language:'],
+        'umum.bahasa_kode_id' => ['id' => 'ID', 'en' => 'ID'],
+        'umum.bahasa_kode_en' => ['id' => 'EN', 'en' => 'EN'],
+        'umum.bahasa_nama_id' => ['id' => 'Indonesia', 'en' => 'Indonesia'],
+        'umum.bahasa_nama_en' => ['id' => 'English', 'en' => 'English'],
         'umum.telp' => ['id' => 'Tel:', 'en' => 'Tel:'],
         'umum.sertifikat' => ['id' => 'Sertifikat', 'en' => 'Certificate'],
 
@@ -94,6 +98,10 @@ class Teks
      */
     public const LABELS = [
         'umum.bahasa' => 'Teks "Bahasa:" di menu HP',
+        'umum.bahasa_kode_id' => 'Tombol bahasa Indonesia di menu atas (singkat, mis. "ID")',
+        'umum.bahasa_kode_en' => 'Tombol bahasa Inggris di menu atas (singkat, mis. "EN")',
+        'umum.bahasa_nama_id' => 'Tombol bahasa Indonesia di menu HP (mis. "Indonesia")',
+        'umum.bahasa_nama_en' => 'Tombol bahasa Inggris di menu HP (mis. "English")',
         'umum.telp' => 'Awalan nomor telepon (footer & kartu WhatsApp)',
         'umum.sertifikat' => 'Awalan teks alternatif (alt) gambar sertifikat',
         'footer.tautan_cepat' => 'Judul kolom "Tautan Cepat" di footer',

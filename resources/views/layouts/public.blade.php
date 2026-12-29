@@ -69,8 +69,8 @@
 
           <!-- Language Toggle -->
           <div class="flex items-center gap-1 ml-3">
-            <a href="{{ $lang['id'] }}" class="lang-btn inline-block {{ $lang['current'] === 'id' ? 'active' : '' }}" hreflang="id">ID</a>
-            <a href="{{ $lang['en'] }}" class="lang-btn inline-block {{ $lang['current'] === 'en' ? 'active' : '' }}" hreflang="en">EN</a>
+            <a href="{{ $lang['id'] }}" class="lang-btn inline-block {{ $lang['current'] === 'id' ? 'active' : '' }}" hreflang="id">{{ \App\Support\Teks::get('umum.bahasa_kode_id') }}</a>
+            <a href="{{ $lang['en'] }}" class="lang-btn inline-block {{ $lang['current'] === 'en' ? 'active' : '' }}" hreflang="en">{{ \App\Support\Teks::get('umum.bahasa_kode_en') }}</a>
           </div>
         </nav>
 
@@ -120,8 +120,8 @@
         <!-- Language Mobile -->
         <div class="flex items-center justify-center gap-3 mt-6 pt-4 border-t border-white/20">
           <span class="text-white/70 text-sm">{{ \App\Support\Teks::get('umum.bahasa') }}</span>
-          <a href="{{ $lang['id'] }}" class="lang-btn inline-block {{ $lang['current'] === 'id' ? 'active' : '' }}" hreflang="id">Indonesia</a>
-          <a href="{{ $lang['en'] }}" class="lang-btn inline-block {{ $lang['current'] === 'en' ? 'active' : '' }}" hreflang="en">English</a>
+          <a href="{{ $lang['id'] }}" class="lang-btn inline-block {{ $lang['current'] === 'id' ? 'active' : '' }}" hreflang="id">{{ \App\Support\Teks::get('umum.bahasa_nama_id') }}</a>
+          <a href="{{ $lang['en'] }}" class="lang-btn inline-block {{ $lang['current'] === 'en' ? 'active' : '' }}" hreflang="en">{{ \App\Support\Teks::get('umum.bahasa_nama_en') }}</a>
         </div>
       </nav>
     </div>

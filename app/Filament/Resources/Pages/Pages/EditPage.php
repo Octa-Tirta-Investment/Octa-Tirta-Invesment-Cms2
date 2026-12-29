@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
+use App\Filament\Concerns\HasSaveAndViewWebsite;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Schemas\PageForm;
 use App\Models\MenuItem;
@@ -13,6 +14,8 @@ use Filament\Support\Icons\Heroicon;
 
 class EditPage extends EditRecord
 {
+    use HasSaveAndViewWebsite;
+
     protected static string $resource = PageResource::class;
 
     protected bool $menuHeader = false;
@@ -22,6 +25,14 @@ class EditPage extends EditRecord
     public function getTitle(): string
     {
         return 'Ubah halaman';
+    }
+
+    protected function publicWebsiteUrl(): ?string
+    {
+        /** @var Page $page */
+        $page = $this->getRecord();
+
+        return $page->is_published && ! $page->trashed() ? $page->url() : null;
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

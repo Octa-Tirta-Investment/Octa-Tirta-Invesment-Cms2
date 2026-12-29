@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts\Pages;
 
+use App\Filament\Concerns\HasSaveAndViewWebsite;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Posts\Schemas\PostForm;
 use App\Models\Post;
@@ -12,11 +13,21 @@ use Filament\Support\Icons\Heroicon;
 
 class EditPost extends EditRecord
 {
+    use HasSaveAndViewWebsite;
+
     protected static string $resource = PostResource::class;
 
     public function getTitle(): string
     {
         return 'Ubah tulisan';
+    }
+
+    protected function publicWebsiteUrl(): ?string
+    {
+        /** @var Post $post */
+        $post = $this->getRecord();
+
+        return $post->status === Post::STATUS_PUBLISHED ? $post->url() : $post->previewUrl();
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

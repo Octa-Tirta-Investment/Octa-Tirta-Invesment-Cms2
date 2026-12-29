@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Services\Pages;
 
+use App\Filament\Concerns\HasSaveAndViewWebsite;
 use App\Filament\Resources\Services\Schemas\ServiceForm;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Service;
@@ -15,11 +16,18 @@ use Filament\Support\Icons\Heroicon;
 
 class EditService extends EditRecord
 {
+    use HasSaveAndViewWebsite;
+
     protected static string $resource = ServiceResource::class;
 
     public function getTitle(): string
     {
         return 'Ubah layanan';
+    }
+
+    protected function publicWebsiteUrl(): ?string
+    {
+        return Urls::withLocale('/layanan');
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

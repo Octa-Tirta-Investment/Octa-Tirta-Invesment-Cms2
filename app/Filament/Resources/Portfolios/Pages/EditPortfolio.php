@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Portfolios\Pages;
 
+use App\Filament\Concerns\HasSaveAndViewWebsite;
 use App\Filament\Resources\Portfolios\PortfolioResource;
 use App\Filament\Resources\Portfolios\Schemas\PortfolioForm;
 use App\Models\Portfolio;
@@ -14,11 +15,23 @@ use Filament\Support\Icons\Heroicon;
 
 class EditPortfolio extends EditRecord
 {
+    use HasSaveAndViewWebsite;
+
     protected static string $resource = PortfolioResource::class;
 
     public function getTitle(): string
     {
         return 'Ubah proyek';
+    }
+
+    protected function publicWebsiteUrl(): ?string
+    {
+        /** @var Portfolio $portfolio */
+        $portfolio = $this->getRecord();
+
+        return $portfolio->status === Portfolio::STATUS_PUBLISHED && ! $portfolio->trashed()
+            ? $portfolio->url()
+            : null;
     }
 
     protected function mutateFormDataBeforeFill(array $data): array
