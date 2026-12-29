@@ -1088,6 +1088,75 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      permanen, storage permanen, backup) **belum dikerjakan** dan menunggu pilihan database/storage serta
      info layanan Render dari pemilik.
 
+27. **Tahap C (optimasi production & deployment Render) (29 Des 2026)**:
+   - **Database permanen**: `App\Support\ProductionConfig` memeriksa konfigurasi production saat
+     aplikasi boot (`APP_KEY`, `APP_DEBUG=false`, `APP_URL` https non-localhost, `DB_CONNECTION` bukan
+     SQLite, host/database/user/password terisi baik langsung maupun lewat `DB_URL`, `MEDIA_DISK` dikenal
+     dan kredensial R2 lengkap atau folder lokal bisa ditulis, `SESSION_DRIVER` bukan `array`). Perintah
+     baru `php artisan octa:config-check` menampilkan daftar masalah dengan rapi dan dipanggil `start.sh`
+     sebelum menyentuh database. `config/app.php` memakai fallback `RENDER_EXTERNAL_URL`.
+   - **Migrasi aman multi-instance**: perintah `php artisan octa:migrate --force` memakai advisory lock
+     PostgreSQL (`pg_try_advisory_lock`) atau `GET_LOCK` MariaDB/MySQL; `start.sh` menjalankannya tanpa
+     seeder. Migrasi `000016` dan `000017` diperbaiki agar kompatibel PostgreSQL (`cast(? as json)`).
+     `config/database.php` mempertahankan dukungan MySQL/MariaDB, menambah koneksi `pgsql` dengan
+     `DB_SSLMODE`, dan `DB_URL` tetap didukung. Seeder tidak dijalankan otomatis saat deploy.
+   - **Media permanen**: `config/media.php` (`MEDIA_DISK`, default `uploads`), disk `r2` (driver `s3`,
+     `league/flysystem-aws-s3-v3`) di `config/filesystems.php`, helper terpusat `App\Support\Media`
+     (disk aktif, URL lokal/R2, normalisasi path lama `/uploads/`, gambar pengganti
+     `public/images/media-placeholder.svg`, penulisan ulang URL `/uploads/...` di isi artikel hanya
+     saat disk awan). Semua form/tabel unggahan admin (gambar, video, audio, lampiran artikel,
+     pratinjau) memakai disk aktif; disk sementara Livewire tetap `local`. Perintah
+     `php artisan octa:media-migrate {--dry-run} {--source=} {--disk=} {--force}` menyalin media lama
+     ke R2 dengan verifikasi ukuran+MD5, idempoten, tidak menimpa tanpa `--force`, tidak menghapus
+     sumber, dan tidak berjalan otomatis saat deploy.
+   - **Docker/Render**: `Dockerfile` ditambah `libpq-dev` + `pdo_pgsql`, build multi-stage (vendor,
+     aset Vite, runtime), `filament:assets`, permission `storage`/`bootstrap/cache`/`public/uploads`,
+     aset Vite tersedia di image. `start.sh` mengikuti `PORT`, memeriksa konfigurasi, menjalankan
+     migrasi terkunci, cache production, dan Apache foreground (log terbaca di Render Logs).
+     `docker/apache-vhost.conf` mengarah ke `public/`, memblokir eksekusi PHP di uploads, cache aset
+     build/upload; `docker/php.ini` menulis error ke stderr; `.dockerignore` diperbarui; `render.yaml`
+     ditambahkan (web service Docker, health check `/up`, env placeholder tanpa secret, PostgreSQL
+     contoh paket free, R2, `TRUSTED_PROXIES=*`, tanpa seeder otomatis).
+   - **Trusted proxy & HTTPS**: `config/trustedproxy.php` (`TRUSTED_PROXIES`, default kosong/tidak
+     memercayai proxy), middleware `TrustProxies` bawaan membaca config tersebut; `URL::forceScheme('https')`
+     di production. Sesi/cache disarankan `database` (tabel `sessions`/`cache` sudah ada).
+   - **Google Maps & media sosial**: halaman admin **Umum & Kontak** sekarang mengelola URL Instagram,
+     Facebook, LinkedIn, TikTok (YouTube dan WhatsApp memakai pengaturan lama, tanpa duplikasi), URL
+     Google Maps, URL embed Google Maps, dan sakelar tampil/sembunyi peta. Validasi URL http/https,
+     whitelist domain Google Maps (tautan & embed `/maps/embed`), HTML iframe mentah ditolak. Footer
+     menampilkan ikon sosial hanya yang terisi; halaman Hubungi Kami menampilkan peta (iframe dari URL
+     tervalidasi), alamat, dan tombol "Buka Lokasi di Google Maps" hanya bila sakelar aktif. Tautan
+     WhatsApp kosong tidak lagi dirender (`href="https://wa.me/"` dihilangkan). Desain/warna/animasi
+     dipertahankan.
+   - **Dokumentasi**: `docs/deployment-render.md`, `docs/database-production.md`, `docs/storage-r2.md`,
+     `docs/backup-restore.md`, `docs/troubleshooting-render.md`, `.env.example` (semua variabel baru,
+     hanya placeholder).
+   - **Tes baru**: `tests/Feature/MediaStorageTest.php` (pemilihan disk via config, URL lokal/R2 tanpa
+     membocorkan kredensial, media lama, fallback, penulisan ulang URL artikel, upload gambar/video/audio
+     ke R2 palsu, migrasi media dry-run/idempoten/konflik/`--force`/verifikasi/tidak menghapus sumber),
+     `tests/Feature/GoogleMapsSocialTest.php` (simpan dari admin → tampil di landing/Hubungi Kami,
+     ikon kosong tersembunyi, peta disembunyikan tanpa menghapus data, validasi URL & iframe, data
+     berbahaya di database tidak dirender), `tests/Feature/ProductionConfigTest.php` (konfigurasi
+     production valid/tidak valid, `DB_URL` PostgreSQL, `octa:config-check`, `/up`, `octa:migrate`
+     berulang), `tests/Feature/PostgresCompatibilityTest.php` (konfigurasi pgsql/SSL/`DB_URL`, migrasi
+     JSON sadar driver, tes integrasi opsional yang dilewati bila `pdo_pgsql`/`PG_TEST_DB` tidak ada),
+     `tests/Feature/CacheInvalidationTest.php` (perubahan admin dari halaman Umum & Kontak langsung tampil di
+     landing page setelah refresh, cache pengaturan dibersihkan saat simpan/hapus, terbaca juga dengan
+     `CACHE_STORE=database`, URL media ikut berubah saat gambar diganti sehingga cache browser tidak menahan).
+   - **Verifikasi aktual (29 Des 2026)**: `php artisan test --compact` (SQLite in-memory) **349 tes: 348 lulus,
+     1 dilewati** (tes integrasi PostgreSQL karena `pdo_pgsql` tidak terpasang), 3.047 assertion;
+     `vendor/bin/phpunit -c phpunit.mariadb.xml` (MariaDB 10.4 `octa_cms_test`, XAMPP) **349 tes: 348 lulus,
+     1 dilewati** — sama-sama 3.047 assertion; `vendor/bin/pint --test` bersih (250 berkas);
+     `php artisan config:cache`, `route:cache`, `view:cache` berhasil (lalu cache dibersihkan);
+     `npm run build` sukses (Vite 871 ms); `php artisan octa:config-check` gagal dengan pesan jelas pada .env
+     lokal (seharusnya begitu), `octa:media-migrate --help` menampilkan opsi `--dry-run/--source/--disk/--force`.
+   - **Tidak bisa diuji di lingkungan pengembangan**: `docker build -t octa-cms .` dan menjalankan
+     container (Docker daemon tidak aktif), deploy nyata ke Render, koneksi PostgreSQL nyata
+     (`pdo_pgsql` tidak terpasang, tidak ada server PostgreSQL), upload/unduh nyata ke Cloudflare R2
+     (kredensial tidak tersedia), migrasi data production (menunggu persetujuan pemilik).
+   - **Status**: kode, konfigurasi, dokumentasi, dan tes lokal selesai; deployment aktual berstatus
+     **MENUNGGU KONFIGURASI HOSTING** (akun Render, database production, bucket R2, domain).
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,

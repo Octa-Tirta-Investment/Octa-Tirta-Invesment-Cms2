@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Placements\Tables;
 
 use App\Filament\Resources\Placements\Schemas\PlacementForm;
 use App\Models\PersonPlacement;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -30,7 +31,7 @@ class PlacementTable
                 ImageColumn::make('foto')
                     ->label('Foto')
                     ->state(fn (PersonPlacement $record): ?string => $record->photo_override_path ?: $record->person?->photo_path)
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->circular()
                     ->imageSize(44)
                     ->checkFileExistence(false),

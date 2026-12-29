@@ -6,6 +6,7 @@ use App\Filament\Support\Bilingual;
 use App\Filament\Support\ImageUpload;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Support\Media;
 use App\Support\Urls;
 use Closure;
 use Filament\Forms\Components\FileUpload;
@@ -178,7 +179,7 @@ class SectionForm
                                         FileUpload::make('media')
                                             ->label('Video slide (MP4)')
                                             ->acceptedFileTypes(['video/mp4', 'video/x-m4v'])
-                                            ->disk('uploads')
+                                            ->disk(Media::diskName())
                                             ->directory('hero-video')
                                             ->maxSize(20480)
                                             ->required()

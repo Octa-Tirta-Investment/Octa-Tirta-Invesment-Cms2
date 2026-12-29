@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Support\ImageOptimizer;
+use App\Support\Media;
 use Closure;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Http\UploadedFile;
@@ -110,7 +111,7 @@ class ImageUpload
             ->label($label)
             ->image()
             ->acceptedFileTypes(self::TYPES)
-            ->disk('uploads')
+            ->disk(Media::diskName())
             ->directory($directory)
             ->maxSize(self::maxKb())
             ->imagePreviewHeight('120')

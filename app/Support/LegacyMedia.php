@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -62,7 +61,7 @@ class LegacyMedia
     public static function copy(string $legacyRelative): string
     {
         $target = self::targetName($legacyRelative);
-        $disk = Storage::disk('uploads');
+        $disk = Media::disk();
 
         if ($disk->exists($target)) {
             return $target;

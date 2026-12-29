@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Partners\Tables;
 
 use App\Models\Partner;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -29,7 +30,7 @@ class PartnersTable
             ->columns([
                 ImageColumn::make('logo_path')
                     ->label('Logo')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(40)
                     ->imageWidth(110)
                     ->extraImgAttributes(['style' => 'object-fit: contain;'])

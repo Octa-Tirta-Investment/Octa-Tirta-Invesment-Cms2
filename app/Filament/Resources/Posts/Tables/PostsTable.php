@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Posts\Tables;
 
 use App\Models\Category;
 use App\Models\Post;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -30,7 +31,7 @@ class PostsTable
             ->columns([
                 ImageColumn::make('cover_path')
                     ->label('Sampul')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(40)
                     ->imageWidth(70)
                     ->extraImgAttributes(['style' => 'object-fit: cover;'])

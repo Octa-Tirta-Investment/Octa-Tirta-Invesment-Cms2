@@ -13,16 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Railway meneruskan request lewat reverse proxy (X-Forwarded-*).
-        // Percayai proxy tersebut agar HTTPS, IP asli, dan URL publik terbaca benar.
-        $middleware->trustProxies(
-            at: '*',
-            headers: Request::HEADER_X_FORWARDED_FOR
-                | Request::HEADER_X_FORWARDED_HOST
-                | Request::HEADER_X_FORWARDED_PORT
-                | Request::HEADER_X_FORWARDED_PROTO,
-        );
-
+        // Trusted proxy diatur lewat config/trustedproxy.php (env TRUSTED_PROXIES):
+        // middleware TrustProxies bawaan Laravel membaca config tersebut saat request,
+        // sehingga tidak lagi memercayai semua proxy secara buta.
         $middleware->alias([
             'locale' => SetLocale::class,
         ]);

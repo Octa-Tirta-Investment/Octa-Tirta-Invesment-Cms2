@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Portfolios\Tables;
 
 use App\Models\Portfolio;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -31,7 +32,7 @@ class PortfoliosTable
             ->columns([
                 ImageColumn::make('cover_path')
                     ->label('Sampul')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(40)
                     ->imageWidth(70)
                     ->extraImgAttributes(['style' => 'object-fit: cover;'])

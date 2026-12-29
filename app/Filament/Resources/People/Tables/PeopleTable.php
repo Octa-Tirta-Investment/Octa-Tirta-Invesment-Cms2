@@ -5,6 +5,7 @@ namespace App\Filament\Resources\People\Tables;
 use App\Filament\Resources\People\PersonResource;
 use App\Models\Person;
 use App\Models\PersonPlacement;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -31,7 +32,7 @@ class PeopleTable
             ->columns([
                 ImageColumn::make('photo_path')
                     ->label('Foto')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->circular()
                     ->imageSize(48)
                     ->checkFileExistence(false),

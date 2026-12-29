@@ -8,7 +8,7 @@ RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-a
 FROM node:22-bookworm-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
@@ -19,7 +19,8 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
     PORT=8080
 
 # Ekstensi wajib Laravel 13 + Filament + unggah media (intl, mbstring,
-# pdo_mysql, fileinfo, gd, zip, openssl, curl) dan dukungan runtime Apache.
+# pdo_mysql, pdo_pgsql, fileinfo, gd, zip, openssl, curl) dan dukungan runtime Apache.
+# pdo_pgsql + libpq-dev dipakai bila database production PostgreSQL (Render).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu-dev \
         libonig-dev \
@@ -28,15 +29,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libwebp-dev \
         libfreetype6-dev \
         libzip-dev \
+        libpq-dev \
         unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" intl mbstring pdo_mysql gd zip bcmath exif opcache \
+    && docker-php-ext-install -j"$(nproc)" intl mbstring pdo_mysql pdo_pgsql gd zip bcmath exif opcache \
     && rm -rf /var/lib/apt/lists/*
 
 # Paksa hanya mpm_prefork (mod_php) yang aktif; hindari konflik MPM di SaaS/VM.
 RUN a2dismod mpm_event mpm_worker >/dev/null 2>&1 || true; \
     rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*; \
-    a2enmod mpm_prefork rewrite headers; \
+    a2enmod mpm_prefork rewrite headers expires; \
     echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
@@ -53,8 +55,10 @@ COPY . /var/www/html
 
 COPY --from=assets /app/public/build /var/www/html/public/build
 
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress \
-    && php artisan filament:assets --no-interaction \
+# APP_ENV=local hanya untuk langkah build (tanpa .env/rahasia). Saat runtime
+# container memakai APP_ENV=production dan memeriksa konfigurasi wajib.
+RUN APP_ENV=local composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress \
+    && APP_ENV=local php artisan filament:assets --no-interaction \
     && rm -f /usr/local/bin/composer \
     && mkdir -p \
         /var/www/uploads-seed \
@@ -73,4 +77,6 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 
 EXPOSE 8080
 
+# Jalankan sebagai root hanya untuk menyiapkan izin folder & port Apache, lalu
+# Apache menurunkan worker ke www-data. start.sh memeriksa konfigurasi production.
 CMD ["/bin/bash", "/var/www/html/start.sh"]

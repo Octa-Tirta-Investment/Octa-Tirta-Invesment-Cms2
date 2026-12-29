@@ -22,6 +22,7 @@ use App\Policies\ContentPolicy;
 use App\Policies\MenuItemPolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\UserPolicy;
+use App\Support\ProductionConfig;
 use App\Support\SiteChrome;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
@@ -45,9 +46,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Railway melayani situs lewat HTTPS di balik reverse proxy. Paksa URL
-        // yang dihasilkan aplikasi memakai https saat production.
+        // Production (Render): gagal cepat bila konfigurasi penting belum benar
+        // (SQLite, APP_KEY, APP_DEBUG, APP_URL, kredensial R2, folder media).
+        // Lalu paksa URL yang dihasilkan memakai https di balik reverse proxy.
         if ($this->app->environment('production')) {
+            // Perintah octa:config-check menampilkan daftar masalah dengan rapi
+            // (start.sh memanggilnya lebih dulu); perintah/request lain langsung gagal.
+            if (! $this->app->runningConsoleCommand('octa:config-check')) {
+                ProductionConfig::assertValid();
+            }
+
             URL::forceScheme('https');
         }
 

@@ -19,5 +19,10 @@
 /storage/framework/views/*
 /storage/framework/testing
 /storage/app/private/livewire-tmp/*
+/storage/app/public/*
 /bootstrap/cache/*.php
 /public/storage
+/public/hot
+/public/build
+/database/*.sqlite
+/database/*.sqlite-*

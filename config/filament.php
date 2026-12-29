@@ -43,7 +43,7 @@ return [
     |
     */
 
-    'default_filesystem_disk' => 'uploads',
+    'default_filesystem_disk' => env('MEDIA_DISK', 'uploads'),
 
     /*
     |--------------------------------------------------------------------------

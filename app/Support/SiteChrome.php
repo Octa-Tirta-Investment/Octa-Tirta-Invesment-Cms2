@@ -34,6 +34,18 @@ class SiteChrome
             // Selalu 628... supaya tautan wa.me benar walau nomor tersimpan format lokal.
             'whatsappNumber' => Contacts::normalizeWhatsApp(Setting::get('whatsapp_number')) ?? '',
             'copyrightText' => self::copyright(),
+            'socialLinks' => Contacts::socialLinks([
+                'instagram' => Setting::get('instagram_url'),
+                'facebook' => Setting::get('facebook_url'),
+                'linkedin' => Setting::get('linkedin_url'),
+                'youtube' => Setting::get('youtube_url'),
+                'tiktok' => Setting::get('tiktok_url'),
+                'whatsapp' => Setting::whatsappLink(),
+            ]),
+            'googleMapsUrl' => Contacts::googleMapsUrl(Setting::get('maps_url')),
+            'googleMapsEmbedUrl' => Setting::enabled('maps_enabled')
+                ? Contacts::googleMapsEmbedUrl(Setting::get('maps_embed_url'))
+                : null,
             'audioUrl' => Setting::enabled('audio_enabled') ? Urls::media(Setting::get('audio_path')) : null,
             'lang' => Urls::languageSwitch(),
             'currentKey' => self::currentPageKey(),

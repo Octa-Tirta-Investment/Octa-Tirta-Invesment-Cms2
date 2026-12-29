@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Media tidak tersedia">
+  <rect width="640" height="400" fill="#eef3ec"/>
+  <rect x="16" y="16" width="608" height="368" rx="20" fill="none" stroke="#c7d6c4" stroke-width="2" stroke-dasharray="10 8"/>
+  <g fill="none" stroke="#7ca377" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="250" y="140" width="140" height="110" rx="14"/>
+    <circle cx="288" cy="178" r="14"/>
+    <path d="M262 238l42-40 30 28 24-20 34 32"/>
+  </g>
+  <text x="320" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5d7a59">Media tidak tersedia</text>
+</svg>

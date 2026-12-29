@@ -12,6 +12,17 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // PostgreSQL menolak string biasa yang di-bind ke kolom json; cast eksplisit.
+        $updateJson = static function (string $table, int $id, string $column, string $json): void {
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::update("update \"{$table}\" set \"{$column}\" = cast(? as json) where \"id\" = ?", [$json, $id]);
+
+                return;
+            }
+
+            DB::table($table)->where('id', $id)->update([$column => $json]);
+        };
+
         $bilingual = function ($value): array {
             if (is_array($value)) {
                 return [
@@ -58,9 +69,7 @@ return new class extends Migration
             $tabel = array_values(array_filter($blocks, fn ($b) => ($b['type'] ?? null) === 'comparison_table'));
             $blocks = array_merge($biasa, $tabel);
 
-            DB::table('portfolios')->where('id', $portfolio->id)->update([
-                'blocks' => json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            ]);
+            $updateJson('portfolios', (int) $portfolio->id, 'blocks', json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
     }
 

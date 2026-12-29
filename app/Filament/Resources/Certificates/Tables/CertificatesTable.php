@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Certificates\Tables;
 
 use App\Models\Certificate;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -29,7 +30,7 @@ class CertificatesTable
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Gambar')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(44)
                     ->imageWidth(70)
                     ->extraImgAttributes(['style' => 'object-fit: contain;'])

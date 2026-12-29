@@ -52,7 +52,9 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    // Di Render, RENDER_EXTERNAL_URL diisi otomatis (https://...). APP_URL tetap
+    // diutamakan, terutama bila memakai domain kustom.
+    'url' => env('APP_URL', env('RENDER_EXTERNAL_URL', 'http://localhost')),
 
     /*
     |--------------------------------------------------------------------------

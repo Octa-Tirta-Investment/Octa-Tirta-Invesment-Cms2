@@ -6,6 +6,7 @@ use App\Filament\Support\Bilingual;
 use App\Filament\Support\ImageUpload;
 use App\Models\Category;
 use App\Models\Post;
+use App\Support\Media;
 use Closure;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
@@ -181,12 +182,12 @@ class PostForm
     {
         return RichEditor::make("content.{$locale}")
             ->label('Isi tulisan')
-            ->fileAttachmentsDisk('uploads')
+            ->fileAttachmentsDisk(Media::diskName())
             ->fileAttachmentsDirectory('posts')
             ->fileAttachmentsVisibility('public')
             ->fileAttachmentsAcceptedFileTypes(ImageUpload::TYPES)
             ->fileAttachmentsMaxSize(ImageUpload::maxKb())
-            ->getFileAttachmentUrlUsing(fn (mixed $file): string => '/uploads/'.ltrim((string) $file, '/'))
+            ->getFileAttachmentUrlUsing(fn (mixed $file): string => Media::url((string) $file) ?? '')
             ->toolbarButtons([
                 ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
                 ['h2', 'h3'],

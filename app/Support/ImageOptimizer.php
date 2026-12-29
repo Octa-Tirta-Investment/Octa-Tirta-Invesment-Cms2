@@ -19,8 +19,10 @@ class ImageOptimizer
     /**
      * Simpan file unggahan ke disk uploads, kecilkan bila lebih lebar dari 1920 px.
      */
-    public static function store(UploadedFile $file, string $directory, string $disk = 'uploads'): ?string
+    public static function store(UploadedFile $file, string $directory, ?string $disk = null): ?string
     {
+        $disk ??= Media::diskName();
+
         $pathAsli = $file->getRealPath();
 
         if (! $pathAsli || ! is_file($pathAsli)) {

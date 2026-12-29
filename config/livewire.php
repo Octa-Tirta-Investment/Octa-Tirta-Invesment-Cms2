@@ -167,7 +167,10 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'), // Example: 'local', 's3'             | Default: 'default'
+        // Berkas sementara Livewire (pratinjau sebelum disimpan) memakai disk lokal
+        // container. Saat admin menekan Simpan, berkas dipindahkan ke disk media aktif
+        // (MEDIA_DISK: uploads/R2). Bisa diganti lewat LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK.
+        'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK', 'local'),
         // Batas sementara mengikuti batas unggah PHP server (mis. 64 MB).
         // Batas per jenis berkas tetap diatur di form (gambar 62 MB, video 20 MB).
         'rules' => ['required', 'file', 'max:'.$octaBatasUnggahKb],

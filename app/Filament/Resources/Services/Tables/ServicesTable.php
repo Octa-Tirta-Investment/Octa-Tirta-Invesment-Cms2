@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Services\Tables;
 
 use App\Models\Service;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -31,7 +32,7 @@ class ServicesTable
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Gambar')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(40)
                     ->imageWidth(70)
                     ->extraImgAttributes(['style' => 'object-fit: cover;'])

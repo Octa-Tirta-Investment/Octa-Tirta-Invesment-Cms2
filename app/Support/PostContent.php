@@ -31,11 +31,11 @@ class PostContent
 
         // Tabel dibungkus wadah tersendiri supaya bisa digeser ke samping di
         // layar sempit tanpa melebarkan halaman (lihat css-blog .post-table).
-        return str_replace(
+        return Media::rewriteLegacyUrls(str_replace(
             ['<table', '</table>'],
             ['<div class="post-table"><table', '</table></div>'],
             $bersih,
-        );
+        ));
     }
 
     /**

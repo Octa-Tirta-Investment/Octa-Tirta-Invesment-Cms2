@@ -19,6 +19,18 @@ use Filament\Schemas\Schema;
  */
 class UmumKontakForm
 {
+    /**
+     * Aturan validasi URL media sosial: kosong boleh, terisi harus http/https valid.
+     */
+    protected static function aturanUrl(string $pesan): Closure
+    {
+        return static function (string $attribute, mixed $value, Closure $fail) use ($pesan): void {
+            if (filled($value) && Contacts::validHttpUrl((string) $value) === null) {
+                $fail($pesan);
+            }
+        };
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -130,6 +142,75 @@ class UmumKontakForm
                                         'max' => 'URL YouTube maksimal 255 huruf.',
                                     ]),
                             ]),
+                    ]),
+
+                Section::make('Media sosial')
+                    ->description('Ikon media sosial tampil di footer hanya bila alamatnya diisi. YouTube dan WhatsApp juga dipakai di kartu halaman Hubungi Kami.')
+                    ->schema([
+                        TextInput::make('instagram_url')
+                            ->label('Instagram')
+                            ->maxLength(255)
+                            ->placeholder('https://www.instagram.com/nama-akun')
+                            ->rule(static fn (): Closure => self::aturanUrl('Alamat Instagram harus diawali http:// atau https:// dan berupa URL yang benar.'))
+                            ->validationMessages(['max' => 'URL Instagram maksimal 255 huruf.']),
+
+                        TextInput::make('facebook_url')
+                            ->label('Facebook')
+                            ->maxLength(255)
+                            ->placeholder('https://www.facebook.com/nama-halaman')
+                            ->rule(static fn (): Closure => self::aturanUrl('Alamat Facebook harus diawali http:// atau https:// dan berupa URL yang benar.'))
+                            ->validationMessages(['max' => 'URL Facebook maksimal 255 huruf.']),
+
+                        TextInput::make('linkedin_url')
+                            ->label('LinkedIn')
+                            ->maxLength(255)
+                            ->placeholder('https://www.linkedin.com/company/nama-perusahaan')
+                            ->rule(static fn (): Closure => self::aturanUrl('Alamat LinkedIn harus diawali http:// atau https:// dan berupa URL yang benar.'))
+                            ->validationMessages(['max' => 'URL LinkedIn maksimal 255 huruf.']),
+
+                        TextInput::make('tiktok_url')
+                            ->label('TikTok')
+                            ->maxLength(255)
+                            ->placeholder('https://www.tiktok.com/@nama-akun')
+                            ->rule(static fn (): Closure => self::aturanUrl('Alamat TikTok harus diawali http:// atau https:// dan berupa URL yang benar.'))
+                            ->validationMessages(['max' => 'URL TikTok maksimal 255 huruf.']),
+                    ])
+                    ->columns(2),
+
+                Section::make('Google Maps')
+                    ->description('Alamat sudah diatur di bagian Kontak di atas. Di sini atur tautan lokasi dan peta yang tampil di halaman Hubungi Kami.')
+                    ->schema([
+                        TextInput::make('maps_url')
+                            ->label('URL Google Maps (tombol buka lokasi)')
+                            ->maxLength(500)
+                            ->placeholder('https://maps.app.goo.gl/...')
+                            ->helperText('Tempel tautan berbagi dari Google Maps (tombol Bagikan). Dipakai untuk tombol "Buka Lokasi di Google Maps".')
+                            ->rule(static function (): Closure {
+                                return static function (string $attribute, mixed $value, Closure $fail): void {
+                                    if (filled($value) && Contacts::googleMapsUrl((string) $value) === null) {
+                                        $fail('URL harus berupa tautan Google Maps yang valid, mis. https://maps.app.goo.gl/... atau https://www.google.com/maps/place/... .');
+                                    }
+                                };
+                            })
+                            ->validationMessages(['max' => 'URL Google Maps maksimal 500 huruf.']),
+
+                        TextInput::make('maps_embed_url')
+                            ->label('URL embed Google Maps')
+                            ->maxLength(1000)
+                            ->placeholder('https://www.google.com/maps/embed?pb=...')
+                            ->helperText('Di Google Maps: Bagikan > Sematkan peta > salin HANYA alamat src (diawali https://www.google.com/maps/embed). Jangan tempel kode <iframe>.')
+                            ->rule(static function (): Closure {
+                                return static function (string $attribute, mixed $value, Closure $fail): void {
+                                    if (filled($value) && Contacts::googleMapsEmbedUrl((string) $value) === null) {
+                                        $fail('URL embed harus diawali https://www.google.com/maps/embed (bukan kode HTML <iframe>).');
+                                    }
+                                };
+                            })
+                            ->validationMessages(['max' => 'URL embed Google Maps maksimal 1000 huruf.']),
+
+                        Toggle::make('maps_enabled')
+                            ->label('Tampilkan peta di halaman Hubungi Kami')
+                            ->helperText('Matikan untuk menyembunyikan peta dan tombol lokasi tanpa menghapus alamatnya.'),
                     ]),
 
                 Section::make('Audio latar')

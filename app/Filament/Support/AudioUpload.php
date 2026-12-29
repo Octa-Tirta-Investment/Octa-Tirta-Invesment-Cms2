@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Support\Media;
 use Filament\Forms\Components\FileUpload;
 
 /**
@@ -25,7 +26,7 @@ class AudioUpload
         return FileUpload::make($name)
             ->label($label)
             ->acceptedFileTypes(self::TYPES)
-            ->disk('uploads')
+            ->disk(Media::diskName())
             ->directory('audio')
             ->maxSize(self::MAX_KB)
             ->helperText('Format MP3, M4A, atau MPEG, maksimal 10 MB. Untuk mengganti, unggah berkas audio baru; audio lama otomatis terganti.')

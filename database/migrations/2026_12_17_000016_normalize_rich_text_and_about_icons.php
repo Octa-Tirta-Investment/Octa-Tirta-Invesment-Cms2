@@ -16,6 +16,17 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // PostgreSQL menolak string biasa yang di-bind ke kolom json; cast eksplisit.
+        $updateJson = static function (string $table, int $id, string $column, string $json): void {
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::update("update \"{$table}\" set \"{$column}\" = cast(? as json) where \"id\" = ?", [$json, $id]);
+
+                return;
+            }
+
+            DB::table($table)->where('id', $id)->update([$column => $json]);
+        };
+
         $sections = DB::table('page_sections')->where('type', 'rich_text')->orderBy('id')->get();
 
         foreach ($sections as $row) {
@@ -26,9 +37,7 @@ return new class extends Migration
             }
 
             if (array_key_exists('id', $body) || array_key_exists('en', $body)) {
-                DB::table('page_sections')->where('id', $row->id)->update([
-                    'body' => json_encode([$body], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ]);
+                $updateJson('page_sections', (int) $row->id, 'body', json_encode([$body], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             }
         }
 
@@ -60,9 +69,7 @@ return new class extends Migration
 
                 $data['icon'] = $ikon[$i - 1];
 
-                DB::table('page_sections')->where('id', $row->id)->update([
-                    'data' => json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ]);
+                $updateJson('page_sections', (int) $row->id, 'data', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             }
         }
     }

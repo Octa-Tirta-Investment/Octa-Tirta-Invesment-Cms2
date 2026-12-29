@@ -49,12 +49,32 @@ return [
 
         'uploads' => [
             'driver' => 'local',
-            // Tanpa storage:link. Di cPanel, isi UPLOADS_ROOT ke folder yang bisa ditulis,
-            // mis. /home/USER/public_html/uploads
+            // Tanpa storage:link. Di cPanel/Render Persistent Disk, isi UPLOADS_ROOT ke
+            // folder yang bisa ditulis, mis. /var/www/html/public/uploads
             'root' => env('UPLOADS_ROOT', public_path('uploads')),
             // URL relatif supaya pratinjau unggahan tetap jalan walau admin membuka
             // situs lewat localhost, 127.0.0.1, atau domain lain dari APP_URL.
             'url' => '/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        /*
+        | Cloudflare R2 (kompatibel S3) untuk media permanen di production.
+        | Aktifkan dengan MEDIA_DISK=r2. Kredensial hanya dibaca dari environment
+        | (tidak pernah dikirim ke frontend); URL publik memakai R2_PUBLIC_URL atau
+        | custom domain bucket.
+        */
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'url' => env('R2_PUBLIC_URL'),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', true),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

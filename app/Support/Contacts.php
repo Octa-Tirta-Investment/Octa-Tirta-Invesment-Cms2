@@ -72,8 +72,148 @@ class Contacts
      */
     public static function youtubeUrl(?string $url): ?string
     {
+        return self::validHttpUrl($url);
+    }
+
+    /**
+     * Daftar media sosial yang bisa diatur admin: kunci setting => label.
+     *
+     * @var array<string, string>
+     */
+    public const SOCIALS = [
+        'instagram' => 'Instagram',
+        'facebook' => 'Facebook',
+        'linkedin' => 'LinkedIn',
+        'youtube' => 'YouTube',
+        'tiktok' => 'TikTok',
+        'whatsapp' => 'WhatsApp',
+    ];
+
+    /**
+     * URL http/https yang valid (tanpa spasi, host ada). Selain itu null,
+     * sehingga javascript:, data:, dan teks sembarang tidak pernah tampil.
+     */
+    public static function validHttpUrl(?string $url): ?string
+    {
         $url = trim((string) $url);
 
-        return $url === '' ? null : $url;
+        if ($url === '' || preg_match('/\s/', $url)) {
+            return null;
+        }
+
+        if (! filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        return $url;
+    }
+
+    /**
+     * Daftar tautan media sosial yang terisi dan valid, urut sesuai SOCIALS.
+     * Platform yang kosong/tidak valid tidak ditampilkan ikonnya.
+     *
+     * @param  array<string, mixed>  $values  kunci platform => URL (atau nomor WA)
+     * @return array<int, array{key: string, label: string, url: string}>
+     */
+    public static function socialLinks(array $values): array
+    {
+        $hasil = [];
+
+        foreach (self::SOCIALS as $key => $label) {
+            $url = $values[$key] ?? null;
+
+            if ($key === 'whatsapp' && filled($url)) {
+                $url = str_starts_with((string) $url, 'http')
+                    ? $url
+                    : self::whatsappLink(is_string($url) ? $url : null);
+            }
+
+            $valid = self::validHttpUrl(is_string($url) ? $url : null);
+
+            if ($valid !== null) {
+                $hasil[] = ['key' => $key, 'label' => $label, 'url' => $valid];
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Whitelist host Google Maps untuk tautan berbagi ("Buka Lokasi").
+     *
+     * @var array<int, string>
+     */
+    private const MAPS_HOSTS = [
+        'google.com',
+        'www.google.com',
+        'maps.google.com',
+        'google.co.id',
+        'www.google.co.id',
+        'maps.google.co.id',
+        'maps.app.goo.gl',
+        'goo.gl',
+    ];
+
+    /**
+     * Whitelist host iframe embed Google Maps.
+     *
+     * @var array<int, string>
+     */
+    private const MAPS_EMBED_HOSTS = [
+        'www.google.com',
+        'google.com',
+        'maps.google.com',
+        'www.google.co.id',
+        'google.co.id',
+        'maps.google.co.id',
+    ];
+
+    /**
+     * URL Google Maps (tautan berbagi/lokasi) yang valid; null bila bukan
+     * http/https atau bukan domain Google Maps yang dikenal.
+     */
+    public static function googleMapsUrl(?string $url): ?string
+    {
+        $url = self::validHttpUrl($url);
+
+        if ($url === null) {
+            return null;
+        }
+
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return in_array($host, self::MAPS_HOSTS, true) ? $url : null;
+    }
+
+    /**
+     * URL embed Google Maps yang valid dan aman untuk atribut src iframe.
+     *
+     * Hanya https, domain whitelist, dan path /maps/embed... . HTML iframe
+     * utuh yang ditempel admin ke kolom ini ditolak (bukan URL valid).
+     */
+    public static function googleMapsEmbedUrl(?string $url): ?string
+    {
+        $url = self::validHttpUrl($url);
+
+        if ($url === null) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        if ($scheme !== 'https' || ! in_array($host, self::MAPS_EMBED_HOSTS, true)) {
+            return null;
+        }
+
+        return preg_match('#^/maps/embed(?:/|$)#', $path) === 1 ? $url : null;
     }
 }

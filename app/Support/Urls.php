@@ -48,7 +48,7 @@ class Urls
             return null;
         }
 
-        return asset('uploads/'.ltrim($path, '/'));
+        return Media::url($path);
     }
 
     public static function home(?string $locale = null): string

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Portfolios\RelationManagers;
 use App\Filament\Support\Bilingual;
 use App\Filament\Support\ImageUpload;
 use App\Models\PortfolioImage;
+use App\Support\Media;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -58,7 +59,7 @@ class GalleryRelationManager extends RelationManager
             ->columns([
                 ImageColumn::make('image_path')
                     ->label('Gambar')
-                    ->disk('uploads')
+                    ->disk(Media::diskName())
                     ->imageHeight(60)
                     ->imageWidth(90)
                     ->extraImgAttributes(['style' => 'object-fit: cover;'])

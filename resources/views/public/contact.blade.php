@@ -26,6 +26,12 @@
 
   $jeda = ['youtube' => 0, 'whatsapp' => 1, 'email' => 2];
 
+  // Peta hanya ditampilkan bila sakelar aktif dan URL lolos validasi whitelist.
+  $address = (string) (Setting::text('address') ?? '');
+  $petaAktif = Setting::enabled('maps_enabled');
+  $mapsEmbedUrl = $petaAktif ? \App\Support\Contacts::googleMapsEmbedUrl(Setting::get('maps_embed_url')) : null;
+  $mapsUrl = $petaAktif ? \App\Support\Contacts::googleMapsUrl(Setting::get('maps_url')) : null;
+
   $kartu = [];
 
   if ($youtube = Setting::youtubeUrl()) {
@@ -122,5 +128,40 @@
 
     </div>
   </section>
+
+  @if ($mapsEmbedUrl || $mapsUrl)
+    <!-- ==================== LOKASI / GOOGLE MAPS ==================== -->
+    <section class="max-w-5xl mx-auto px-6 pb-16">
+      <div class="contact-map-card animate-on-scroll">
+        @if ($mapsEmbedUrl)
+          <div class="contact-map-frame">
+            <iframe src="{{ $mapsEmbedUrl }}" title="{{ app()->getLocale() === 'en' ? 'Location Map' : 'Peta Lokasi' }}"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        @endif
+
+        <div class="contact-map-footer">
+          <div>
+            <h3 class="font-bold text-[var(--forest)] text-lg">
+              {{ app()->getLocale() === 'en' ? 'Our Location' : 'Lokasi Kami' }}</h3>
+            @if ($address)
+              <p class="text-gray-600 text-sm mt-1">{{ $address }}</p>
+            @endif
+          </div>
+
+          @if ($mapsUrl)
+            <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="contact-map-button">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>{{ app()->getLocale() === 'en' ? 'Open Location in Google Maps' : 'Buka Lokasi di Google Maps' }}</span>
+            </a>
+          @endif
+        </div>
+      </div>
+    </section>
+  @endif
 
 @endsection

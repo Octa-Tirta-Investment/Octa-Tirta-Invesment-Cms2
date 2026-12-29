@@ -145,6 +145,16 @@ class UmumKontak extends Page
         Setting::set('whatsapp_number', $data['whatsapp_number'], 'kontak');
         Setting::set('youtube_url', Contacts::youtubeUrl($data['youtube_url'] ?? null) ?? '', 'kontak');
 
+        foreach (['instagram_url', 'facebook_url', 'linkedin_url', 'tiktok_url'] as $sosial) {
+            Setting::set($sosial, Contacts::validHttpUrl($data[$sosial] ?? null) ?? '', 'kontak');
+        }
+
+        foreach (['maps_url' => Contacts::googleMapsUrl(...), 'maps_embed_url' => Contacts::googleMapsEmbedUrl(...)] as $kunci => $normalisasi) {
+            Setting::set($kunci, $normalisasi($data[$kunci] ?? null) ?? '', 'kontak');
+        }
+
+        Setting::set('maps_enabled', (bool) ($data['maps_enabled'] ?? false), 'kontak');
+
         Setting::set('audio_path', $data['audio_path'], 'media');
         Setting::set('audio_enabled', (bool) ($data['audio_enabled'] ?? false), 'media');
 
@@ -175,6 +185,13 @@ class UmumKontak extends Page
             'phone_display' => Setting::get('phone_display', ''),
             'whatsapp_number' => Setting::get('whatsapp_number', ''),
             'youtube_url' => Setting::get('youtube_url', ''),
+            'instagram_url' => Setting::get('instagram_url', ''),
+            'facebook_url' => Setting::get('facebook_url', ''),
+            'linkedin_url' => Setting::get('linkedin_url', ''),
+            'tiktok_url' => Setting::get('tiktok_url', ''),
+            'maps_url' => Setting::get('maps_url', ''),
+            'maps_embed_url' => Setting::get('maps_embed_url', ''),
+            'maps_enabled' => Setting::enabled('maps_enabled'),
             'audio_path' => Setting::get('audio_path'),
             'audio_enabled' => Setting::enabled('audio_enabled'),
         ];
