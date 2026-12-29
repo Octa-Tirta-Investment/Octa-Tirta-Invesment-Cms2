@@ -39,6 +39,15 @@ class PageSeeder extends Seeder
                     ->where('sort_order', $sortOrder)
                     ->exists();
 
+                // Blok tunggal (mis. Hero di Beranda) tidak dibuat ulang walau
+                // admin sudah mengubah urutannya atau menyembunyikannya.
+                if (! $ada && PageSection::isSingleton($page->key, $bagian['type'])) {
+                    $ada = PageSection::withTrashed()
+                        ->where('page_id', $page->id)
+                        ->where('type', $bagian['type'])
+                        ->exists();
+                }
+
                 if ($ada) {
                     continue;
                 }

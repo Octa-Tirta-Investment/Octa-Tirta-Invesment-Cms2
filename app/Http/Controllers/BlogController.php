@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\Urls;
@@ -57,7 +58,10 @@ class BlogController extends Controller
 
         return view('public.blog', [
             'page' => $page,
-            'sections' => $page->sections()->where('is_visible', true)->get(),
+            'sections' => PageSection::displayed(
+                $page->sections()->where('is_visible', true)->get(),
+                $page->key,
+            ),
             'posts' => $posts,
             'categories' => Category::query()->ordered()->get(),
             'jumlah' => $jumlah,

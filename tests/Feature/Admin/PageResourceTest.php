@@ -16,7 +16,9 @@ use Database\Seeders\SettingSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -258,26 +260,33 @@ class PageResourceTest extends TestCase
     public function test_hero_menyimpan_slide_gambar_video_dan_tombol(): void
     {
         $home = $this->halaman('home');
+        $hero = $home->sections()->where('type', PageSection::TYPE_HERO)->firstOrFail();
 
-        $this->bagian($home, [
-            'type' => PageSection::TYPE_HERO,
-            'is_visible' => true,
-            'eyebrow' => ['id' => 'JUDUL KECIL', 'en' => 'SMALL TITLE'],
-            'heading' => ['id' => 'Judul Hero Baru', 'en' => 'New Hero Title'],
-            'body' => ['id' => 'Deskripsi hero baru', 'en' => 'New hero description'],
-            'data' => [
-                'slides' => [
-                    ['type' => 'image', 'media' => [UploadedFile::fake()->image('latar.png', 1920, 1080)]],
-                    ['type' => 'video', 'media' => [UploadedFile::fake()->create('latar.mp4', 5000, 'video/mp4')]],
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('edit', $hero)
+            ->fillForm([
+                'type' => PageSection::TYPE_HERO,
+                'is_visible' => true,
+                'eyebrow' => ['id' => 'JUDUL KECIL', 'en' => 'SMALL TITLE'],
+                'heading' => ['id' => 'Judul Hero Baru', 'en' => 'New Hero Title'],
+                'body' => ['id' => 'Deskripsi hero baru', 'en' => 'New hero description'],
+                'data' => [
+                    'slides' => [
+                        ['type' => 'image', 'media' => [UploadedFile::fake()->image('latar.png', 1920, 1080)]],
+                        ['type' => 'video', 'media' => [UploadedFile::fake()->create('latar.mp4', 5000, 'video/mp4')]],
+                    ],
+                    'buttons' => [
+                        ['label' => ['id' => 'Lihat Layanan', 'en' => 'View Services'], 'url' => 'layanan.html', 'style' => 'primary'],
+                        ['label' => ['id' => 'Hubungi Kami', 'en' => 'Contact Us'], 'url' => 'https://wa.me/628151884883', 'style' => 'outline'],
+                    ],
                 ],
-                'buttons' => [
-                    ['label' => ['id' => 'Lihat Layanan', 'en' => 'View Services'], 'url' => 'layanan.html', 'style' => 'primary'],
-                    ['label' => ['id' => 'Hubungi Kami', 'en' => 'Contact Us'], 'url' => 'https://wa.me/628151884883', 'style' => 'outline'],
-                ],
-            ],
-        ])->assertHasNoTableActionErrors();
+            ])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
 
-        $hero = PageSection::query()->where('page_id', $home->id)->where('type', 'hero')->orderByDesc('id')->firstOrFail();
+        $hero->refresh();
 
         $this->assertSame('Judul Hero Baru', $hero->t('heading', 'id'));
         $this->assertCount(2, $hero->data['slides']);
@@ -298,21 +307,35 @@ class PageResourceTest extends TestCase
         $this->assertSame(['required', 'file', 'max:'.$batasServer], config('livewire.temporary_file_upload.rules'));
         $this->assertGreaterThan(20480, ImageUpload::maxKb());
 
-        $videoBesar = $this->bagian($home, [
-            'type' => PageSection::TYPE_HERO,
-            'heading' => ['id' => 'Video Besar'],
-            'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('besar.mp4', 20481, 'video/mp4')]]]],
-        ])->assertHasTableActionErrors();
+        $hero = $home->sections()->where('type', PageSection::TYPE_HERO)->firstOrFail();
+
+        $videoBesar = Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('edit', $hero)
+            ->fillForm([
+                'type' => PageSection::TYPE_HERO,
+                'heading' => ['id' => 'Video Besar'],
+                'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('besar.mp4', 20481, 'video/mp4')]]]],
+            ])
+            ->callMountedTableAction()
+            ->assertHasTableActionErrors();
 
         $this->assertStringContainsString('20 MB', json_encode($videoBesar->instance()->getErrorBag()->toArray()));
         $this->assertSame($awal, $home->sections()->where('type', 'hero')->count());
 
         // Berkas bukan MP4 ditolak oleh aturan form (hanya MP4 yang diterima).
-        $hasil = $this->bagian($home, [
-            'type' => PageSection::TYPE_HERO,
-            'heading' => ['id' => 'Bukan MP4'],
-            'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('klip.avi', 500, 'video/x-msvideo')]]]],
-        ])->assertHasTableActionErrors();
+        $hasil = Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('edit', $hero)
+            ->fillForm([
+                'type' => PageSection::TYPE_HERO,
+                'heading' => ['id' => 'Bukan MP4'],
+                'data' => ['slides' => [['type' => 'video', 'media' => [UploadedFile::fake()->create('klip.avi', 500, 'video/x-msvideo')]]]],
+            ])
+            ->callMountedTableAction()
+            ->assertHasTableActionErrors();
 
         $this->assertStringContainsString('MP4', json_encode($hasil->instance()->getErrorBag()->toArray()));
         $this->assertSame($awal, $home->sections()->where('type', 'hero')->count());
@@ -321,15 +344,22 @@ class PageResourceTest extends TestCase
     public function test_tombol_hero_dengan_tautan_tidak_valid_ditolak(): void
     {
         $home = $this->halaman('home');
+        $hero = $home->sections()->where('type', PageSection::TYPE_HERO)->firstOrFail();
 
-        $this->bagian($home, [
-            'type' => PageSection::TYPE_HERO,
-            'heading' => ['id' => 'Hero'],
-            'data' => [
-                'slides' => [['type' => 'image', 'media' => [UploadedFile::fake()->image('l.png', 1920, 1080)]]],
-                'buttons' => [['label' => ['id' => 'Jahat'], 'url' => 'javascript:alert(1)', 'style' => 'primary']],
-            ],
-        ])->assertHasTableActionErrors();
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('edit', $hero)
+            ->fillForm([
+                'type' => PageSection::TYPE_HERO,
+                'heading' => ['id' => 'Hero'],
+                'data' => [
+                    'slides' => [['type' => 'image', 'media' => [UploadedFile::fake()->image('l.png', 1920, 1080)]]],
+                    'buttons' => [['label' => ['id' => 'Jahat'], 'url' => 'javascript:alert(1)', 'style' => 'primary']],
+                ],
+            ])
+            ->callMountedTableAction()
+            ->assertHasTableActionErrors();
     }
 
     public function test_urutan_naik_turun_dan_sembunyikan_bagian(): void
@@ -478,4 +508,127 @@ class PageResourceTest extends TestCase
         $page->delete();
         $this->get('/')->assertOk()->assertDontSee('Program Baru');
     }
+
+    public function test_blok_tunggal_kedua_ditolak_lewat_model_dan_form(): void
+    {
+        $home = $this->halaman('home');
+
+        // Lewat model: Hero kedua di Beranda ditolak.
+        try {
+            PageSection::query()->create([
+                'page_id' => $home->id,
+                'type' => PageSection::TYPE_HERO,
+                'heading' => ['id' => 'Hero Kedua', 'en' => 'Second Hero'],
+                'is_visible' => true,
+            ]);
+            $this->fail('Blok Hero kedua seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('type', $e->errors());
+        }
+
+        $this->assertSame(1, $home->sections()->where('type', PageSection::TYPE_HERO)->count());
+
+        // Lewat form: kosongkan satu jenis agar tombol Tambah aktif, lalu coba
+        // menambahkan Hero yang sudah ada.
+        $home->sections()->where('type', PageSection::TYPE_PARTNERS)->forceDelete();
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('create')
+            ->fillForm([
+                'type' => PageSection::TYPE_HERO,
+                'heading' => ['id' => 'Hero Lewat Form'],
+            ])
+            ->callMountedTableAction()
+            ->assertHasTableActionErrors(['type']);
+
+        $this->assertSame(1, $home->sections()->where('type', PageSection::TYPE_HERO)->count());
+    }
+
+    public function test_tombol_tambah_bagian_nonaktif_bila_semua_jenis_sudah_ada(): void
+    {
+        $home = $this->halaman('home');
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->assertTableActionDisabled('create');
+
+        // Hapus permanen satu jenis -> tombol Tambah aktif lagi.
+        $home->sections()->where('type', PageSection::TYPE_PARTNERS)->forceDelete();
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->assertTableActionEnabled('create');
+    }
+
+    public function test_status_tampil_bagian_di_tabel_admin(): void
+    {
+        $home = $this->halaman('home');
+        $hero = $home->sections()->where('type', PageSection::TYPE_HERO)->firstOrFail();
+
+        $this->assertTrue($hero->isAktifTampil());
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->assertSee('Tampil di website');
+
+        $hero->update(['is_visible' => false]);
+        $this->assertFalse($hero->fresh()->isAktifTampil());
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->assertSee('Disembunyikan');
+    }
+
+    public function test_bagian_kembar_lama_dinonaktifkan_tanpa_dihapus(): void
+    {
+        $home = $this->halaman('home');
+        $hero = $home->sections()->where('type', PageSection::TYPE_HERO)->firstOrFail();
+
+        // Simulasikan data kembar dari sebelum aturan blok tunggal ada.
+        $kembarId = DB::table('page_sections')->insertGetId([
+            'page_id' => $home->id,
+            'type' => PageSection::TYPE_HERO,
+            'heading' => json_encode(['id' => 'Hero Kembar Lama', 'en' => 'Old Twin Hero']),
+            'is_visible' => true,
+            'sort_order' => 2,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Website hanya merender Hero pertama (sesuai urutan).
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($hero->t('heading', 'id'))
+            ->assertDontSee('Hero Kembar Lama');
+
+        // Migrasi merapikan data lama: kembar disembunyikan, tidak dihapus.
+        $migration = require database_path('migrations/2026_12_29_000021_nonaktifkan_bagian_kembar.php');
+        $migration->up();
+
+        $kembar = PageSection::withTrashed()->findOrFail($kembarId);
+
+        $this->assertFalse($kembar->is_visible);
+        $this->assertNull($kembar->deleted_at);
+        $this->assertTrue($hero->fresh()->is_visible);
+
+        // Menyalakan kembali blok kembar lewat admin membuat blok utama
+        // disembunyikan (tidak dihapus) dan blok yang dinyalakan yang tampil.
+        $kembar->update(['is_visible' => true]);
+
+        $this->assertFalse($hero->fresh()->is_visible);
+        $this->assertNull($hero->fresh()->deleted_at);
+        $this->assertTrue($kembar->fresh()->isAktifTampil());
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Hero Kembar Lama')
+            ->assertDontSee($hero->t('heading', 'id'));
+    }
+
 }

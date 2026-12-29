@@ -39,6 +39,8 @@ class SectionForm
             ->mapWithKeys(fn (string $tipe): array => [$tipe => PageSection::TYPE_LABELS[$tipe]])
             ->all();
 
+        $tersedia = PageSection::availableTypes($page);
+
         return $schema
             ->columns(1)
             ->components([
@@ -47,15 +49,24 @@ class SectionForm
                         Select::make('type')
                             ->label('Jenis blok')
                             ->options($jenis)
-                            ->default(fn (): string => (string) array_key_first($jenis))
+                            ->default(fn (): ?string => $tersedia[0] ?? null)
                             ->required()
                             ->native(false)
                             ->selectablePlaceholder(false)
                             ->live()
                             ->disabled(fn (?PageSection $record): bool => $record !== null)
-                            ->helperText(fn (?PageSection $record): string => $record !== null
-                                ? 'Jenis blok tidak bisa diubah. Buat bagian baru bila ingin jenis lain.'
-                                : 'Isian di bawah menyesuaikan jenis blok yang dipilih.')
+                            ->disableOptionWhen(fn (string $value, ?PageSection $record): bool => in_array($value, self::jenisTerpakai($page, $record), true))
+                            ->rule(fn (?PageSection $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($page, $record): void {
+                                if (in_array((string) $value, self::jenisTerpakai($page, $record), true)) {
+                                    $label = PageSection::TYPE_LABELS[(string) $value] ?? (string) $value;
+                                    $fail("Bagian \"{$label}\" sudah ada di halaman ini. Ubah bagian yang sudah ada agar perubahan pasti tampil di website.");
+                                }
+                            })
+                            ->helperText(fn (?PageSection $record): string => match (true) {
+                                $record !== null => 'Jenis blok tidak bisa diubah. Buat bagian baru bila ingin jenis lain.',
+                                $tersedia === [] => 'Semua jenis bagian untuk halaman ini sudah ada. Ubah bagian yang tersedia di tabel di bawah.',
+                                default => 'Isian di bawah menyesuaikan jenis blok yang dipilih.',
+                            })
                             ->afterStateUpdated(fn (Select $component) => self::schemaAnak($component, 'dynamicFields')?->fill())
                             ->validationMessages(['required' => 'Jenis blok wajib dipilih.']),
 
@@ -69,6 +80,28 @@ class SectionForm
                     ->key('dynamicFields', isInheritable: false)
                     ->schema(fn (Get $get): array => self::bagian((string) $get('type'))),
             ]);
+    }
+
+    /**
+     * Jenis blok tunggal yang sudah dipakai halaman ini (selain bagian yang
+     * sedang diedit), sehingga tidak boleh dipilih lagi.
+     *
+     * @return array<int, string>
+     */
+    public static function jenisTerpakai(Page $page, ?PageSection $record): array
+    {
+        $tunggal = PageSection::singletonTypes($page->key);
+
+        if ($tunggal === []) {
+            return [];
+        }
+
+        return PageSection::query()
+            ->where('page_id', $page->id)
+            ->whereIn('type', $tunggal)
+            ->when($record !== null, fn ($query) => $query->whereKeyNot($record->getKey()))
+            ->pluck('type')
+            ->all();
     }
 
     /**

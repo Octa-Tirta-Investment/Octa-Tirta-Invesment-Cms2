@@ -63,6 +63,21 @@ class SectionsRelationManager extends RelationManager
                     ->state(fn (PageSection $record): string => $record->ringkasan())
                     ->wrap(),
 
+                TextColumn::make('status_tampil')
+                    ->label('Status di website')
+                    ->badge()
+                    ->state(fn (PageSection $record): string => match (true) {
+                        $record->trashed() => 'Di sampah',
+                        $record->isAktifTampil() => 'Tampil di website',
+                        (bool) $record->is_visible => 'Tidak tampil (kembar)',
+                        default => 'Disembunyikan',
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'Tampil di website' => 'success',
+                        'Tidak tampil (kembar)' => 'warning',
+                        default => 'gray',
+                    }),
+
                 ToggleColumn::make('is_visible')
                     ->label('Tampil'),
             ])
@@ -93,7 +108,11 @@ class SectionsRelationManager extends RelationManager
                     ->modalHeading('Tambah bagian')
                     ->modalSubmitActionLabel('Simpan')
                     ->modalCancelActionLabel('Batal')
-                    ->successNotificationTitle('Bagian ditambahkan'),
+                    ->successNotificationTitle('Bagian ditambahkan')
+                    ->disabled(fn (): bool => $this->semuaJenisSudahAda())
+                    ->tooltip(fn (): ?string => $this->semuaJenisSudahAda()
+                        ? 'Semua jenis bagian untuk halaman ini sudah ada. Ubah bagian yang tersedia di tabel.'
+                        : null),
             ])
             ->recordActions([
                 Action::make('naik')
@@ -144,8 +163,21 @@ class SectionsRelationManager extends RelationManager
                     ->modalHeading('Tambah bagian')
                     ->modalSubmitActionLabel('Simpan')
                     ->modalCancelActionLabel('Batal')
-                    ->successNotificationTitle('Bagian ditambahkan'),
+                    ->successNotificationTitle('Bagian ditambahkan')
+                    ->disabled(fn (): bool => $this->semuaJenisSudahAda()),
             ]);
+    }
+
+    /**
+     * Halaman bawaan yang semua jenis bagiannya sudah ada tidak perlu tombol
+     * tambah (mis. Beranda: Hero, Teks, Sertifikat, Mitra).
+     */
+    protected function semuaJenisSudahAda(): bool
+    {
+        /** @var Page $page */
+        $page = $this->getOwnerRecord();
+
+        return PageSection::availableTypes($page) === [];
     }
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool

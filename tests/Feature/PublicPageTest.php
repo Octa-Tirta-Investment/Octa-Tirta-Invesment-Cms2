@@ -7,6 +7,7 @@ use App\Models\PageSection;
 use App\Models\Post;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -271,5 +272,52 @@ class PublicPageTest extends TestCase
             ->assertOk()
             ->assertSee('<meta property="og:type" content="article">', false)
             ->assertSee('<meta property="og:url" content="'.$post->url().'">', false);
+    }
+
+    public function test_urutan_bagian_beranda_mengikuti_sort_order_admin(): void
+    {
+        $home = $this->halaman('home');
+
+        // Mitra digeser ke paling atas.
+        $home->sections()->where('type', 'partners')->update(['sort_order' => 0]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['id="mitra"', 'id="beranda"', 'id="portofolio"'], false);
+
+        // Hero dipindah ke bawah Teks.
+        $home->sections()->where('type', 'hero')->update(['sort_order' => 3]);
+        $home->sections()->where('type', 'rich_text')->update(['sort_order' => 1]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['id="mitra"', 'id="portofolio"', 'id="beranda"'], false);
+    }
+
+    public function test_bagian_kembar_lama_tidak_ikut_tampil_di_beranda(): void
+    {
+        $home = $this->halaman('home');
+        $hero = $home->sections()->where('type', 'hero')->firstOrFail();
+
+        DB::table('page_sections')->insert([
+            'page_id' => $home->id,
+            'type' => 'hero',
+            'heading' => json_encode(['id' => 'Hero Kembar Lama', 'en' => 'Old Twin Hero']),
+            'is_visible' => true,
+            'sort_order' => 2,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($hero->t('heading', 'id'))
+            ->assertDontSee('Hero Kembar Lama');
+
+        // Bagian kembar juga tidak menutupi bagian lain yang sah.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="portofolio"', false)
+            ->assertSee('id="mitra"', false);
     }
 }

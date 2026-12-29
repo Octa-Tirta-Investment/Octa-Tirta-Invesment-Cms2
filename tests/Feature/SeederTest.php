@@ -104,7 +104,7 @@ class SeederTest extends TestCase
             'pages' => 8,
             'page_sections' => 17,
             'menu_items' => 13,    // 7 header + 2 submenu + 4 footer
-            'settings' => 51,      // 13 pengaturan umum + 38 teks website (halaman Blog kembali ke tampilan blog.html lama)
+            'settings' => 55,      // 13 pengaturan umum + 42 teks website (38 teks + 4 label tombol bahasa)
         ], $this->jumlahSekarang());
     }
 
@@ -135,6 +135,22 @@ class SeederTest extends TestCase
         $this->assertSame('BAIS Diubah Admin', $partner->fresh()->name);
         $this->assertSame('Judul Baru', $service->fresh()->title['id']);
         $this->assertSame(12, Partner::count());
+    }
+
+    public function test_seeder_tidak_menggandakan_bagian_setelah_urutan_atau_tampil_diubah_admin(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $home = Page::where('key', 'home')->firstOrFail();
+        $hero = $home->sections()->where('type', 'hero')->firstOrFail();
+        $hero->update(['sort_order' => 9, 'is_visible' => false]);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(17, PageSection::withTrashed()->count());
+        $this->assertSame(1, $home->sections()->where('type', 'hero')->count());
+        $this->assertFalse($hero->fresh()->is_visible);
+        $this->assertSame(9, $hero->fresh()->sort_order);
     }
 
     public function test_media_legacy_tersalin_ke_disk_uploads(): void
