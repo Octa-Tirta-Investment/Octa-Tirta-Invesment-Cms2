@@ -9,25 +9,27 @@ use RuntimeException;
 class SuperAdminSeeder extends Seeder
 {
     /**
-     * Membuat akun Super Admin pertama dari ADMIN_EMAIL dan ADMIN_PASSWORD di .env.
+     * Membuat akun Super Admin pertama dari ADMIN_EMAIL dan ADMIN_PASSWORD
+     * (config/admin.php membaca environment variable tersebut).
      *
      * Menjalankan ulang seeder ini tidak menggandakan akun dan tidak menimpa
      * data yang sudah diubah admin (AGENTS.md aturan 13).
      */
     public function run(): void
     {
-        $email = trim((string) env('ADMIN_EMAIL', ''));
-        $password = (string) env('ADMIN_PASSWORD', '');
+        // Dibaca lewat config (config/admin.php) agar tetap benar saat config:cache aktif.
+        $email = trim((string) config('admin.email', ''));
+        $password = (string) config('admin.password', '');
 
         if ($email === '') {
             throw new RuntimeException(
-                'ADMIN_EMAIL belum diisi di file .env. Isi ADMIN_EMAIL dan ADMIN_PASSWORD, lalu jalankan lagi.'
+                'ADMIN_EMAIL belum diisi. Isi ADMIN_EMAIL dan ADMIN_PASSWORD di Environment Variables (atau file .env), lalu jalankan lagi.'
             );
         }
 
         if (trim($password) === '') {
             throw new RuntimeException(
-                'ADMIN_PASSWORD kosong di file .env. Isi ADMIN_PASSWORD dengan password yang kuat, lalu jalankan lagi.'
+                'ADMIN_PASSWORD kosong. Isi ADMIN_PASSWORD dengan password yang kuat, lalu jalankan lagi.'
             );
         }
 

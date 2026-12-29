@@ -174,9 +174,11 @@ Untuk website baru yang belum punya data production, cukup jalankan
 
 - SQLite in-memory: `php artisan test --compact`.
 - MariaDB lokal (database uji `octa_cms_test`): `vendor/bin/phpunit -c phpunit.mariadb.xml`.
-- PostgreSQL lokal: belum tersedia di lingkungan pengembangan (PHP lokal tidak
-  punya `pdo_pgsql`, tidak ada server PostgreSQL). Tes integrasi PostgreSQL akan
-  berjalan otomatis bila variabel berikut tersedia:
+- PostgreSQL: **sudah diuji** (29 Des 2026) di dalam Docker — container PHP 8.3.27
+  dengan `pdo_pgsql` + `postgres:16`, database uji `octa_cms_test` (seluruh suite
+  **349 tes, 1 dilewati**, 3.047 assertion; `PostgresCompatibilityTest` 3 tes lulus).
+  PHP lokal di komputer pengembangan tidak punya `pdo_pgsql`, jadi tes integrasi
+  PostgreSQL berjalan otomatis bila variabel berikut tersedia:
 
 ```powershell
 $env:PG_TEST_DB = 'octa_cms_test'
@@ -193,8 +195,10 @@ tidak pernah menyentuh database kerja `octa_cms`.
 
 ## 9. Keterbatasan yang jujur
 
-- Koneksi dan migrasi nyata ke PostgreSQL belum diuji karena ketiadaan server
-  dan ekstensi `pdo_pgsql` di mesin pengembangan; 1 tes integrasi ditandai
-  *skipped*.
+- PostgreSQL sudah diuji nyata di Docker (PostgreSQL 16 + PHP 8.3.27) dan seluruh
+  suite lulus di driver `pgsql` (1 tes integrasi ditandai *skipped* hanya bila
+  `PG_TEST_DB` tidak diisi).
 - Kompatibilitas MariaDB/MySQL sudah diuji ulang setelah perubahan Tahap C.
+- Yang **belum** diuji: koneksi ke database production Render (kredensial belum
+  ada), dan pemindahan data production antar-driver (menunggu persetujuan).
 - Rencana migrasi data production wajib disetujui pemilik sebelum dijalankan.

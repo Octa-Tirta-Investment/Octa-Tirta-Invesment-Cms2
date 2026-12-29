@@ -4,10 +4,11 @@ Dokumen ini menjelaskan cara men-deploy CMS Octa Tirta (Laravel 13 + Filament 5)
 ke Render memakai Docker. Semua nilai rahasia di dokumen ini hanya **placeholder**;
 jangan pernah menaruh kredensial asli di repository.
 
-> Status: konfigurasi Docker/Render sudah disiapkan dan diuji sejauh lingkungan
-> lokal mengizinkan (tes aplikasi, cache, build aset Vite). Build image Docker
-> dan deploy ke Render **belum diuji** karena Docker daemon dan akun Render tidak
-> tersedia di lingkungan pengembangan. Lihat bagian "Yang belum diuji".
+> Status: konfigurasi Docker/Render sudah disiapkan dan diuji lokal, termasuk
+> `docker build -t octa-cms .` dan menjalankan container produksi (Apache di
+> `$PORT`, `/up` 200, migrasi + cache berhasil) terhadap MariaDB 10.11 dan
+> PostgreSQL 16. Deploy nyata ke Render **belum diuji** karena akun Render dan
+> kredensial R2 belum tersedia. Lihat bagian "Yang belum diuji".
 
 ## 1. Ringkasan arsitektur
 
@@ -195,9 +196,12 @@ Bila belum memakai R2:
 
 ## 12. Yang belum diuji di lingkungan pengembangan
 
-- `docker build -t octa-cms .` dan menjalankan container: Docker daemon tidak
-  berjalan di mesin pengembangan.
 - Deploy nyata ke Render, koneksi PostgreSQL Render, dan upload nyata ke R2:
   kredensial/akun tidak tersedia.
-- Verifikasi: `php artisan config:cache`, `route:cache`, `view:cache`, build Vite,
-  dan seluruh tes aplikasi sudah dijalankan lokal (lihat `docs/progress.md`).
+- Verifikasi yang **sudah** dijalankan (29 Des 2026, Docker Desktop):
+  `docker build -t octa-cms .` berhasil; container produksi dinyalakan dengan
+  MariaDB 10.11 + `MEDIA_DISK=uploads`, `octa:config-check` lolos, semua migrasi
+  berjalan, `config:cache`/`route:cache`/`view:cache` sukses, Apache mendengarkan
+  `$PORT`, `/up` → 200, `/` → 200 setelah `db:seed` manual, `/admin` → 302;
+  seluruh tes lulus di SQLite in-memory, MariaDB 10.11, dan PostgreSQL 16.
+  Lihat `docs/progress.md` butir 27.

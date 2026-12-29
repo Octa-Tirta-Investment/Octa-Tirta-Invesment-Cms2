@@ -1150,10 +1150,24 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
      `php artisan config:cache`, `route:cache`, `view:cache` berhasil (lalu cache dibersihkan);
      `npm run build` sukses (Vite 871 ms); `php artisan octa:config-check` gagal dengan pesan jelas pada .env
      lokal (seharusnya begitu), `octa:media-migrate --help` menampilkan opsi `--dry-run/--source/--disk/--force`.
-   - **Tidak bisa diuji di lingkungan pengembangan**: `docker build -t octa-cms .` dan menjalankan
-     container (Docker daemon tidak aktif), deploy nyata ke Render, koneksi PostgreSQL nyata
-     (`pdo_pgsql` tidak terpasang, tidak ada server PostgreSQL), upload/unduh nyata ke Cloudflare R2
-     (kredensial tidak tersedia), migrasi data production (menunggu persetujuan pemilik).
+   - **Verifikasi lanjutan (29 Des 2026, Docker Desktop di komputer pengembangan)**:
+     `docker build -t octa-cms .` **berhasil** (multi-stage: vendor, aset Vite, runtime PHP 8.3.27);
+     container produksi dijalankan dengan MariaDB 10.11 + `APP_ENV=production` + `MEDIA_DISK=uploads`:
+     `octa:config-check` lolos, `octa:migrate` menjalankan semua migrasi (termasuk dua migrasi JSON),
+     `config:cache`/`route:cache`/`view:cache` sukses, Apache mendengarkan `PORT=8080`, `/up` → **200**,
+     `/` → 200 setelah `db:seed` (seeder tidak jalan otomatis saat start), `/admin` → 302 (login).
+     Seluruh tes dijalankan di container PHP 8.3.27 dengan ekstensi lengkap: **SQLite in-memory 349 tes
+     (3.047 assertion, 1 dilewati)**, **MariaDB 10.11 (`phpunit.mariadb.xml`) 349 tes lulus 1 dilewati**,
+     **PostgreSQL 16 (database uji `octa_cms_test`, `DB_CONNECTION=pgsql`) 349 tes lulus 1 dilewati**,
+     dan tes integrasi `PostgresCompatibilityTest` (3 tes, 27 assertion) lulus saat
+     `PG_TEST_DB=octa_cms_test` diisi. `pint --test` bersih (251 berkas), `npm run build` sukses.
+   - **Perapian pasca-verifikasi**: `database/seeders/SuperAdminSeeder.php` tidak lagi memanggil `env()`
+     langsung tetapi lewat `config/admin.php` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), supaya tetap benar saat
+     `config:cache` aktif; `tests/Feature/SuperAdminSeederTest.php` ikut disesuaikan. Pesan galat seeder
+     menyebut Environment Variables (Render), bukan hanya `.env`.
+   - **Belum bisa diuji (menunggu hosting/kredensial)**: deploy nyata ke Render, koneksi ke database
+     production Render, upload/unduh nyata ke Cloudflare R2 (kredensial tidak tersedia), migrasi data
+     production (menunggu persetujuan pemilik), uji browser ulang terhadap instance Render.
    - **Status**: kode, konfigurasi, dokumentasi, dan tes lokal selesai; deployment aktual berstatus
      **MENUNGGU KONFIGURASI HOSTING** (akun Render, database production, bucket R2, domain).
 

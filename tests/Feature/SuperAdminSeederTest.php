@@ -14,39 +14,39 @@ class SuperAdminSeederTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @var array<string, array{env: mixed, server: mixed}>
+     * @var array<string, mixed>
      */
-    private array $envCadangan = [];
+    private array $configCadangan = [];
 
     protected function tearDown(): void
     {
-        foreach ($this->envCadangan as $key => $nilai) {
-            $_ENV[$key] = $nilai['env'];
-            $_SERVER[$key] = $nilai['server'];
+        foreach ($this->configCadangan as $key => $nilai) {
+            config([$key => $nilai]);
         }
 
-        $this->envCadangan = [];
+        $this->configCadangan = [];
 
         parent::tearDown();
     }
 
-    private function setEnv(string $key, string $value): void
+    /**
+     * Nilai dibaca lewat config/admin.php (bukan env() langsung di seeder),
+     * supaya tetap bekerja ketika `php artisan config:cache` aktif di production.
+     */
+    private function setAdmin(string $email, string $password): void
     {
-        if (! array_key_exists($key, $this->envCadangan)) {
-            $this->envCadangan[$key] = [
-                'env' => $_ENV[$key] ?? null,
-                'server' => $_SERVER[$key] ?? null,
-            ];
+        foreach (['admin.email' => $email, 'admin.password' => $password] as $key => $nilai) {
+            if (! array_key_exists($key, $this->configCadangan)) {
+                $this->configCadangan[$key] = config($key);
+            }
         }
 
-        $_ENV[$key] = $value;
-        $_SERVER[$key] = $value;
+        config(['admin.email' => $email, 'admin.password' => $password]);
     }
 
     public function test_membuat_super_admin_dari_env(): void
     {
-        $this->setEnv('ADMIN_EMAIL', 'admin@octa.test');
-        $this->setEnv('ADMIN_PASSWORD', 'RahasiaSekali#2026');
+        $this->setAdmin('admin@octa.test', 'RahasiaSekali#2026');
 
         $this->seed(SuperAdminSeeder::class);
 
@@ -60,8 +60,7 @@ class SuperAdminSeederTest extends TestCase
 
     public function test_seeder_dijalankan_dua_kali_tidak_menggandakan_dan_tidak_menimpa(): void
     {
-        $this->setEnv('ADMIN_EMAIL', 'admin@octa.test');
-        $this->setEnv('ADMIN_PASSWORD', 'RahasiaSekali#2026');
+        $this->setAdmin('admin@octa.test', 'RahasiaSekali#2026');
 
         $this->seed(SuperAdminSeeder::class);
 
@@ -76,8 +75,7 @@ class SuperAdminSeederTest extends TestCase
 
     public function test_gagal_dengan_pesan_jelas_jika_password_kosong(): void
     {
-        $this->setEnv('ADMIN_EMAIL', 'admin@octa.test');
-        $this->setEnv('ADMIN_PASSWORD', '');
+        $this->setAdmin('admin@octa.test', '');
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('ADMIN_PASSWORD kosong');
@@ -87,8 +85,7 @@ class SuperAdminSeederTest extends TestCase
 
     public function test_gagal_dengan_pesan_jelas_jika_email_kosong(): void
     {
-        $this->setEnv('ADMIN_EMAIL', '');
-        $this->setEnv('ADMIN_PASSWORD', 'RahasiaSekali#2026');
+        $this->setAdmin('', 'RahasiaSekali#2026');
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('ADMIN_EMAIL belum diisi');
