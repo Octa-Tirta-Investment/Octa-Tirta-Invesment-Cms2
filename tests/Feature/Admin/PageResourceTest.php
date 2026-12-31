@@ -149,6 +149,26 @@ class PageResourceTest extends TestCase
         $this->assertNull($page->fresh()->deleted_at);
     }
 
+    public function test_tampilan_sertifikat_bisa_dipilih_digabung_atau_satu_per_kartu(): void
+    {
+        $home = $this->halaman('home');
+        $sertifikat = PageSection::query()
+            ->where('page_id', $home->id)
+            ->where('type', PageSection::TYPE_CERTIFIED_PEOPLE)
+            ->firstOrFail();
+
+        Livewire::test(SectionsRelationManager::class, [
+            'ownerRecord' => $home,
+            'pageClass' => EditPage::class,
+        ])->mountTableAction('edit', $sertifikat)
+            ->assertFormFieldVisible('data.cert_layout')
+            ->fillForm(['data.cert_layout' => 'satu'])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame('satu', $sertifikat->fresh()->data['cert_layout'] ?? null);
+    }
+
     public function test_bagian_blok_hanya_menampilkan_isian_yang_relevan(): void
     {
         $page = Page::factory()->create(['slug' => 'karier', 'title' => ['id' => 'Karier', 'en' => 'Careers']]);

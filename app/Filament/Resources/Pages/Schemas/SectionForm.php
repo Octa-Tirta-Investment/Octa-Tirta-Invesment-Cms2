@@ -352,6 +352,19 @@ class SectionForm
             $isian[] = Hidden::make('data.group');
         }
 
+        if ($tipe === PageSection::TYPE_CERTIFIED_PEOPLE) {
+            $isian[] = Select::make('data.cert_layout')
+                ->label('Tampilan sertifikat')
+                ->options([
+                    'gabung' => 'Digabung — 2 sertifikat sekategori per kartu (seperti semula)',
+                    'satu' => 'Satu kartu untuk satu sertifikat',
+                ])
+                ->default('gabung')
+                ->native(false)
+                ->selectablePlaceholder(false)
+                ->helperText('Sertifikat dengan kategori sama ditampilkan berpasangan di satu kartu. Pilih "Satu kartu" bila ingin tiap sertifikat tampil sendiri.');
+        }
+
         return [
             Section::make('Teks bagian')->schema($isian),
         ];
