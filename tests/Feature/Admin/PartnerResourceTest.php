@@ -168,6 +168,28 @@ class PartnerResourceTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Nama Baru');
     }
 
+    public function test_mitra_baru_dengan_keterangan_ikut_terkirim_ke_data_website(): void
+    {
+        Livewire::test(CreatePartner::class)
+            ->fillForm([
+                'name' => 'Mitra Baru',
+                'logo_path' => UploadedFile::fake()->image('logo.png', 400, 200),
+                'caption' => [
+                    'id' => "Baris satu\nBaris dua",
+                    'en' => "First line\nSecond line",
+                ],
+                'is_visible' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $indonesia = collect($this->getJson('/api/public/partners?lang=id')->json('data'))->keyBy('name');
+        $this->assertSame("Baris satu\nBaris dua", $indonesia['Mitra Baru']['caption']);
+
+        $inggris = collect($this->getJson('/api/public/partners?lang=en')->json('data'))->keyBy('name');
+        $this->assertSame("First line\nSecond line", $inggris['Mitra Baru']['caption']);
+    }
+
     public function test_keterangan_di_samping_logo_tampil_bertingkat_di_beranda(): void
     {
         Storage::disk('uploads')->put(
