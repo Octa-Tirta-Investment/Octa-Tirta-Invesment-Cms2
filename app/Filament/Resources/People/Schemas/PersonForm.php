@@ -7,6 +7,7 @@ use App\Filament\Support\ImageUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Schema;
 
 class PersonForm
@@ -15,6 +16,10 @@ class PersonForm
     {
         return $schema
             ->components([
+                Callout::make('Agar tampil di website')
+                    ->description('Data Orang hanya menyimpan nama, foto, dan bio. Setelah disimpan, tempatkan orang ini di menu Manajemen, Tim Ahli, atau Bersertifikat supaya benar-benar muncul di halaman website.')
+                    ->color('info'),
+
                 TextInput::make('name')
                     ->label('Nama lengkap')
                     ->required()

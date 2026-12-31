@@ -1171,6 +1171,33 @@ Urutan kerja yang terbukti rapi untuk tiap modul konten (Manajemen, Tim Ahli, La
    - **Status**: kode, konfigurasi, dokumentasi, dan tes lokal selesai; deployment aktual berstatus
      **MENUNGGU KONFIGURASI HOSTING** (akun Render, database production, bucket R2, domain).
 
+## Menyambungkan CMS ke website utama (31 Des 2026)
+
+Masalah pemilik: menambah anggota baru di panel admin CMS tidak mengubah
+`https://octatirtainvestment.com`. Penyebabnya, website utama (halaman statis di GitHub Pages)
+selama ini membaca data dari API lama `api.octatirtainvestment.com`, bukan dari CMS ini.
+
+Yang dikerjakan:
+
+- `app/Http/Controllers/PublicApiController.php` + rute `GET /api/public/{tabel}` di
+  `routes/web.php`: data JSON publik (settings, pages, page_sections, menu_items, services,
+  partners, certificates, people, person_placements, posts, portfolios, portfolio_images)
+  dengan bentuk jawaban sama seperti API lama (`{ "data": [...] }`, `lang=id|en`, `limit`,
+  `page`, header `Access-Control-Allow-Origin: *`, tanpa cache).
+- Halaman statis di repo `Octatirtainvestment` (`website.js`) sekarang membaca dari
+  `https://octa-cms-production-fe2ac0ac.up.railway.app`, dan `/admin` di domain itu
+  dialihkan ke panel admin CMS (`/admin`). Panel statis lama tidak dipakai lagi.
+- Alur admin diperbaiki: formulir Data Orang diberi pemberitahuan bahwa orang harus
+  ditempatkan; setelah Data Orang disimpan muncul tombol "Tempatkan di Manajemen / Tim Ahli /
+  Bersertifikat" yang membawa `?person=ID` sehingga orangnya langsung terpilih di formulir
+  penempatan (`BaseCreatePlacement::mount`).
+- Tes: `tests/Feature/PublicApiTest.php` (6 tes) dan
+  `tests/Feature/Admin/TambahOrangKeWebsiteTest.php` (alur admin → data JSON website).
+- Verifikasi: `php artisan test --compact` **354 lulus, 1 dilewati** (tes PostgreSQL);
+  `vendor/bin/pint --test` bersih (254 berkas); endpoint live dicek dengan `curl` di Railway
+  (12 tabel, jumlah baris sama dengan API lama); halaman `tim_ahli.html`, `Manajemen.html`,
+  `blog.html`, `index.html` diuji lokal dengan sumber data CMS dan tampil benar.
+
 ## Catatan lingkungan
 
 - Root proyek (Laravel): `octa-cms/` (berisi `AGENTS.md`, `README.md`, `jalankan.bat`, `docs/`,

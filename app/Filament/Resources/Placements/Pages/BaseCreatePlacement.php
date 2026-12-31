@@ -3,12 +3,41 @@
 namespace App\Filament\Resources\Placements\Pages;
 
 use App\Filament\Resources\Placements\Pages\Concerns\SyncsPersonFromPlacementForm;
+use App\Models\Person;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
 
 abstract class BaseCreatePlacement extends CreateRecord
 {
     use SyncsPersonFromPlacementForm;
+
+    /**
+     * Datang dari tautan "Tempatkan di ..." setelah menambah Data Orang:
+     * orangnya langsung terpilih di formulir (dari ?person=ID).
+     */
+    public function mount(): void
+    {
+        parent::mount();
+
+        $id = (int) request()->query('person', 0);
+
+        if ($id <= 0) {
+            return;
+        }
+
+        $orang = Person::query()->find($id);
+
+        if (! $orang) {
+            return;
+        }
+
+        $data = $this->form->getRawState();
+        $data['person_id'] = $orang->getKey();
+        $data['person_name'] = $orang->name;
+        $data['person_photo'] = $orang->photo_path;
+
+        $this->form->fill($data);
+    }
 
     public function getTitle(): string
     {
