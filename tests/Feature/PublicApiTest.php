@@ -134,6 +134,8 @@ class PublicApiTest extends TestCase
         $jawaban->assertOk();
         $jawaban->assertHeader('Access-Control-Allow-Origin', '*');
         $this->assertStringContainsString('no-store', (string) $jawaban->headers->get('Cache-Control'));
+        // Tanpa sesi: pembacaan rutin website tidak boleh menulis ke tabel sessions.
+        $jawaban->assertCookieMissing(config('session.cookie'));
 
         $this->getJson('/api/public/users')->assertNotFound();
         $this->getJson('/api/public/activity_logs')->assertNotFound();

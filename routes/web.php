@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\PublicApiController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\SitemapController;
 use App\Support\Urls;
@@ -19,12 +18,6 @@ use Illuminate\Support\Facades\Route;
 
 // Peta situs untuk mesin pencari (Tahap 7B).
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
-
-// Data JSON untuk website utama (halaman statis di GitHub Pages).
-// Bentuknya sama dengan API lama di api.octatirtainvestment.com.
-Route::get('/api/public/{table}', [PublicApiController::class, 'table'])
-    ->where('table', implode('|', PublicApiController::TABLES))
-    ->name('public.api');
 
 Route::middleware('locale:id')->group(function () {
     Route::get('/', [PublicPageController::class, 'home'])->name('home');

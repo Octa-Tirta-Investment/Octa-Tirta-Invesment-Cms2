@@ -5,12 +5,18 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // Data JSON website utama: tanpa sesi, tanpa cookie, tanpa batas
+            // permintaan per menit (satu halaman website bisa membaca 10 tabel).
+            Route::prefix('api')->group(base_path('routes/public-api.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Trusted proxy diatur lewat config/trustedproxy.php (env TRUSTED_PROXIES):
